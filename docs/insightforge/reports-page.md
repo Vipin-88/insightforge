@@ -23,7 +23,7 @@ Allow a user to understand results question by question without filters, crossta
 `View Report` becomes available after a survey is activated for testing and remains available after the survey is launched.
 
 - Activated testing reports use submitted testing responses.
-- Live reports use submitted live responses after launch.
+- Live reports use completed live responses after launch. Saving an individual answer on Next does not make an incomplete attempt eligible.
 - Reset Data and Launch Survey clear testing response data, returning Reports to its empty state until new eligible responses are submitted.
 
 ## Layout
@@ -52,7 +52,10 @@ Text Only items are omitted from report results because they do not collect resp
 - Respondents skipped by logic are excluded from that question's base.
 - Screener-terminated partial responses are excluded from Reports.
 - Missing or invalid response data must not be included in the base.
+- Include only completed, non-terminated attempts that passed eligible-route validation at submission. Duplicate completion retries count once. In-progress answers never appear in charts, tables, or bases.
 - When a question has been structurally updated during Preview testing, include only answers matching that question's current revision.
+- A structural change without routing effects invalidates only that question's answers. If the same change alters/removes logic, the confirmed full-project test-response reset takes precedence. Cancelled changes leave Reports unchanged.
+- When an earlier answer changes during an in-progress test, newly hidden/bypassed answers are removed before completion and cannot contribute to later report bases. Previously submitted responses are not rewritten by that attempt's navigation.
 
 ## Chart and Table Toggle
 

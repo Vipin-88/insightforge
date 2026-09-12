@@ -10,13 +10,15 @@ Allow a project owner to validate the survey and its logic in an embedded testin
 
 ## Entry Rule
 
-`Preview Survey` is available from Survey Designer only after:
+For a Draft project, initial `Preview Survey` entry and activation require:
 
 - at least five countable custom questions are saved
 - all question validation is valid
 - all If, Skip If, and Terminate logic is valid
 
 Countable custom questions exclude Text Only, Standard Screener, and Demographic questions.
+
+Once activated, Preview page access remains available through Preview, Live, and Closed. Editing below five countable custom questions does not revoke access or return the project to Draft. Valid questionnaires may still be tested below five; invalid questions or logic block the runner with a repair message, not the page. Launch always requires at least five valid countable custom questions and valid logic. Unsaved-editor navigation requires confirmation before discarding edits.
 
 ## Page States
 
@@ -74,13 +76,17 @@ The testing survey must render the questionnaire exactly as a respondent would e
 - show progress through the visible survey flow
 - provide `Previous` and `Next` actions
 - enforce Required-question validation before `Next`
-- apply configured logic immediately as answers change
+- recalculate the eligible route as answers change; commit skip/termination navigation only after valid Next
+
+Previous revisits the previous item on the current visited route and allows answer changes in testing only. Navigating backward without changes preserves answers. When an earlier answer changes, recalculate the route and clear answers to items now hidden or bypassed; retain valid answers on the remaining route. Recalculate progress from that route. For example, changing car ownership from Yes to No clears a now-hidden car-brand answer. This affects only the current attempt, not previously submitted responses.
 
 ### Logic Behavior
 
 - `If`: display questions only when configured conditions are met
 - `Skip If`: move the respondent to the configured later question when conditions are met
 - `Terminate`: end the survey only when configured on a Screener question
+
+Use the Designer's Evaluation Contract in both testing and live modes: If uses earlier answers; Skip If and Terminate may use the current answer. On Next, validation precedes termination, which precedes the first matching ordered skip. Hidden destinations advance to the next eligible item.
 
 ### Testing Completion
 
@@ -92,6 +98,8 @@ After a successful test submission, show:
 
 Test responses are persisted through the Survey Preview API so Reports can use them until reset or launch.
 
+Only attempts marked completed after full eligible-route validation enter Reports. In-progress and terminated attempts never contribute. Repeated completion requests for the same attempt must not create duplicate responses.
+
 ### Testing Data After Questionnaire Changes
 
 Testing responses are protected by a question revision number in addition to immutable UUIDs.
@@ -99,9 +107,13 @@ Testing responses are protected by a question revision number in addition to imm
 - Editing Question ID, Question Label, Question Text, or Helper Text keeps test responses.
 - Editing answer options, Matrix rows or columns, ranking items, selection limits, or response validation invalidates only that question's existing testing answers. Reports use only answers matching the current question revision.
 - Adding a question keeps prior test responses. Its report base begins with responses submitted after it was added.
-- Deleting a question removes only that question's testing answers and report result.
+- Deleting a question without routing changes removes only that question's testing answers and report result.
 - Changing If, Skip If, or Terminate logic requires a final confirmation dialog and clears all submitted testing responses for the project, because routing can affect later question bases.
 - These rules apply only in Preview testing. Live and Closed surveys cannot be edited.
+
+If a structural edit also changes/removes logic (for example, deleting a referenced option), the full test-response reset takes precedence over question-only invalidation. One confirmation explains the combined consequences. Cancelling preserves both questionnaire and responses; confirmation applies the mutation and required reset atomically. Structural changes that invalidate existing answers require a consequence confirmation even without a logic change.
+
+Structural or logic changes invalidate affected in-progress testing sessions; explain the change and restart against the saved questionnaire. Reject stale submissions from other tabs. Metadata-only edits preserve compatible answers. Reordering without changed routing preserves submitted data; reordering that changes/removes routing follows the full-reset rule.
 
 ### Testing Termination
 
@@ -150,7 +162,7 @@ After confirmation:
 
 ## Launch Survey
 
-`Launch Survey` is available from the activated testing state.
+`Launch Survey` is available from the activated testing state only with at least five valid countable custom questions and valid logic. Revalidate at the API when launching. Clearing test data and changing status to Live are one atomic action; a failure retains the previous safe state.
 
 ### Confirmation Modal
 
@@ -178,8 +190,12 @@ After confirmation:
 Survey Link is shown only after the project is launched.
 
 - Each click opens a fresh respondent session in a new browser tab.
+- Public Live Survey APIs send neither `apiToken` nor the workspace Authorization token. They require no owner login. A separate respondent attempt/session ID associates answers and exposes only that attempt's operations.
 - The live respondent page does not show InsightForge workspace navigation, builder controls, test controls, or Report controls.
-- Each valid live answer is persisted through the Live Survey API when the respondent clicks `Next`. Reports retrieve the saved response data through the Reports API.
+- Each valid live answer is persisted through the Live Survey API when the respondent clicks `Next`. Persisted partial answers remain excluded from Reports until completion. Reports retrieve only eligible completed response data through the secured Reports API.
+- Refresh resumes the same tab's attempt at its last saved position. Every new Survey Link click creates a new attempt. Accepted earlier live answers cannot be reopened for editing, including through stale tabs or browser navigation.
+- Validate project status and attempt revision on every write. Use duplicate-safe save/completion requests and reject stale concurrent writes. Closing the project stops both new and already in-progress attempts from saving or completing.
+- V1 uses browser-local mock data. Public access is independent of owner authentication, but a link cannot retrieve another browser/device's local dataset; cross-device participation requires a real shared backend.
 
 ### Live Navigation
 
@@ -194,6 +210,8 @@ The live survey is forward-only:
 ### Live Completion
 
 After a successful live response submission, show a simple thank-you screen only.
+
+Final Next validates every required answer on the eligible route and atomically marks the attempt completed. Failed submission retains saved answers and offers retry. Completion is idempotent: retrying it never creates another response. In-progress and terminated attempts remain excluded even if their earlier answers were saved successfully.
 
 ### Live Termination
 

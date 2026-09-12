@@ -85,6 +85,7 @@ src/app/
   auth/
     login/
     auth.service.ts
+    session-storage.service.ts
     state/
 
   home/
@@ -181,7 +182,7 @@ There is intentionally no `chart-table-toggle/` in `common/ui`. It is only used 
 
 - `auth.guard.ts` sends an unsigned-in visitor to Login before they can open Home, Designer, Preview, or Reports.
 - `project.guard.ts` checks that the project ID in a project route exists; an invalid or deleted URL returns safely to Home.
-- `live-survey.guard.ts` allows `/survey/:projectId` only when that project is Live, so a copied Draft or Preview URL cannot be used as a live questionnaire.
+- `live-survey.guard.ts` checks public survey availability without owner authentication. Only Live projects accept responses; Closed projects render `This survey is closed.` Draft, missing, and Preview projects cannot run as live questionnaires. The API also checks status on every respondent write, including completion.
 
 All visual styling uses Tailwind utility classes and normal CSS. Keep global CSS variables and any necessary Angular Material visual overrides in `src/styles.css`; use component CSS files only for styles that are too specific or complex for clear Tailwind utilities. No `.scss` files are required. Configure `Europe/Berlin` locale behavior in `app.config.ts` and use Angular date and number pipes rather than a separate locale folder.
 
@@ -198,7 +199,7 @@ app/services/
 
 These files are frontend code:
 
-- `UrlsService` contains future POST endpoint paths, grouped separately by Auth, Home, Project, Survey Designer, Survey Preview, and Reports.
+- `UrlsService` contains future POST endpoint paths, grouped separately by Auth, Home, Project, Survey Designer, Survey Preview, Live Survey, and Reports.
 - `HttpService` is the frontend API caller. It adds tokens to secured POST requests and returns typed RxJS Observables.
 - `api-response.model.ts` defines the shared `header` and `response` API envelope.
 - `HttpService` exposes production-style POST API calls to feature services. V1 routes those calls to the Mock Backend; production routes them through Angular `HttpClient`. Feature services, components, NgRx, and business rules do not change.
@@ -234,8 +235,8 @@ src/mock-backend/
 Purpose:
 
 - `mock-backend.service.ts` is the server-style entry point. It routes an API action to the relevant page mock API service.
-- Mock API services provide server-like behavior: validate tokens, accept API payloads, apply persistence operations, and return the fixed API response envelope.
-- Storage is the only place that reads or writes the encrypted `masterData` LocalStorage key.
+- Mock API services provide server-like behavior: validate workspace tokens for secured endpoints, validate public respondent operations independently, apply persistence operations, and return the fixed API response envelope.
+- Mock-backend storage is the only place that reads or writes the encrypted `mockBackend` LocalStorage entry. Frontend session storage separately owns `masterData`.
 - JSON seed data provides the initial portfolio demonstration content.
 - `mock-network.service.ts` provides realistic delay and controlled failures for loading and error states.
 
@@ -248,7 +249,7 @@ Page Component -> NgRx Effect or Feature Service -> Frontend HttpService -> POST
 V1 implementation path:
 
 ```text
-Frontend HttpService -> Mock Backend -> Storage -> encrypted masterData
+Frontend HttpService -> Mock Backend -> Storage -> encrypted mockBackend
 ```
 
 Production implementation path:
@@ -257,7 +258,7 @@ Production implementation path:
 Frontend HttpService -> Angular HttpClient -> Real API -> Server database
 ```
 
-JSON files are seed data only for the Mock Backend. They initialise `masterData` on first use. After that, the mock implementation persists changes in encrypted LocalStorage because browser code cannot safely write back to a packaged JSON file. Frontend features never know or depend on this implementation detail.
+JSON files are seed data only for the Mock Backend. They initialise `mockBackend` on first use. After that, the mock implementation persists changes in encrypted LocalStorage because browser code cannot safely write back to a packaged JSON file. Frontend features never know or depend on this implementation detail. V1 data is local to the browser origin/profile; participation from another device requires a shared real backend.
 
 ### API Contract
 
@@ -273,36 +274,50 @@ Every API returns this envelope:
 }
 ```
 
-`response` is an object or array defined by that API. Every secured request includes `apiToken` in its payload and the header token in the `Authorization` header. Login is the only API that sends neither token.
+`response` is an object or array defined by that API. Every secured workspace request includes `apiToken` in its payload and the header token in the `Authorization` header. Login and public Live Survey APIs send neither workspace token. Public respondent APIs use a separate attempt/session ID to associate answers, never require the owner's session, and expose no project-management or report operations.
+
+Define explicit TypeScript request/response models for each endpoint. Validation responses include typed field errors where applicable. Mutations carry expected revisions to reject stale writes; answer-save and completion operations use stable request IDs for duplicate-safe retries. Final submission validates the eligible route and changes response status atomically. Public API errors remain on the respondent page and do not trigger owner-login redirects.
 
 | Code | Meaning | Frontend behavior |
 | --- | --- | --- |
 | `200` | Successful read or completed action | Update state; show a success snackbar only for a user-initiated mutation. |
 | `201` | Successfully created | Update state and show the backend message. |
 | `400` | Invalid or incomplete API request | Keep the user on the page and show the backend message. |
-| `401` | Missing, invalid, or expired token | Clear session data, show the backend message, and navigate to Login. |
+| `401` | Missing, invalid, or expired workspace token | For secured workspace calls, clear owner session data, show the backend message, and navigate to Login. Public respondent errors never redirect to owner Login. |
 | `403` | User is authenticated but not permitted | Keep the session and show the backend message. |
 | `404` | Requested item does not exist | Show the backend message and navigate safely when appropriate. |
-| `409` | Duplicate name, Question ID, or Question Label | Keep entered data and show the conflict inline. |
+| `409` | Duplicate name/identity or stale revision | Keep entered data; show field conflicts inline or offer reload/reconciliation for stale edits. |
 | `422` | Business validation failed | Keep entered data and show the backend message. |
 | `500` | Unexpected mock or server failure | Preserve safe state and show a retry path. |
 
 ### Session and Persistence
 
-There is one seeded end user. On first use, seed data is stored inside the encrypted `masterData` object. It contains only data needed after refresh:
+There is one seeded end user. Use two encrypted LocalStorage entries with separate responsibilities:
 
 ```text
 masterData
   apiToken
   headerToken
   user
+  lastActivityAt
+  expiresAt
+  storageVersion
+
+mockBackend
+  users
+  authSessions
   projects
   surveys
+  respondentSessions
   responses
   storageVersion
 ```
 
-NgRx holds the working in-memory state and hydrates from `masterData` when the app starts. Components never access, decrypt, or mutate `masterData` directly.
+`AuthService` uses `auth/session-storage.service.ts` to persist only the frontend session in `masterData`. Mock storage owns the authoritative database in `mockBackend`, including server-style session validation records. Do not duplicate projects, surveys, or responses in `masterData`. NgRx restores session state through AuthService and loads business data through API services. Components never access, decrypt, or mutate either entry directly.
+
+Use native Web Crypto AES-GCM, with a fresh random IV on every encryption and a versioned ciphertext envelope. Storage-entry names are not encryption keys. Keep encryption/key access behind a small shared technical adapter, separate from the two storage owners. CryptoJS is not needed. The browser must retain or recover key access to decrypt after refresh; this demo encryption prevents casual reading of JSON, not access by someone controlling the browser or same-origin code. Never present a bundled key as a production secret. Production authentication and key management require backend design. On decryption/version failure, show a recoverable storage error rather than silently replacing existing data with seed data.
+
+Owner sessions use a 30-minute inactivity timeout and an eight-hour absolute lifetime, with an expiry warning. These are V1 defaults. Logout/expiry clears `masterData` and owner frontend state, invalidates the mock owner session, and retains `mockBackend` business data. Live attempts remain independent of owner login. Synchronize owner logout across tabs, and reject stale concurrent data writes through revision checks. Each Survey Link click creates a fresh attempt; refresh resumes that tab's attempt at the last saved position without reopening accepted live answers.
 
 ## Auth Folder
 
@@ -311,6 +326,7 @@ auth/
   login/
     login-page.component.ts
   auth.service.ts
+  session-storage.service.ts
   state/
 ```
 
@@ -431,6 +447,7 @@ Purpose of survey parts:
 - Custom questions can move between sections; Standard Screener and Demographics stay in their own sections.
 - Question UUIDs are created on first save and never change.
 - Custom and Demographic Question IDs and labels are user-editable but unique within a project. Standard Screener identity and configuration are fixed.
+- Only Custom questions can be copied individually. Text Only copies do not consume the custom-question limit; whole-project copies include seeded questions and remap all logic identities.
 - Live and Closed surveys are read-only.
 
 ### Runtime Rules
@@ -438,6 +455,8 @@ Purpose of survey parts:
 - Survey Preview uses Runtime in testing mode with Previous and Next.
 - Live Survey Link uses Runtime in live mode with Next only.
 - The engine decides visible questions and applies If, Skip If, and Screener-only Terminate rules.
+- If references earlier answers; Skip If and Terminate may reference current or earlier answers. On Next, validate, evaluate termination, evaluate ordered skip rules, then find the next visible item. The Designer document defines the complete evaluation contract.
+- Changing an earlier testing answer removes answers bypassed by the new route. Only completed, non-terminated responses are eligible for Reports.
 - Text Only is rendered but does not count toward the custom question limit or report results.
 
 ## Reports Folder
@@ -488,7 +507,7 @@ Login and Home have no sidebar. The sidebar is visible on Create Project and eve
 
 - `Project Details` is always enabled and opens the Create/Update Project page.
 - `Survey Designer`, `Survey Preview`, and `Reports` are disabled for an unsaved new project.
-- `Survey Preview` becomes available only after five valid countable custom questions exist.
+- For Draft projects, `Survey Preview` requires five saved valid countable custom questions and valid logic. After activation, Preview page access remains available through Preview, Live, and Closed, even if later edits reduce the count or break logic. Invalid questionnaires cannot run; launch still requires five valid countable custom questions. Unsaved-editor navigation uses the discard confirmation.
 - `Reports` becomes available after activation, when status is Preview, Live, or Closed.
 - Survey Designer remains visible but read-only when status is Live or Closed.
 
@@ -517,7 +536,7 @@ Draft -> Preview -> Live -> Closed
 ```
 
 - Draft: project and survey are editable.
-- Preview: survey can be activated and tested; editing is still allowed.
+- Preview: survey is activated and can be tested; editing is still allowed. It never automatically returns to Draft. Invalid edits block running, not access to the Preview page.
 - Live: launching clears test data; survey design is read-only; Survey Link accepts live responses through the API.
 - Closed: every project page is read-only and the survey accepts no responses.
 
@@ -543,6 +562,7 @@ Every dialog must state the consequence, provide Cancel, and make the final acti
 | layout and responsive styling | Tailwind CSS |
 | charts and chart export | Highcharts with `highcharts-angular` |
 | internal UUIDs | browser `crypto.randomUUID()` |
+| demo browser-storage encryption | native Web Crypto AES-GCM |
 
 Use `Europe/Berlin` for application date/time display. Display dates as `dd.MM.yyyy`, times as `HH:mm`, and numbers with German separators such as `1.234,56`, while keeping all UI copy in English.
 
@@ -579,6 +599,11 @@ Playwright tests cover:
 6. New-tab Live Survey with forward-only navigation.
 7. Reports charts, tables, bases, export, and empty state.
 8. Keyboard use and destructive-action confirmations.
+9. Persistent Preview access after edits, blocked invalid runners, and launch threshold revalidation.
+10. Token-free live attempts, refresh/resume, completion retries, incomplete-response exclusion, and closing during an attempt.
+11. Copy restrictions, project-copy UUID remapping, seeded defaults, and structural-versus-logic test-data resets.
+
+Unit tests cover logic precedence, ordered competing skips, missing source answers, hidden destinations, backward-testing answer cleanup, and revision-aware report bases. Storage/session checks cover the two encrypted entries, logout retaining mock business data, and stale-write conflicts across tabs.
 
 ## Guardrails
 

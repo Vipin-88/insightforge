@@ -131,7 +131,7 @@ Allowed V1 project statuses:
 The `Action` column can expose the following actions:
 
 - `Open Designer`
-- `Survey Preview` if available
+- `Survey Preview` when Draft eligibility is met, or always after activation (Preview, Live, or Closed)
 - `View Report` if available
 - `Copy`
 - `Delete`
@@ -145,7 +145,7 @@ Clicking `Copy` opens a confirmation modal with one required field: `New Project
 - The new Project Name must be unique using the same trim and case-insensitive validation as Create Project.
 - Description and Panel copy from the original project.
 - The full questionnaire copies: Screener, Questions, Demographics, question configuration, ordering, and logic.
-- The copied project, questions, options, Matrix rows, Matrix columns, and logic rules receive new immutable UUIDs.
+- The copied project, questions, options, Matrix rows, Matrix columns, ranking items, and logic rules receive new immutable UUIDs. Remap every internal logic reference to the corresponding copied entity. Whole-project copying includes seeded Screener and Demographic questions; their prohibition on individual question copying does not restrict project copying.
 - The copied project starts as `Draft`.
 - Activation state, testing responses, live responses, report data, and the original status do not copy.
 

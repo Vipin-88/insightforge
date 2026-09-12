@@ -119,7 +119,7 @@ During `Create` or `Update Project`:
 
 ## Unsaved Changes
 
-If a user changes values but has not updated the project, and then attempts to leave using sidebar navigation, show a confirmation dialog before discarding changes.
+If a user has unsaved values in a new or existing project form and attempts to leave through application navigation (including sidebar, header, or route changes), show a confirmation dialog before discarding changes. Cancel keeps the form intact. Use the browser native unsaved-changes warning for refresh/tab close where supported. Concurrent updates use expected revisions; a stale-write conflict retains entered values and offers reload/reconciliation rather than overwriting another tab.
 
 ## Persistence and Data Handling
 

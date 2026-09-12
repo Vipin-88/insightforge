@@ -123,5 +123,10 @@ During sign-in:
 - Password: `InsightForge@2026`
 - A successful login returns an `apiToken` and a header token.
 - Login sends neither token.
-- Every later secured API request sends `apiToken` in the payload and the header token in the `Authorization` header.
-- The API uses the tokens to identify the signed-in user.
+- Every secured workspace API request sends `apiToken` in the payload and the header token in the `Authorization` header. Public Live Survey APIs send neither token and do not require owner login.
+- The secured workspace API uses the tokens to identify the signed-in user.
+- AuthService persists the user summary, demo tokens, session timing, and storage version through `session-storage.service.ts` in encrypted `masterData`. The separate encrypted `mockBackend` entry owns mock users, session-validation records, and business data.
+- Use native Web Crypto AES-GCM as specified in Architecture. Browser encryption is a demo persistence measure, not production authentication security.
+- Owner sessions expire after 30 minutes of inactivity or eight hours from sign-in, whichever occurs first. Show an expiry warning; refresh does not extend the absolute lifetime.
+- Logout/expiry clears `masterData` and owner in-memory state, invalidates the mock owner session, and synchronizes sign-out across workspace tabs. Keep mock projects, surveys, and responses. Public respondent attempts remain independent.
+- Restore and validate the saved session before redirecting an authenticated visitor to Home.
