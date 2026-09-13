@@ -1,11 +1,42 @@
-import { ApplicationConfig, provideBrowserGlobalErrorListeners } from '@angular/core';
+import { ApplicationConfig, isDevMode, provideBrowserGlobalErrorListeners } from '@angular/core';
+import { provideHttpClient } from '@angular/common/http';
 import { provideRouter } from '@angular/router';
+import { provideEffects } from '@ngrx/effects';
+import { provideStore } from '@ngrx/store';
+import { provideStoreDevtools } from '@ngrx/store-devtools';
+import { provideHighcharts } from 'highcharts-angular';
 
 import { routes } from './app.routes';
 
 export const appConfig: ApplicationConfig = {
   providers: [
     provideBrowserGlobalErrorListeners(),
-    provideRouter(routes)
-  ]
+    provideRouter(routes),
+    provideHttpClient(),
+    provideStore(
+      {},
+      {
+        runtimeChecks: {
+          strictStateImmutability: true,
+          strictActionImmutability: true,
+          strictStateSerializability: true,
+          strictActionSerializability: true,
+        },
+      },
+    ),
+    provideEffects(),
+    ...(isDevMode() ? [provideStoreDevtools({ maxAge: 25, name: 'InsightForge' })] : []),
+    provideHighcharts({
+      instance: () => import('highcharts/esm/highcharts').then((module) => module.default),
+      modules: () => [
+        import('highcharts/esm/modules/exporting'),
+        import('highcharts/esm/modules/accessibility'),
+      ],
+      options: {
+        lang: { decimalPoint: ',', thousandsSep: '.' },
+        time: { timezone: 'Europe/Berlin' },
+        exporting: { fallbackToExportServer: false },
+      },
+    }),
+  ],
 };

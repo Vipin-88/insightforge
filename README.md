@@ -46,13 +46,19 @@ ng test
 
 ## Running end-to-end tests
 
-For end-to-end (e2e) testing, run:
+Playwright is intentionally not installed yet. Its future dependencies, configuration, and tests belong entirely inside `playwright/`, as specified in `docs/insightforge/architecture.md`.
+
+## Library configuration
+
+The application configures Tailwind through `.postcssrc.json`, a prebuilt Material theme in `src/styles.css`, root NgRx Store/Effects, development-only Store DevTools, and lazy Highcharts with accessibility and local chart exporting. CDK is an explicit dependency. Feature states/effects are registered by their owning routes.
+
+The root currently shows a minimal InsightForge header until the product pages are built. Run the unit tests once with:
 
 ```bash
-ng e2e
+npm test -- --watch=false
 ```
 
-Angular CLI does not come with an end-to-end testing framework by default. You can choose one that suits your needs.
+On Windows, open the repository using its actual directory casing (`insightforge` here). Launching tests from a differently cased path can cause duplicate module resolution and Angular injection-context errors in Vitest.
 
 ## Additional Resources
 
