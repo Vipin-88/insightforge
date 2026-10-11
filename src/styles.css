@@ -12,3 +12,27 @@ body {
   background: #f8fafc;
   color: #0f172a;
 }
+
+/* Material visual overrides stay global; feature layout stays with its component. */
+app-login-page {
+  --mdc-outlined-text-field-container-shape: 8px;
+  --mat-form-field-container-text-size: 14px;
+  --mat-form-field-container-height: 50px;
+  --mat-form-field-container-vertical-padding: 13px;
+  --mat-sys-primary: #314b3d;
+  --mat-sys-on-primary: #ffffff;
+  --mat-sys-outline: #d8ded5;
+  --mat-sys-error: #a12d2d;
+  --mat-button-filled-container-color: #314b3d;
+  --mat-button-filled-label-text-color: #ffffff;
+  --mat-button-filled-container-shape: 8px;
+  --mat-button-filled-label-text-weight: 600;
+}
+
+app-login-page .mat-mdc-form-field-subscript-wrapper {
+  font-size: 12px;
+}
+
+app-login-page .mat-mdc-progress-spinner {
+  --mdc-circular-progress-active-indicator-color: #314b3d;
+}

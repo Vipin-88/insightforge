@@ -125,8 +125,8 @@ During sign-in:
 - Login sends neither token.
 - Every secured workspace API request sends `apiToken` in the payload and the header token in the `Authorization` header. Public Live Survey APIs send neither token and do not require owner login.
 - The secured workspace API uses the tokens to identify the signed-in user.
-- AuthService persists the user summary, demo tokens, session timing, and storage version through `session-storage.service.ts` in encrypted `masterData`. The separate encrypted `mockBackend` entry owns mock users, session-validation records, and business data.
+- AuthService persists the user summary, demo tokens, and storage version through `session-storage.service.ts` in encrypted `masterData`. The separate encrypted `mockBackend` entry owns mock users, session-validation records, and business data.
 - Use native Web Crypto AES-GCM as specified in Architecture. Browser encryption is a demo persistence measure, not production authentication security.
-- Owner sessions expire after 30 minutes of inactivity or eight hours from sign-in, whichever occurs first. Show an expiry warning; refresh does not extend the absolute lifetime.
-- Logout/expiry clears `masterData` and owner in-memory state, invalidates the mock owner session, and synchronizes sign-out across workspace tabs. Keep mock projects, surveys, and responses. Public respondent attempts remain independent.
-- Restore and validate the saved session before redirecting an authenticated visitor to Home.
+- V1 mock owner sessions have no time-based expiry. Persist login across refresh and browser reopening by restoring local authentication data. No frontend expiry timers, warnings, activity tracking, or automatic session refresh requests. Backend responses determine token validity.
+- Explicit logout invalidates the mock owner session, clears `masterData` and owner in-memory state, and synchronizes sign-out across workspace tabs. A protected API 401 also clears authentication and redirects to Login with the backend message. A 403 displays the permission error without logging out. Keep mock projects, surveys, and responses. Login credential failures and public respondent errors do not trigger this protected-request redirect. Public respondent attempts remain independent.
+- Restore the saved authentication data and check its structure locally before redirecting a returning visitor to Home. Do not make a startup session-validation request; protected API requests validate tokens on the backend.

@@ -80,7 +80,7 @@ src/app/
   services/
     urls.service.ts
     http.service.ts
-    api-response.model.ts
+    api-response.types.ts
 
   auth/
     login/
@@ -96,7 +96,7 @@ src/app/
 
   project/
     create-project/
-    project.model.ts
+    project.types.ts
     project.service.ts
 
   survey/
@@ -194,14 +194,14 @@ The Highcharts palette belongs in `reports/chart-colors.ts`, because Reports is 
 app/services/
   urls.service.ts
   http.service.ts
-  api-response.model.ts
+  api-response.types.ts
 ```
 
 These files are frontend code:
 
 - `UrlsService` contains future POST endpoint paths, grouped separately by Auth, Home, Project, Survey Designer, Survey Preview, Live Survey, and Reports.
 - `HttpService` is the frontend API caller. It adds tokens to secured POST requests and returns typed RxJS Observables.
-- `api-response.model.ts` defines the shared `header` and `response` API envelope.
+- `api-response.types.ts` defines the shared `header` and `response` API envelope.
 - `HttpService` exposes production-style POST API calls to feature services. V1 routes those calls to the Mock Backend; production routes them through Angular `HttpClient`. Feature services, components, NgRx, and business rules do not change.
 
 ## Mock Backend Folder
@@ -299,8 +299,6 @@ masterData
   apiToken
   headerToken
   user
-  lastActivityAt
-  expiresAt
   storageVersion
 
 mockBackend
@@ -317,7 +315,7 @@ mockBackend
 
 Use native Web Crypto AES-GCM, with a fresh random IV on every encryption and a versioned ciphertext envelope. Storage-entry names are not encryption keys. Keep encryption/key access behind a small shared technical adapter, separate from the two storage owners. CryptoJS is not needed. The browser must retain or recover key access to decrypt after refresh; this demo encryption prevents casual reading of JSON, not access by someone controlling the browser or same-origin code. Never present a bundled key as a production secret. Production authentication and key management require backend design. On decryption/version failure, show a recoverable storage error rather than silently replacing existing data with seed data.
 
-Owner sessions use a 30-minute inactivity timeout and an eight-hour absolute lifetime, with an expiry warning. These are V1 defaults. Logout/expiry clears `masterData` and owner frontend state, invalidates the mock owner session, and retains `mockBackend` business data. Live attempts remain independent of owner login. Synchronize owner logout across tabs, and reject stale concurrent data writes through revision checks. Each Survey Link click creates a fresh attempt; refresh resumes that tab's attempt at the last saved position without reopening accepted live answers.
+V1 mock owner sessions have no time-based expiry. Restore persisted authentication locally after refresh or browser reopening; do not run frontend expiry timers, warnings, activity tracking, or automatic session refresh requests. The backend owns token validity. Explicit logout invalidates the mock owner session and clears `masterData` and owner frontend state, retaining `mockBackend` business data. A secured API 401 also clears owner authentication and redirects to Login; a 403 preserves authentication and displays the permission error. Login failures and public respondent requests do not trigger the secured-request redirect. Live attempts remain independent of owner login. Synchronize owner logout across tabs, and reject stale concurrent data writes through revision checks. Each Survey Link click creates a fresh attempt; refresh resumes that tab's attempt at the last saved position without reopening accepted live answers.
 
 ## Auth Folder
 
@@ -362,7 +360,7 @@ The child components only render and emit intent:
 ```text
 project/
   create-project/
-  project.model.ts
+  project.types.ts
   project.service.ts
 ```
 
@@ -379,12 +377,12 @@ All survey code is kept in this single folder.
 ```text
 survey/
   models/
-    survey.model.ts
-    survey-section.model.ts
-    question.model.ts
-    option.model.ts
-    logic-rule.model.ts
-    response.model.ts
+    survey.types.ts
+    survey-section.types.ts
+    question.types.ts
+    option.types.ts
+    logic-rule.types.ts
+    response.types.ts
 
   engine/
     survey-validation.service.ts
@@ -432,7 +430,7 @@ Purpose of survey parts:
 
 | Part | Purpose |
 | --- | --- |
-| `models` | Strict survey, question, option, logic, UUID, and response types. `project.model.ts` stays in Project because Home and Project Details need it without depending on Survey. |
+| `models` | Strict survey, question, option, logic, UUID, and response types. `project.types.ts` stays in Project because Home and Project Details need it without depending on Survey. |
 | `engine` | Shared validation, If, Skip If, Terminate, and survey-flow rules. No UI code or response state. |
 | `designer` | Two-column Survey Designer, question library, drag/drop, inline edit, copy, delete, and logic UI. |
 | `preview` | Activate Survey, embedded testing controls, Reset Data, Launch Survey, and Survey Link. These remain inside the routed page because they have no reuse case. |

@@ -1,12 +1,20 @@
-import { ApplicationConfig, isDevMode, provideBrowserGlobalErrorListeners } from '@angular/core';
+import {
+  ApplicationConfig,
+  inject,
+  isDevMode,
+  provideAppInitializer,
+  provideBrowserGlobalErrorListeners,
+} from '@angular/core';
 import { provideHttpClient } from '@angular/common/http';
 import { provideRouter } from '@angular/router';
 import { provideEffects } from '@ngrx/effects';
-import { provideStore } from '@ngrx/store';
+import { provideState, provideStore } from '@ngrx/store';
 import { provideStoreDevtools } from '@ngrx/store-devtools';
 import { provideHighcharts } from 'highcharts-angular';
 
 import { routes } from './app.routes';
+import { AuthService } from './auth/auth.service';
+import { authFeature } from './auth/state/auth.state';
 
 export const appConfig: ApplicationConfig = {
   providers: [
@@ -25,6 +33,8 @@ export const appConfig: ApplicationConfig = {
       },
     ),
     provideEffects(),
+    provideState(authFeature),
+    provideAppInitializer(() => inject(AuthService).restoreSession()),
     ...(isDevMode() ? [provideStoreDevtools({ maxAge: 25, name: 'InsightForge' })] : []),
     provideHighcharts({
       instance: () => import('highcharts/esm/highcharts').then((module) => module.default),
