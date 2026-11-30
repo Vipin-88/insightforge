@@ -176,9 +176,11 @@ Show a clear failure message and retry action if report retrieval or aggregation
 
 ## Data and Persistence Rules
 
-- The page uses production-style Reports API contracts.
-- Submitted responses remain behind API and data-access services.
-- Components must not depend on Mock Backend, JSON seed data, or LocalStorage.
+- The page uses provider-neutral InsightForge Reports API contracts.
+- The server-side Formbricks adapter retrieves and paginates responses, then maps them to the stable InsightForge report model.
+- Treatment of completed, partial, abandoned, and terminated responses must be verified against supported Formbricks response statuses during the compatibility proof of concept.
+- Submitted responses remain behind API and data-access services; Angular components do not consume raw Formbricks response payloads.
+- Components must not depend on Mock Backend, JSON seed data, LocalStorage, provider SDK types, or provider credentials.
 - All aggregation uses immutable question, option, row, and column UUIDs
 - Editing Question ID or Question Label must not break response/report association
 

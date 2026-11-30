@@ -190,12 +190,13 @@ After confirmation:
 Survey Link is shown only after the project is launched.
 
 - Each click opens a fresh respondent session in a new browser tab.
-- Public Live Survey APIs send neither `apiToken` nor the workspace Authorization token. They require no owner login. A separate respondent attempt/session ID associates answers and exposes only that attempt's operations.
+- Public response operations require no owner login and never expose an InsightForge owner credential or Formbricks management key. A public-safe identifier and respondent attempt/session scope expose only that attempt's permitted operations.
 - The live respondent page does not show InsightForge workspace navigation, builder controls, test controls, or Report controls.
 - Each valid live answer is persisted through the Live Survey API when the respondent clicks `Next`. Persisted partial answers remain excluded from Reports until completion. Reports retrieve only eligible completed response data through the secured Reports API.
 - Refresh resumes the same tab's attempt at its last saved position. Every new Survey Link click creates a new attempt. Accepted earlier live answers cannot be reopened for editing, including through stale tabs or browser navigation.
 - Validate project status and attempt revision on every write. Use duplicate-safe save/completion requests and reject stale concurrent writes. Closing the project stops both new and already in-progress attempts from saving or completing.
-- V1 uses browser-local mock data. Public access is independent of owner authentication, but a link cannot retrieve another browser/device's local dataset; cross-device participation requires a real shared backend.
+- Live survey and response data use the shared Formbricks-backed integration so a valid public link works across browsers and devices.
+- Before implementing the custom InsightForge runtime, the compatibility proof of concept must verify supported public load, partial-save/resume, completion, branching, and closed-survey behavior. If it cannot, V1 uses the Formbricks hosted survey or supported embed/SDK instead of undocumented endpoints.
 
 ### Live Navigation
 
@@ -252,9 +253,12 @@ Failed actions must retain safe existing state and show a clear retry path.
 
 ## Persistence and Technical Rules
 
-- The page uses production-style Survey Preview and Live Survey API contracts.
-- Store sessions, testing responses, live responses, and survey state behind API services.
-- Components must not depend on Mock Backend, JSON seed data, or LocalStorage.
+- The page uses provider-neutral InsightForge Preview and Public Survey API contracts.
+- Publishing is an action on this page, not a separate application page.
+- The server-side adapter maps publish, close, public participation, and response operations to supported Formbricks capabilities.
+- Preview/test submissions must remain separate from live responses and must not pollute live reports. If Formbricks cannot isolate them, use ephemeral InsightForge test state rather than real provider responses.
+- Store sessions, live responses, and survey state behind API services. Local storage may hold only a non-sensitive respondent attempt identifier if the supported resume design requires it; it is never the business source of truth.
+- Components must not depend on Mock Backend, JSON seed data, provider SDK types, or provider credentials.
 - Use Angular reactive forms, RxJS, strict TypeScript, and maintainable service-based business logic
 - Use Angular Material for dialogs, validation feedback, and standard controls
 - Preserve survey and response identity through immutable internal UUIDs

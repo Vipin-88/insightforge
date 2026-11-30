@@ -90,7 +90,8 @@ Placement:
 
 Behavior:
 
-- navigates the user to the `Create Project` page
+- starts the questionnaire-project creation flow
+- after the project and corresponding Formbricks survey are created, navigates to Survey Designer
 
 ## Project Table Structure
 
@@ -136,7 +137,7 @@ The `Action` column can expose the following actions:
 - `Copy`
 - `Delete`
 
-The single V1 user, `Vipin KS`, is the Owner shown for all projects.
+Owner comes from the authenticated InsightForge user returned by the API. It is not hard-coded or seeded in the page.
 
 ## Copy Project
 
@@ -232,10 +233,14 @@ From Home, the user can:
 
 ## Persistence and Data Handling
 
-- Project data must come through the Project API
+- Project data must come through the InsightForge Project API
+- Each questionnaire project maps to a Formbricks survey and stores its provider survey ID behind the API boundary
+- Search, pagination, copy, close, and delete/retire behavior must be validated against supported Formbricks operations during the compatibility proof of concept
+- If Description, Panel, or other InsightForge-only metadata cannot be stored in Formbricks, the server-side application layer owns that metadata
 - Business logic should stay out of components where possible
 - Components must not depend on Mock Backend, JSON seed data, or LocalStorage
-- Data persistence remains behind API services
+- Angular never sends a Formbricks management key; the server-side adapter calls Formbricks
+- Data persistence remains behind API and feature services
 
 ## Technical Notes
 

@@ -12,7 +12,7 @@ Allow a user to create, edit, order, copy, delete, and configure survey question
 
 ## Scope Boundaries
 
-- The page uses production-style Survey Designer API contracts.
+- The page uses provider-neutral InsightForge Survey Designer API contracts backed by the server-side Formbricks adapter.
 - No AI features
 - No quotas
 - No piping variables
@@ -382,8 +382,9 @@ Validate logic after every save, update, copy, question move, section reorder, o
 - Keep business rules in services and focused state handling, not in components.
 - Use RxJS for asynchronous API flows.
 - Use NgRx only for meaningful shared designer/project state, not every local form field.
-- Mock API services simulate realistic network latency.
-- Components must not depend on Mock Backend, JSON seed data, or LocalStorage. Persistence remains behind API services.
+- Keep an InsightForge questionnaire domain model in Angular and map it to supported Formbricks survey fields at the server adapter boundary.
+- Verify every question type, validation rule, stable ID, reorder operation, and logic rule in the Formbricks compatibility proof of concept before implementation is considered supported.
+- Components must not depend on Mock Backend, JSON seed data, LocalStorage, Formbricks SDK types, or provider credentials. Persistence remains behind feature and API services.
 - Support loading, error, empty, disabled, and validation states.
 
 ## Key States
@@ -399,7 +400,7 @@ Validate logic after every save, update, copy, question move, section reorder, o
 - Five-question Preview Survey threshold not met
 - Ten-question countable custom-question limit reached
 - Read-only Live or Closed project
-- Mock API loading and failure
+- API loading, provider validation failure, network failure, and retry
 - Response-data confirmation for a structural question change or logic change
 
 ## Navigation Flow

@@ -123,7 +123,11 @@ If a user has unsaved values in a new or existing project form and attempts to l
 
 ## Persistence and Data Handling
 
-- The page uses production-style Project API contracts for all reads and writes.
+- The page uses provider-neutral InsightForge Project API contracts for all reads and writes.
+- Creating a project also creates its mapped Formbricks survey through the server-side adapter; both IDs are returned as one application result.
+- If the Formbricks survey is created but InsightForge metadata cannot be saved, the API must recover or report a retry-safe partial failure rather than silently creating duplicates.
+- Project Name maps to the Formbricks survey name. Description and Panel use supported provider metadata or InsightForge-owned metadata, as decided by the proof of concept.
+- The Formbricks management key is server-side only.
 - API calls support loading, error, and retry behavior.
 - Components must not depend on Mock Backend, JSON seed data, or LocalStorage.
 - Creation and update logic stays out of components where possible.
