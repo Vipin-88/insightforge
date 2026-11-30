@@ -106,12 +106,12 @@ The Formbricks Hobby plan currently advertises 250 responses per month. Formbric
 5. Connect Preview and Publish.
 6. Use the supported Formbricks public survey experience.
 7. Connect Reports to documented response data.
-8. Remove runtime mock-backend code after all real flows work.
+8. Keep the runtime mock backend removed; use HTTP test doubles only in automated tests.
 9. Verify the full flow end to end.
 
 ## Current Status
 
-The documentation-alignment step is complete when all page documents follow this architecture. Application code still contains mock-backed behavior and is not changed during this documentation step.
+Documentation alignment and runtime mock-backend removal are complete. Angular now uses credentialed real HTTP requests to the InsightForge `/api` endpoints. The server-side InsightForge/Formbricks API still has to be implemented or connected before login and survey operations can succeed.
 
 See [Formbricks Integration Plan](./formbricks-integration-plan.md) for the implementation order.
 

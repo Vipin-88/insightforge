@@ -51,14 +51,14 @@ Use a Formbricks-hosted link survey or officially supported embed. The InsightFo
 
 Retrieve responses through the documented Management API and display only data and statuses returned by Formbricks. Advanced analytics outside documented response data are not part of the initial scope.
 
-## Step 8: Remove Mock Runtime
+## Step 8: Remove Mock Runtime (Completed)
 
-After the real flows work:
+The runtime mock backend has been removed:
 
-- remove `MockBackendService` and mock seed data;
-- remove `USE_MOCK_BACKEND` and runtime mock/real branching;
-- remove mock credentials, mock tokens, and mock persistence;
-- keep normal HTTP mocks only inside automated unit tests.
+- `MockBackendService` and mock seed data are removed;
+- `USE_MOCK_BACKEND` and runtime mock/real branching are removed;
+- mock credentials, mock tokens, and mock persistence are removed;
+- normal HTTP mocks remain only inside automated unit tests.
 
 ## Definition of Done
 

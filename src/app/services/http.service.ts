@@ -1,39 +1,53 @@
-import { Inject, Injectable, InjectionToken } from '@angular/core';
+import { Injectable } from '@angular/core';
 import { HttpClient, HttpErrorResponse } from '@angular/common/http';
-import { catchError, defer, Observable, Subject, tap, throwError } from 'rxjs';
-import { MockBackendService } from '../../mock-backend/mock-backend.service';
-import { AuthSession } from '../auth/auth.types';
-import { ApiError, ApiResponse } from './api-response.types';
-
-export const USE_MOCK_BACKEND = new InjectionToken<boolean>('USE_MOCK_BACKEND', {
-  providedIn: 'root',
-  factory: () => true,
-});
+import { catchError, Observable, Subject, throwError } from 'rxjs';
+import { ApiError } from './api-response.types';
 
 @Injectable({ providedIn: 'root' })
 export class HttpService {
-  private readonly unauthorized = new Subject<{ apiToken: string; message: string }>();
+  private readonly unauthorized = new Subject<string>();
   readonly unauthorized$ = this.unauthorized.asObservable();
 
-  constructor(private readonly mockBackend: MockBackendService, private readonly httpClient: HttpClient, @Inject(USE_MOCK_BACKEND) private readonly useMockBackend: boolean) {}
+  constructor(private readonly httpClient: HttpClient) {}
 
-  callApiPost<TResponse, TRequest extends object = object>(url: string, payload: TRequest, session?: AuthSession): Observable<ApiResponse<TResponse>> {
-    const body = session ? { ...payload, apiToken: session.apiToken } : payload;
-    const headers = session ? { Authorization: session.headerToken } : undefined;
-    const request = this.useMockBackend ? defer(() => this.mockBackend.post(url, body, session?.headerToken) as Promise<ApiResponse<TResponse>>) : this.httpClient.post<ApiResponse<TResponse>>(url, body, { headers });
+  get<TResponse>(url: string): Observable<TResponse> {
+    return this.handle(this.httpClient.get<TResponse>(url, { withCredentials: true }));
+  }
 
+  post<TResponse, TRequest extends object = object>(url: string, payload: TRequest): Observable<TResponse> {
+    return this.handle(this.httpClient.post<TResponse>(url, payload, { withCredentials: true }));
+  }
+
+  put<TResponse, TRequest extends object = object>(url: string, payload: TRequest): Observable<TResponse> {
+    return this.handle(this.httpClient.put<TResponse>(url, payload, { withCredentials: true }));
+  }
+
+  patch<TResponse, TRequest extends object = object>(url: string, payload: TRequest): Observable<TResponse> {
+    return this.handle(this.httpClient.patch<TResponse>(url, payload, { withCredentials: true }));
+  }
+
+  delete<TResponse>(url: string): Observable<TResponse> {
+    return this.handle(this.httpClient.delete<TResponse>(url, { withCredentials: true }));
+  }
+
+  private handle<TResponse>(request: Observable<TResponse>): Observable<TResponse> {
     return request.pipe(
-      tap((response) => {
-        if (response.header.code >= 400) throw new ApiError(response.header.code, response.header.message);
-      }),
       catchError((error: unknown) => {
-        // Real HTTP failures and mock response envelopes share the same error handling.
-        const apiError = error instanceof HttpErrorResponse ? new ApiError(error.status, error.error?.header?.message || error.error?.message || error.message) : error;
-        if (session && apiError instanceof ApiError && apiError.code === 401) {
-          this.unauthorized.next({ apiToken: session.apiToken, message: apiError.message });
-        }
+        const apiError = this.toApiError(error);
+        if (apiError instanceof ApiError && apiError.code === 401) this.unauthorized.next(apiError.message);
         return throwError(() => apiError);
       }),
     );
+  }
+
+  private toApiError(error: unknown): unknown {
+    if (!(error instanceof HttpErrorResponse)) return error;
+    const body = error.error as { message?: unknown } | string | null;
+    const message = typeof body === 'string'
+      ? body
+      : typeof body?.message === 'string'
+        ? body.message
+        : error.message;
+    return new ApiError(error.status, message || 'The request failed.');
   }
 }

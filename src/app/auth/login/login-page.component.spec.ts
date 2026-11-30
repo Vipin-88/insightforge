@@ -48,7 +48,7 @@ describe('Login page', () => {
     signIn.mockReturnValue(response);
     const fixture = await renderPage();
     const page = fixture.componentInstance;
-    page.form.setValue({ email: ' vipin.ks@insightforge.demo ', password: 'InsightForge@2026' });
+    page.form.setValue({ email: ' owner@example.com ', password: 'strong-password' });
     page.signIn();
     page.signIn();
     await fixture.whenStable();
@@ -58,8 +58,8 @@ describe('Login page', () => {
     expect(button.disabled).toBe(true);
     expect(signIn).toHaveBeenCalledTimes(1);
     expect(signIn).toHaveBeenCalledWith({
-      email: 'vipin.ks@insightforge.demo',
-      password: 'InsightForge@2026',
+      email: 'owner@example.com',
+      password: 'strong-password',
     });
     response.next();
     response.complete();
@@ -74,7 +74,7 @@ describe('Login page', () => {
     );
     const fixture = await renderPage();
     const page = fixture.componentInstance;
-    page.form.setValue({ email: 'vipin.ks@insightforge.demo', password: 'wrong-password' });
+    page.form.setValue({ email: 'owner@example.com', password: 'wrong-password' });
     page.signIn();
     await fixture.whenStable();
     expect(

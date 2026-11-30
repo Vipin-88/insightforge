@@ -8,10 +8,3 @@ export interface AuthUser {
   name: string;
   email: string;
 }
-
-export interface AuthSession {
-  user: AuthUser;
-  apiToken: string;
-  headerToken: string;
-  storageVersion: 1;
-}
