@@ -20,7 +20,6 @@ import { ApiError } from '../../services/api-response.types';
     MatProgressSpinnerModule,
   ],
   templateUrl: './login-page.component.html',
-  styleUrl: './login-page.component.css',
 })
 export class LoginPageComponent {
   private readonly formBuilder = inject(FormBuilder);

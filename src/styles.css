@@ -2,29 +2,77 @@
 @import 'tailwindcss';
 @import '@angular/material/prebuilt-themes/azure-blue.css' layer(material);
 
-html {
+:root {
   color-scheme: light;
-  font-family: Arial, Helvetica, sans-serif;
+
+  /* Change these semantic values to update the application theme. */
+  --app-background: #f7f8f4;
+  --app-background-soft: #eaf0e6;
+  --app-surface: #ffffff;
+  --app-text: #202a26;
+  --app-muted: #68736b;
+  --app-primary: #314b3d;
+  --app-primary-strong: #324c3c;
+  --app-primary-soft: #f0f5e9;
+  --app-accent: #719342;
+  --app-accent-soft: #b9d393;
+  --app-border: #e0e5dc;
+  --app-border-soft: #edf0e9;
+  --app-danger: #9b2929;
+  --app-danger-soft: #fff2f0;
+  --app-danger-border: #f0d4d0;
+  --app-notice: #5a614e;
+  --app-notice-soft: #f5f5ef;
+  --app-notice-border: #e1e4d8;
+  --app-card-shadow: 0 14px 50px rgb(32 48 32 / 4%);
 }
 
-body {
-  margin: 0;
-  background: #f8fafc;
-  color: #0f172a;
+/* These mappings create Tailwind utilities such as bg-app-surface and text-app-primary. */
+@theme inline {
+  --color-app-background: var(--app-background);
+  --color-app-background-soft: var(--app-background-soft);
+  --color-app-surface: var(--app-surface);
+  --color-app-text: var(--app-text);
+  --color-app-muted: var(--app-muted);
+  --color-app-primary: var(--app-primary);
+  --color-app-primary-strong: var(--app-primary-strong);
+  --color-app-primary-soft: var(--app-primary-soft);
+  --color-app-accent: var(--app-accent);
+  --color-app-accent-soft: var(--app-accent-soft);
+  --color-app-border: var(--app-border);
+  --color-app-border-soft: var(--app-border-soft);
+  --color-app-danger: var(--app-danger);
+  --color-app-danger-soft: var(--app-danger-soft);
+  --color-app-danger-border: var(--app-danger-border);
+  --color-app-notice: var(--app-notice);
+  --color-app-notice-soft: var(--app-notice-soft);
+  --color-app-notice-border: var(--app-notice-border);
 }
 
-/* Material visual overrides stay global; feature layout stays with its component. */
+@layer base {
+  html {
+    font-family: Arial, Helvetica, sans-serif;
+  }
+
+  body {
+    margin: 0;
+    background: var(--app-background);
+    color: var(--app-text);
+  }
+}
+
+/* Third-party Material styling stays global and uses the same theme values. */
 app-login-page {
   --mdc-outlined-text-field-container-shape: 8px;
   --mat-form-field-container-text-size: 14px;
   --mat-form-field-container-height: 50px;
   --mat-form-field-container-vertical-padding: 13px;
-  --mat-sys-primary: #314b3d;
-  --mat-sys-on-primary: #ffffff;
-  --mat-sys-outline: #d8ded5;
-  --mat-sys-error: #a12d2d;
-  --mat-button-filled-container-color: #314b3d;
-  --mat-button-filled-label-text-color: #ffffff;
+  --mat-sys-primary: var(--app-primary);
+  --mat-sys-on-primary: var(--app-surface);
+  --mat-sys-outline: var(--app-border);
+  --mat-sys-error: var(--app-danger);
+  --mat-button-filled-container-color: var(--app-primary);
+  --mat-button-filled-label-text-color: var(--app-surface);
   --mat-button-filled-container-shape: 8px;
   --mat-button-filled-label-text-weight: 600;
 }
@@ -34,5 +82,5 @@ app-login-page .mat-mdc-form-field-subscript-wrapper {
 }
 
 app-login-page .mat-mdc-progress-spinner {
-  --mdc-circular-progress-active-indicator-color: #314b3d;
+  --mdc-circular-progress-active-indicator-color: var(--app-primary);
 }

@@ -89,12 +89,13 @@ describe('Login page', () => {
     const fixture = await renderPage();
     const element = fixture.nativeElement as HTMLElement;
     const password = element.querySelector<HTMLInputElement>('#login-password')!;
-    const toggle = element.querySelector<HTMLButtonElement>('[aria-label="Show password"]')!;
+    const toggle = element.querySelector<HTMLButtonElement>('.password-toggle')!;
+    expect(toggle.textContent?.trim()).toBe('Show');
     expect(password.type).toBe('password');
     toggle.click();
     await fixture.whenStable();
     expect(password.type).toBe('text');
-    expect(toggle.getAttribute('aria-label')).toBe('Hide password');
+    expect(toggle.textContent?.trim()).toBe('Hide');
     expect(signIn).not.toHaveBeenCalled();
   });
 });

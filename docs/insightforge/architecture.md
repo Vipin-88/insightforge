@@ -93,6 +93,14 @@ Public survey respondents do not use the InsightForge owner session. Formbricks 
 - Follow the current Formbricks API schema instead of preserving the old mock `{ header, response }` envelope.
 - Recheck official Formbricks documentation when implementing or upgrading the integration.
 
+## Styling and Theme Rules
+
+- Use Tailwind utility classes as the default styling approach.
+- Keep semantic theme colors in `src/styles.css` as the single source of truth. Tailwind theme utilities and unavoidable custom CSS must use those same variables.
+- Do not hardcode theme colors in component templates or component styles.
+- Put custom CSS used across features in `src/styles.css`. Add component CSS only when the styling is genuinely component-specific and cannot be expressed reasonably with Tailwind utilities.
+- A future theme switcher should change the semantic CSS variables, for example under a `data-theme` selector, so both Tailwind-styled elements and third-party overrides update together.
+
 ## Response Limit
 
 The Formbricks Hobby plan currently advertises 250 responses per month. Formbricks defines one completed or partial answer to a survey as a response. The number of questions inside that response does not create separate response records for plan counting. Recheck current pricing before release.
