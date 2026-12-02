@@ -24,7 +24,6 @@
   --app-notice: #5a614e;
   --app-notice-soft: #f5f5ef;
   --app-notice-border: #e1e4d8;
-  --app-card-shadow: 0 14px 50px rgb(32 48 32 / 4%);
 }
 
 /* These mappings create Tailwind utilities such as bg-app-surface and text-app-primary. */
@@ -63,22 +62,22 @@
 
 /* Third-party Material styling stays global and uses the same theme values. */
 app-login-page {
-  --mdc-outlined-text-field-container-shape: 8px;
-  --mat-form-field-container-text-size: 14px;
-  --mat-form-field-container-height: 50px;
-  --mat-form-field-container-vertical-padding: 13px;
+  --mdc-outlined-text-field-container-shape: 0.5rem;
+  --mat-form-field-container-text-size: 0.875rem;
+  --mat-form-field-container-height: 3rem;
+  --mat-form-field-container-vertical-padding: 0.75rem;
   --mat-sys-primary: var(--app-primary);
   --mat-sys-on-primary: var(--app-surface);
   --mat-sys-outline: var(--app-border);
   --mat-sys-error: var(--app-danger);
   --mat-button-filled-container-color: var(--app-primary);
   --mat-button-filled-label-text-color: var(--app-surface);
-  --mat-button-filled-container-shape: 8px;
+  --mat-button-filled-container-shape: 0.5rem;
   --mat-button-filled-label-text-weight: 600;
 }
 
 app-login-page .mat-mdc-form-field-subscript-wrapper {
-  font-size: 12px;
+  font-size: 0.75rem;
 }
 
 app-login-page .mat-mdc-progress-spinner {

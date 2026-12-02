@@ -1,36 +1,36 @@
 <main class="flex min-h-dvh flex-col bg-app-background bg-[radial-gradient(ellipse_at_50%_45%,var(--app-background-soft)_0%,transparent_65%)] text-app-text">
-  <div class="flex items-center justify-between gap-5 px-12 py-[30px] max-[520px]:px-6 max-[520px]:py-6">
-    <a class="inline-flex items-center gap-[11px] text-[21px] font-bold tracking-[-0.7px] text-inherit no-underline" href="/login">
-      <span class="flex h-[25px] items-end gap-[3px]">
-        <span class="h-3 w-[5px] rounded-sm bg-app-primary-strong"></span>
-        <span class="h-6 w-[5px] rounded-sm bg-app-primary-strong"></span>
-        <span class="h-[18px] w-[5px] rounded-sm bg-app-primary-strong"></span>
+  <div class="flex items-center justify-between gap-5 px-6 py-6 sm:px-12 sm:py-8">
+    <a class="inline-flex items-center gap-3 text-xl font-bold tracking-tight text-inherit no-underline" href="/login">
+      <span class="flex h-6 items-end gap-1">
+        <span class="h-3 w-1.5 rounded-sm bg-app-primary-strong"></span>
+        <span class="h-6 w-1.5 rounded-sm bg-app-primary-strong"></span>
+        <span class="h-5 w-1.5 rounded-sm bg-app-primary-strong"></span>
       </span>
       <span>InsightForge<span class="text-app-accent">.</span></span>
     </a>
-    <span class="text-[10px] font-semibold tracking-[2px] text-app-muted max-[520px]:hidden">RESEARCH WORKSPACE</span>
+    <span class="hidden text-xs font-semibold tracking-widest text-app-muted sm:inline">RESEARCH WORKSPACE</span>
   </div>
 
-  <div class="grid flex-1 place-content-center px-6 pb-[60px] pt-[38px] max-[520px]:pb-9 max-[520px]:pt-[22px]">
-    <section class="w-[min(440px,calc(100vw-48px))] overflow-hidden rounded-2xl border border-app-border bg-app-surface shadow-[var(--app-card-shadow)]">
+  <div class="flex flex-1 flex-col items-center justify-center px-6 pb-9 pt-6 sm:pb-16 sm:pt-10">
+    <section class="w-full max-w-md overflow-hidden rounded-2xl border border-app-border bg-app-surface shadow-xl">
       <div class="h-1 bg-app-accent-soft"></div>
-      <div class="px-[38px] pt-9 max-[520px]:px-[25px] max-[520px]:pt-7">
-        <div class="grid size-12 place-items-center rounded-[13px] border border-app-border bg-app-primary-soft text-app-primary">
+      <div class="px-6 pt-7 sm:px-10 sm:pt-9">
+        <div class="grid size-12 place-items-center rounded-xl border border-app-border bg-app-primary-soft text-app-primary">
           <svg width="25" height="25" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
             <rect x="5" y="10" width="14" height="11" rx="2"></rect>
             <path d="M8 10V7a4 4 0 0 1 8 0v3M12 14v3"></path>
           </svg>
         </div>
-        <p class="mb-[10px] mt-[27px] text-[9px] font-bold tracking-[1.6px] text-app-muted">YOUR NEXT INSIGHT STARTS HERE</p>
-        <h1 id="login-title" class="m-0 text-[32px] font-semibold leading-[1.2] tracking-[-1.1px]">Welcome back</h1>
-        <p class="mb-0 mt-3 text-sm leading-[1.6] text-app-muted">Sign in to your InsightForge workspace.</p>
+        <p class="mb-2 mt-7 text-xs font-bold tracking-widest text-app-muted">YOUR NEXT INSIGHT STARTS HERE</p>
+        <h1 id="login-title" class="m-0 text-3xl font-semibold leading-tight tracking-tight">Welcome back</h1>
+        <p class="mb-0 mt-3 text-sm leading-relaxed text-app-muted">Sign in to your InsightForge workspace.</p>
 
         @if (notice() && !error()) {
-          <p class="mb-0 mt-[22px] rounded-[7px] border border-app-notice-border bg-app-notice-soft p-3 text-[13px] leading-[1.5] text-app-notice" role="status">{{ notice() }}</p>
+          <p class="mb-0 mt-6 rounded-lg border border-app-notice-border bg-app-notice-soft p-3 text-sm leading-relaxed text-app-notice" role="status">{{ notice() }}</p>
         }
 
-        <form class="mt-[30px] flex flex-col" [formGroup]="form" (ngSubmit)="signIn()" novalidate>
-          <label class="mb-[9px] text-xs font-semibold" for="login-email">Email address</label>
+        <form class="mt-8 flex flex-col" [formGroup]="form" (ngSubmit)="signIn()" novalidate>
+          <label class="mb-2 text-xs font-semibold" for="login-email">Email address</label>
           <mat-form-field class="w-full" appearance="outline" subscriptSizing="dynamic">
             <input matInput #emailInput id="login-email" type="email" formControlName="email" placeholder="you@example.com" autocomplete="username" inputmode="email" autocapitalize="none" spellcheck="false" [readonly]="submitting()" required>
             @if (form.controls.email.hasError('required')) {
@@ -40,10 +40,10 @@
             }
           </mat-form-field>
 
-          <label class="mb-[9px] mt-[23px] text-xs font-semibold" for="login-password">Password</label>
+          <label class="mb-2 mt-6 text-xs font-semibold" for="login-password">Password</label>
           <mat-form-field class="w-full" appearance="outline" subscriptSizing="dynamic">
             <input matInput #passwordInput id="login-password" [type]="passwordVisible() ? 'text' : 'password'" formControlName="password" placeholder="Enter your password" autocomplete="current-password" [readonly]="submitting()" required>
-            <button matSuffix type="button" class="password-toggle mr-1 cursor-pointer border-0 bg-transparent px-[7px] py-[5px] text-xs font-semibold text-app-muted" (click)="passwordVisible.set(!passwordVisible())">
+            <button matSuffix type="button" class="password-toggle mr-1 cursor-pointer border-0 bg-transparent px-2 py-1 text-xs font-semibold text-app-muted" (click)="passwordVisible.set(!passwordVisible())">
               {{ passwordVisible() ? 'Hide' : 'Show' }}
             </button>
             @if (form.controls.password.hasError('required')) {
@@ -52,10 +52,10 @@
           </mat-form-field>
 
           @if (error()) {
-            <p class="mb-0 mt-5 rounded-[7px] border border-app-danger-border bg-app-danger-soft p-3 text-[13px] leading-[1.5] text-app-danger" role="alert">{{ error() }}</p>
+            <p class="mb-0 mt-5 rounded-lg border border-app-danger-border bg-app-danger-soft p-3 text-sm leading-relaxed text-app-danger" role="alert">{{ error() }}</p>
           }
 
-          <button mat-flat-button type="submit" class="mt-7 min-h-[49px] w-full" [disabled]="submitting()">
+          <button mat-flat-button type="submit" class="mt-7 min-h-12 w-full" [disabled]="submitting()">
             <span class="flex items-center justify-center gap-3">
               @if (submitting()) {
                 <mat-spinner diameter="18"></mat-spinner>
@@ -70,17 +70,17 @@
           </button>
         </form>
 
-        <div class="mt-[31px] flex items-center justify-center gap-2 border-t border-app-border-soft py-[21px] text-[11px] text-app-muted">
-          <span class="size-[5px] rounded-full bg-app-accent"></span>
+        <div class="mt-8 flex items-center justify-center gap-2 border-t border-app-border-soft py-5 text-xs text-app-muted">
+          <span class="size-1.5 rounded-full bg-app-accent"></span>
           <span>A focused space for better research.</span>
         </div>
       </div>
     </section>
-    <p class="mb-0 mt-6 text-center text-[11px] leading-[1.6] text-app-muted">Build thoughtful surveys. Discover meaningful answers.</p>
+    <p class="mb-0 mt-6 text-center text-xs leading-relaxed text-app-muted">Build thoughtful surveys. Discover meaningful answers.</p>
   </div>
 
-  <footer class="flex items-center justify-between gap-5 px-12 pb-[25px] pt-4 text-[10px] text-app-muted max-[520px]:justify-center max-[520px]:px-6 max-[520px]:py-[18px]">
+  <footer class="flex items-center justify-center gap-5 px-6 py-5 text-xs text-app-muted sm:justify-between sm:px-12 sm:pb-6 sm:pt-4">
     <span>InsightForge · Research with clarity.</span>
-    <span class="max-[520px]:hidden">Made for curious minds.</span>
+    <span class="hidden sm:inline">Made for curious minds.</span>
   </footer>
 </main>

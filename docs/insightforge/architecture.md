@@ -95,10 +95,11 @@ Public survey respondents do not use the InsightForge owner session. Formbricks 
 
 ## Styling and Theme Rules
 
-- Use Tailwind utility classes as the default styling approach.
+- Use Tailwind utility classes as the default styling approach, starting with Tailwind's predefined spacing, sizing, typography, radius, shadow, and breakpoint scales.
+- Use arbitrary values only when a design requirement is genuinely specific and no predefined utility represents it well.
 - Keep semantic theme colors in `src/styles.css` as the single source of truth. Tailwind theme utilities and unavoidable custom CSS must use those same variables.
 - Do not hardcode theme colors in component templates or component styles.
-- Put custom CSS used across features in `src/styles.css`. Add component CSS only when the styling is genuinely component-specific and cannot be expressed reasonably with Tailwind utilities.
+- Put genuinely repeated custom patterns in `src/styles.css`. Do not create a shared class for a one-off value. Add component CSS only when the styling is component-specific and cannot be expressed reasonably with Tailwind utilities.
 - A future theme switcher should change the semantic CSS variables, for example under a `data-theme` selector, so both Tailwind-styled elements and third-party overrides update together.
 
 ## Response Limit
