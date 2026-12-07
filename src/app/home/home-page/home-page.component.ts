@@ -1,4 +1,4 @@
-import { Component, inject, signal } from '@angular/core';
+import { Component, signal } from '@angular/core';
 import { MatButtonModule } from '@angular/material/button';
 import { AuthService } from '../../auth/auth.service';
 import { ApiError } from '../../services/api-response.types';
@@ -9,9 +9,10 @@ import { ApiError } from '../../services/api-response.types';
   templateUrl: './home-page.component.html',
 })
 export class HomePageComponent {
-  readonly auth = inject(AuthService);
   readonly signingOut = signal(false);
   readonly error = signal('');
+
+  constructor(readonly auth: AuthService) {}
 
   async signOut(): Promise<void> {
     if (this.signingOut()) return;

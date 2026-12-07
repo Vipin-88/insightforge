@@ -65,11 +65,11 @@ The server-side API is required because the Formbricks Management API key is sec
 
 ### HttpService
 
-`HttpService` is the shared Angular transport layer. It provides typed `GET`, `POST`, `PUT`, `PATCH`, and `DELETE` operations and consistent transport-error handling. It contains no Formbricks credentials and no survey business rules.
+`HttpService` is the shared Angular transport layer. Feature services call its typed `callApi(action, options)` method, which reads the HTTP method and URL from `UrlsService` and applies consistent transport-error handling. It contains no Formbricks credentials, UI notifications, loaders, or survey business rules.
 
 ### UrlsService
 
-`UrlsService` builds InsightForge server API URLs from the public Angular environment API base URL. It does not expose the Formbricks Management API URL or key.
+`UrlsService` is the typed registry for InsightForge API actions. Each action contains its HTTP method and URL in one place. It may build URLs from a public Angular environment API base URL when one is configured, but it never exposes the Formbricks Management API key.
 
 ### Feature Services
 
@@ -84,6 +84,8 @@ The adapter uses the documented Formbricks Management API, holds the management 
 Formbricks API authentication is not InsightForge owner authentication. InsightForge login requires its own real authentication implementation. Prefer a secure server-side session using an HttpOnly, SameSite cookie.
 
 Public survey respondents do not use the InsightForge owner session. Formbricks handles response collection through its supported link or embed experience.
+
+During UI development only, InsightForge uses one fixed frontend demo account and a session flag in browser session storage. This temporary mechanism is not production authentication and must be replaced with Supabase Auth before release.
 
 ## API and Environment Rules
 
@@ -120,7 +122,7 @@ The Formbricks Hobby plan currently advertises 250 responses per month. Formbric
 
 ## Current Status
 
-Documentation alignment and runtime mock-backend removal are complete. Angular now uses credentialed real HTTP requests to the InsightForge `/api` endpoints. The server-side InsightForge/Formbricks API still has to be implemented or connected before login and survey operations can succeed.
+Documentation alignment and runtime mock-backend removal are complete. Login temporarily uses a fixed frontend demo account so protected UI pages can be developed before Supabase is configured. Formbricks survey-management operations are not connected yet and still require secure Supabase Edge Functions before they can be used from Angular.
 
 See [Formbricks Integration Plan](./formbricks-integration-plan.md) for the implementation order.
 
