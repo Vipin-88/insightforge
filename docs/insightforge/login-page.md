@@ -35,7 +35,7 @@ Allow an owner to sign in and reach Home with a secure session that can be resto
 1. Validate the form.
 2. Show inline validation errors where needed.
 3. Disable repeated submission and show loading state.
-4. Authenticate through the InsightForge Auth API.
+4. Authenticate through Supabase Auth using the configured project URL and publishable key.
 5. On success, let AuthService load the authenticated user/session view and navigate to Home.
 6. On failure, keep the user on Login, show a safe error, and re-enable submission.
 
@@ -43,15 +43,15 @@ Use `Invalid credentials. Please try again.` for an invalid email/password combi
 
 ## Session and Security Rules
 
-- Choose the real authentication provider or server-side implementation before removing mock login.
-- Prefer a secure, HttpOnly, SameSite session cookie so JavaScript cannot read the session secret.
+- Supabase Auth owns account credentials and issues the user session.
+- Edge Functions verify the Supabase user session before performing protected management operations.
 - AuthService owns the current-user state, login, logout, session restoration, and unauthorized handling.
 - Components do not read/write authentication data in local storage and do not call Formbricks directly.
 - A protected InsightForge API `401` clears client user state and returns the user to Login. A `403` shows a permission error without automatically treating the session as expired.
 - Public survey respondents do not use this owner session.
 - The Formbricks management key remains only in server-side environment configuration.
 
-The exact authentication provider is an implementation decision recorded in the integration plan. Until it is selected and integrated, the existing mock login is migration code, not the final contract.
+Create and manage owner accounts through Supabase Auth. The frontend publishable key is safe to include in the Angular app; private service-role and Formbricks Management API keys must remain server-side.
 
 ## States to Support
 
@@ -67,8 +67,8 @@ The exact authentication provider is an implementation decision recorded in the 
 - Use Angular reactive forms.
 - Keep authentication logic in AuthService and related data-access services.
 - Route guards rely on the restored real session state.
-- Never seed a production default user or ship predefined credentials.
-- Do not store passwords, Formbricks keys, or long-lived bearer tokens in browser storage.
+- Do not ship predefined passwords or store passwords in the app.
+- Never expose the Formbricks Management API key or Supabase service-role key to the browser.
 
 ## Navigation Flow
 

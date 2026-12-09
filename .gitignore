@@ -31,6 +31,10 @@ yarn-error.log
 
 # Miscellaneous
 /.angular/cache
+/.env
+/.env.*
+!/supabase/.env.example
+/supabase/.temp
 .sass-cache/
 /connect.lock
 /coverage

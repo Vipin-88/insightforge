@@ -81,11 +81,11 @@ The adapter uses the documented Formbricks Management API, holds the management 
 
 ## Authentication
 
-Formbricks API authentication is not InsightForge owner authentication. InsightForge login requires its own real authentication implementation. Prefer a secure server-side session using an HttpOnly, SameSite cookie.
+Formbricks API authentication is not InsightForge owner authentication. InsightForge uses Supabase Auth for owner accounts. The Supabase access token authenticates calls to Edge Functions; the Formbricks Management API key remains server-side in Supabase secrets.
 
 Public survey respondents do not use the InsightForge owner session. Formbricks handles response collection through its supported link or embed experience.
 
-During UI development only, InsightForge uses one fixed frontend demo account and a session flag in browser session storage. This temporary mechanism is not production authentication and must be replaced with Supabase Auth before release.
+Owner accounts are created and managed in Supabase Auth. The frontend may contain the Supabase project URL and publishable key, but never a Supabase service-role key or Formbricks Management API key.
 
 ## API and Environment Rules
 
@@ -122,7 +122,7 @@ The Formbricks Hobby plan currently advertises 250 responses per month. Formbric
 
 ## Current Status
 
-Documentation alignment and runtime mock-backend removal are complete. Login temporarily uses a fixed frontend demo account so protected UI pages can be developed before Supabase is configured. Formbricks survey-management operations are not connected yet and still require secure Supabase Edge Functions before they can be used from Angular.
+Documentation alignment and runtime mock-backend removal are complete. Supabase Auth client integration and the initial authenticated Formbricks Edge Function scaffold are in progress. Add the Supabase publishable key, create an Auth user, deploy the function, and add the Formbricks API key as a Supabase secret before connecting survey operations.
 
 See [Formbricks Integration Plan](./formbricks-integration-plan.md) for the implementation order.
 
