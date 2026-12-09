@@ -36,6 +36,23 @@ Deno.serve(async (request: Request) => {
     return Response.json({ message: 'Sign in is required.' }, { status: 401, headers });
   }
 
+  const supabaseUrl = Deno.env.get('SUPABASE_URL');
+  const supabaseAnonKey = Deno.env.get('SUPABASE_ANON_KEY');
+  if (!supabaseUrl || !supabaseAnonKey) {
+    return Response.json({ message: 'Supabase authentication is not configured.' }, { status: 503, headers });
+  }
+
+  try {
+    const authResponse = await fetch(`${supabaseUrl}/auth/v1/user`, {
+      headers: { apikey: supabaseAnonKey, authorization },
+    });
+    if (!authResponse.ok) {
+      return Response.json({ message: 'Your session is invalid or expired. Please sign in again.' }, { status: 401, headers });
+    }
+  } catch {
+    return Response.json({ message: 'Could not verify your Supabase session.' }, { status: 502, headers });
+  }
+
   let input: { action?: unknown; payload?: unknown };
   try {
     input = await request.json();
