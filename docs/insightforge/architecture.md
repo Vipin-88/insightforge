@@ -2,16 +2,17 @@
 
 ## Product Direction
 
-InsightForge is a six-page Angular interface built around officially documented Formbricks survey capabilities. Formbricks is the survey and response platform. InsightForge does not create a separate custom survey engine and does not require behavior that Formbricks does not support.
+InsightForge is an Angular interface built around officially documented Formbricks survey capabilities. Formbricks is the survey and response platform. InsightForge does not create a separate custom survey engine and does not require behavior that Formbricks does not support.
 
 When an InsightForge requirement conflicts with current Formbricks documentation, the Formbricks-supported behavior wins and this documentation must be updated.
 
-## Six-Page Flow
+## Application Flow
 
 | Page | Route | Purpose |
 | --- | --- | --- |
 | Login | `/login` | Authenticate an InsightForge owner |
 | Home | `/dashboard` | List, create, open, and manage surveys |
+| Survey details | `/surveys/:id` | Review saved survey settings and questions |
 | Questionnaire Designer | `/questionnaires/:id/edit` | Edit Formbricks-supported survey content and settings |
 | Preview | `/questionnaires/:id/preview` | Preview and publish the survey |
 | Public Survey | `/survey/:publicId` | Open the supported Formbricks link survey or embed |
@@ -19,9 +20,9 @@ When an InsightForge requirement conflicts with current Formbricks documentation
 
 Simple flow:
 
-`Login -> Home -> Create/Open Survey -> Designer -> Preview and Publish -> Public Survey -> Reports`
+`Login -> Home -> Survey details -> Designer -> Preview and Publish -> Public Survey -> Reports`
 
-Creating a survey is an action on Home. Publishing is an action on Preview. Neither action requires an additional application page.
+Creating a survey is an action on Home. Publishing is an action on Preview.
 
 ## Formbricks-Supported Scope
 

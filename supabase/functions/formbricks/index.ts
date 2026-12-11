@@ -61,9 +61,13 @@ Deno.serve(async (request: Request) => {
   }
 
   let method: 'GET' | 'POST';
+  let endpoint = `${formbricksBaseUrl}/api/v1/management/surveys`;
   let body: string | undefined;
   if (input.action === 'list-surveys') {
     method = 'GET';
+  } else if (input.action === 'get-survey' && typeof input.surveyId === 'string' && input.surveyId.trim()) {
+    method = 'GET';
+    endpoint += `/${encodeURIComponent(input.surveyId.trim())}`;
   } else if (input.action === 'create-survey' && input.payload && typeof input.payload === 'object' && !Array.isArray(input.payload)) {
     method = 'POST';
     body = JSON.stringify(input.payload);
@@ -72,7 +76,7 @@ Deno.serve(async (request: Request) => {
   }
 
   try {
-    const response = await fetch(`${formbricksBaseUrl}/api/v1/management/surveys`, {
+    const response = await fetch(endpoint, {
       method,
       headers: {
         'x-api-key': apiKey,

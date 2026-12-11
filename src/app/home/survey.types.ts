@@ -3,9 +3,37 @@ export interface SurveySummary {
   name: string;
   type?: string;
   status?: string;
-  updatedAt?: string;
+  updatedAt?: string | null;
+  environmentId?: string;
 }
 
 export interface FormbricksSurveyListResponse {
   data: SurveySummary[];
+}
+
+export interface FormbricksSurveyCreateResponse {
+  data: SurveySummary;
+}
+
+export interface SurveyQuestion {
+  id: string;
+  type?: string;
+  headline?: string | Record<string, string> | null;
+  required?: boolean;
+}
+
+export interface SurveyDetails extends SurveySummary {
+  createdAt?: string;
+  questions?: SurveyQuestion[];
+}
+
+export interface FormbricksSurveyDetailsResponse {
+  data: SurveyDetails;
+}
+
+export interface CreateSurveyRequest {
+  environmentId: string;
+  name: string;
+  status: 'draft';
+  type: 'link' | 'app';
 }
