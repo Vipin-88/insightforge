@@ -21,12 +21,12 @@ export class HomePageComponent implements OnInit {
   readonly showCreateForm = signal(false);
   readonly creatingSurvey = signal(false);
   readonly surveys = signal<SurveySummary[]>([]);
+  readonly environmentId = signal('');
   readonly loadingSurveys = signal(true);
   readonly surveyName = new FormControl('', {
     nonNullable: true,
     validators: [Validators.required, Validators.maxLength(120)],
   });
-  readonly surveyType = new FormControl<'link' | 'app'>('link', { nonNullable: true });
 
   constructor(readonly auth: AuthService, private readonly surveyService: SurveyService, private readonly router: Router) {}
 
@@ -41,8 +41,20 @@ export class HomePageComponent implements OnInit {
   async loadSurveys(): Promise<void> {
     this.loadingSurveys.set(true);
     this.error.set('');
+    this.environmentId.set('');
     try {
-      this.surveys.set(await this.surveyService.listSurveys());
+      const surveys = await this.surveyService.listSurveys();
+      this.surveys.set(surveys);
+      const environmentId = surveys.find((survey) => survey.environmentId)?.environmentId;
+      if (environmentId) {
+        this.environmentId.set(environmentId);
+      } else {
+        try {
+          this.environmentId.set(await this.surveyService.getEnvironmentId());
+        } catch {
+          this.environmentId.set('');
+        }
+      }
     } catch (error) {
       this.error.set(error instanceof ApiError && error.code === 404
         ? 'The secure Formbricks connection has not been deployed yet.'
@@ -56,6 +68,11 @@ export class HomePageComponent implements OnInit {
     this.createError.set('');
     this.createNotice.set('');
     this.showCreateForm.set(true);
+  }
+
+  handleCreateSurveySubmit(event: SubmitEvent): void {
+    event.preventDefault();
+    void this.submitCreateSurvey();
   }
 
   closeCreateForm(): void {
@@ -74,30 +91,46 @@ export class HomePageComponent implements OnInit {
       return;
     }
 
-    const environmentId = this.surveys().find((survey) => survey.environmentId)?.environmentId;
-    if (!environmentId) {
-      this.createError.set('Formbricks did not return a workspace environment for survey creation.');
-      return;
-    }
-
     this.creatingSurvey.set(true);
     this.createError.set('');
+    this.createNotice.set('');
+    let createdSurveyId = '';
     try {
+      let environmentId = this.environmentId();
+      if (!environmentId) {
+        environmentId = await this.surveyService.getEnvironmentId();
+        this.environmentId.set(environmentId);
+      }
       const created = await this.surveyService.createSurvey({
         environmentId,
         name,
         status: 'draft',
-        type: this.surveyType.value,
+        type: 'link',
+        questions: [{
+          id: `q${crypto.randomUUID().replaceAll('-', '').toLowerCase().slice(0, 23)}`,
+          type: 'openText',
+          headline: { default: 'What would you like to know?' },
+          subheader: { default: '' },
+          placeholder: { default: 'Type your answer here...' },
+          inputType: 'text',
+          required: false,
+        }],
       });
+      createdSurveyId = created.id;
       this.surveys.update((surveys) => [created, ...surveys.filter((survey) => survey.id !== created.id)]);
       this.surveyName.reset();
-      this.surveyType.setValue('link');
       this.showCreateForm.set(false);
-      this.createNotice.set(`"${created.name}" was created in Formbricks.`);
     } catch (error) {
-      this.createError.set(error instanceof ApiError ? error.message : 'Unable to create the survey. Please try again.');
+      this.createError.set(error instanceof ApiError && (error.code === 401 || error.code === 403)
+        ? 'Formbricks did not allow this action. Check that the API key has Write access to this workspace.'
+        : error instanceof ApiError ? error.message : 'Unable to create the survey. Please try again.');
     } finally {
       this.creatingSurvey.set(false);
+    }
+    if (createdSurveyId) {
+      this.createNotice.set('Survey created. Opening Survey Designer...');
+      const navigated = await this.router.navigate(['/surveys', createdSurveyId, 'edit']);
+      if (!navigated) this.createNotice.set('Survey created. Open it from the survey list to continue.');
     }
   }
 

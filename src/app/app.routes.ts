@@ -16,6 +16,18 @@ export const routes: Routes = [
     loadComponent: () => import('./home/home-page/home-page.component').then((page) => page.HomePageComponent),
   },
   {
+    path: 'surveys/:id/edit',
+    title: 'Survey Designer | InsightForge',
+    canActivate: [authGuard],
+    loadComponent: () => import('./home/survey-designer/survey-designer.component').then((page) => page.SurveyDesignerComponent),
+  },
+  {
+    path: 'surveys/:id/publish',
+    title: 'Publish survey | InsightForge',
+    canActivate: [authGuard],
+    loadComponent: () => import('./home/survey-publish/survey-publish.component').then((page) => page.SurveyPublishComponent),
+  },
+  {
     path: 'surveys/:id',
     title: 'Survey details | InsightForge',
     canActivate: [authGuard],

@@ -53,24 +53,38 @@ Deno.serve(async (request: Request) => {
     return Response.json({ message: 'Could not verify your Supabase session.' }, { status: 502, headers });
   }
 
-  let input: { action?: unknown; payload?: unknown };
+  let input: { action?: unknown; payload?: unknown; surveyId?: unknown };
   try {
     input = await request.json();
   } catch {
     return Response.json({ message: 'Request body must be valid JSON.' }, { status: 400, headers });
   }
 
-  let method: 'GET' | 'POST';
+  let method: 'GET' | 'POST' | 'PUT';
   let endpoint = `${formbricksBaseUrl}/api/v1/management/surveys`;
   let body: string | undefined;
-  if (input.action === 'list-surveys') {
+  if (input.action === 'get-environment') {
+    method = 'GET';
+    endpoint = `${formbricksBaseUrl}/api/v1/me`;
+  } else if (input.action === 'list-surveys') {
     method = 'GET';
   } else if (input.action === 'get-survey' && typeof input.surveyId === 'string' && input.surveyId.trim()) {
+    method = 'GET';
+    endpoint += `/${encodeURIComponent(input.surveyId.trim())}`;
+  } else if (input.action === 'get-survey-link' && typeof input.surveyId === 'string' && input.surveyId.trim()) {
     method = 'GET';
     endpoint += `/${encodeURIComponent(input.surveyId.trim())}`;
   } else if (input.action === 'create-survey' && input.payload && typeof input.payload === 'object' && !Array.isArray(input.payload)) {
     method = 'POST';
     body = JSON.stringify(input.payload);
+  } else if (input.action === 'update-survey' && typeof input.surveyId === 'string' && input.surveyId.trim() && input.payload && typeof input.payload === 'object' && !Array.isArray(input.payload)) {
+    method = 'PUT';
+    endpoint += `/${encodeURIComponent(input.surveyId.trim())}`;
+    body = JSON.stringify(input.payload);
+  } else if (input.action === 'publish-survey' && typeof input.surveyId === 'string' && input.surveyId.trim()) {
+    method = 'PUT';
+    endpoint += `/${encodeURIComponent(input.surveyId.trim())}`;
+    body = JSON.stringify({ status: 'inProgress' });
   } else {
     return Response.json({ message: 'Unsupported Formbricks action.' }, { status: 400, headers });
   }
@@ -85,6 +99,21 @@ Deno.serve(async (request: Request) => {
       body,
     });
     const responseBody = await response.text();
+
+    if ((input.action === 'publish-survey' || input.action === 'get-survey-link') && response.ok) {
+      try {
+        const result = JSON.parse(responseBody) as { data?: { id?: unknown } };
+        const surveyId = typeof result.data?.id === 'string' ? result.data.id : input.surveyId;
+        if (typeof surveyId === 'string' && surveyId) {
+          return Response.json({ ...result, publicUrl: `${formbricksBaseUrl}/s/${encodeURIComponent(surveyId)}` }, {
+            status: response.status,
+            headers,
+          });
+        }
+      } catch {
+        // Return the original response if Formbricks sends a non-JSON success body.
+      }
+    }
 
     return new Response(responseBody, {
       status: response.status,

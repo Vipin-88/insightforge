@@ -1,8 +1,8 @@
-# InsightForge Questionnaire Designer
+# InsightForge Survey Designer
 
 ## Purpose
 
-Questionnaire Designer edits a Formbricks survey through the supported InsightForge API. It exposes only survey fields, question types, settings, and conditional logic supported by the current Formbricks plan and API version.
+Survey Designer edits a Formbricks survey through the supported InsightForge API. It exposes only survey fields, question types, settings, and conditional logic supported by the current Formbricks plan and API version.
 
 ## Page Goal
 
@@ -36,13 +36,12 @@ Formbricks-supported conditional logic may be configured through Designer. The a
 
 ## Designer Actions
 
-- Load the selected survey.
-- Edit supported survey details.
-- Add, edit, remove, and reorder supported questions.
-- Configure supported required/validation settings.
-- Configure supported conditional logic.
-- Save through the InsightForge API.
-- Navigate to Preview.
+- Load the selected Formbricks survey.
+- For draft surveys, edit the name and question text, change whether a question is required, add open-text questions, remove questions, reorder questions, and save through the secured API.
+- Show non-draft surveys in read-only mode because Formbricks can lock question changes after a survey leaves draft.
+- Preserve other fields on existing questions when saving these edits.
+
+This first editor version adds open-text questions only. Other existing question types are shown but cannot be changed to a different type here. Conditional logic, preview, publishing, and other question types remain later work.
 
 Actions such as copying, bulk editing, fixed survey sections, custom question IDs, fixed minimum/maximum question counts, or custom revision behavior are out of scope unless officially supported and intentionally added later.
 
@@ -67,7 +66,7 @@ Actions such as copying, bulk editing, fixed survey sections, custom question ID
 
 ## Navigation
 
-`Home -> Questionnaire Designer -> Preview`
+`Home -> Survey Designer -> Publish & Share`
 
 ## Official Reference
 

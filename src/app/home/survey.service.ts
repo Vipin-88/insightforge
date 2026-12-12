@@ -5,9 +5,13 @@ import {
   CreateSurveyRequest,
   FormbricksSurveyCreateResponse,
   FormbricksSurveyDetailsResponse,
+  FormbricksEnvironmentResponse,
   FormbricksSurveyListResponse,
+  FormbricksSurveyLinkResponse,
+  FormbricksSurveyPublishResponse,
   SurveyDetails,
   SurveySummary,
+  UpdateSurveyRequest,
 } from './survey.types';
 
 @Injectable({ providedIn: 'root' })
@@ -26,6 +30,16 @@ export class SurveyService {
     }
 
     return data.data;
+  }
+
+  async getEnvironmentId(): Promise<string> {
+    const { data, error } = await this.supabase.getClient().functions.invoke<FormbricksEnvironmentResponse>('Formbricks', {
+      body: { action: 'get-environment' },
+    });
+
+    if (error) throw await this.toApiError(error);
+    if (!data?.id) throw new ApiError(502, 'Formbricks did not return an environment ID.');
+    return data.id;
   }
 
   async createSurvey(payload: CreateSurveyRequest): Promise<SurveySummary> {
@@ -54,13 +68,63 @@ export class SurveyService {
     return data.data;
   }
 
+  async updateSurvey(surveyId: string, payload: UpdateSurveyRequest): Promise<SurveyDetails> {
+    const { data, error } = await this.supabase.getClient().functions.invoke<FormbricksSurveyDetailsResponse>('Formbricks', {
+      body: { action: 'update-survey', surveyId, payload },
+    });
+
+    if (error) throw await this.toApiError(error);
+    if (!data?.data?.id) {
+      throw new ApiError(502, 'Formbricks did not return the updated survey.');
+    }
+
+    return data.data;
+  }
+
+  async publishSurvey(surveyId: string): Promise<FormbricksSurveyPublishResponse> {
+    const { data, error } = await this.supabase.getClient().functions.invoke<FormbricksSurveyPublishResponse>('Formbricks', {
+      body: { action: 'publish-survey', surveyId },
+    });
+
+    if (error) throw await this.toApiError(error);
+    if (!data?.data?.id || !data.publicUrl) {
+      throw new ApiError(502, 'Formbricks did not return the published survey link.');
+    }
+
+    return data;
+  }
+
+  async getSurveyLink(surveyId: string): Promise<string> {
+    const { data, error } = await this.supabase.getClient().functions.invoke<FormbricksSurveyLinkResponse>('Formbricks', {
+      body: { action: 'get-survey-link', surveyId },
+    });
+
+    if (error) throw await this.toApiError(error);
+    if (!data?.publicUrl) throw new ApiError(502, 'Formbricks did not return the survey link.');
+    return data.publicUrl;
+  }
+
   private async toApiError(error: { context?: unknown; message: string }): Promise<ApiError> {
     if (error.context instanceof Response) {
       const response = error.context;
       let message = `Survey request failed (${response.status}).`;
       try {
-        const body = await response.clone().json() as { message?: unknown };
-        if (typeof body.message === 'string' && body.message.trim()) message = body.message;
+        const text = await response.clone().text();
+        if (text.trim()) {
+          try {
+            const body = JSON.parse(text) as { message?: unknown; error?: unknown; issues?: unknown };
+            const details = typeof body.message === 'string'
+              ? body.message
+              : typeof body.error === 'string'
+                ? body.error
+                : typeof body.issues === 'string'
+                  ? body.issues
+                  : '';
+            message = details || text;
+          } catch {
+            message = text;
+          }
+        }
       } catch {
         // Keep the status message when the server response is not JSON.
       }

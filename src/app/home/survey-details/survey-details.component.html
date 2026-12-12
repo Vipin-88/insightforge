@@ -25,6 +25,12 @@
           <span>Updated: {{ currentSurvey.updatedAt | date:'mediumDate' }}</span>
         }
       </div>
+      <div class="mt-6 flex flex-wrap gap-3">
+        @if (currentSurvey.status?.toLowerCase() === 'draft') {
+          <a class="inline-flex min-h-11 items-center rounded-lg border border-app-border px-5 text-sm font-medium text-app-primary no-underline hover:bg-app-background-soft" [routerLink]="['/surveys', currentSurvey.id, 'edit']">Edit survey</a>
+        }
+        <a class="inline-flex min-h-11 items-center rounded-lg bg-app-primary px-5 text-sm font-medium text-app-surface no-underline hover:bg-app-primary-strong" [routerLink]="['/surveys', currentSurvey.id, 'publish']">{{ currentSurvey.status?.toLowerCase() === 'inprogress' ? 'View survey link' : 'Publish & share' }}</a>
+      </div>
     </section>
 
     <section class="mt-8">

@@ -1,0 +1,59 @@
+<header class="sticky top-0 z-10 flex items-center justify-between border-b border-app-border bg-app-surface px-5 py-4 sm:px-8">
+  <a class="text-lg font-semibold tracking-tight text-app-text no-underline" routerLink="/home">InsightForge</a>
+  <a class="text-sm font-medium text-app-primary no-underline hover:underline" [routerLink]="['/surveys', surveyId]">Survey details</a>
+</header>
+
+<main class="mx-auto w-full max-w-3xl px-5 py-8 sm:px-8 sm:py-12">
+  <a class="mb-6 inline-flex text-sm font-medium text-app-primary no-underline hover:underline" [routerLink]="['/surveys', surveyId]">Back to survey details</a>
+
+  @if (loading()) {
+    <div class="rounded-2xl border border-app-border bg-app-surface px-6 py-14 text-center text-sm text-app-muted">Loading survey...</div>
+  } @else if (error() && !survey()) {
+    <section class="rounded-2xl border border-app-danger-border bg-app-danger-soft p-6">
+      <h1 class="m-0 text-xl font-semibold">Could not load survey</h1>
+      <p class="mb-4 mt-2 text-sm text-app-danger">{{ error() }}</p>
+      <button mat-stroked-button type="button" class="rounded-lg border-app-border text-app-primary" (click)="loadSurvey()">Try again</button>
+    </section>
+  } @else if (survey(); as currentSurvey) {
+    <section class="rounded-2xl border border-app-border bg-app-surface p-6 sm:p-8">
+      <p class="mb-2 mt-0 text-sm font-medium text-app-primary">Publish link survey</p>
+      <h1 class="m-0 text-3xl font-semibold tracking-tight">{{ currentSurvey.name }}</h1>
+      <p class="mb-0 mt-3 text-sm text-app-muted">Publishing activates your survey and creates a link you can share with respondents.</p>
+
+      @if (currentSurvey.type !== 'link') {
+        <div class="mt-6 rounded-xl border border-app-notice-border bg-app-notice-soft p-4 text-sm text-app-notice">This page currently supports link surveys.</div>
+      } @else if (isDraft()) {
+        @if (!currentSurvey.questions?.length) {
+          <div class="mt-6 rounded-xl border border-app-notice-border bg-app-notice-soft p-4 text-sm text-app-notice">
+            Add at least one question before publishing.
+            <a class="ml-1 font-medium text-app-primary underline-offset-4 hover:underline" [routerLink]="['/surveys', currentSurvey.id, 'edit']">Go to Survey Designer</a>
+          </div>
+        } @else {
+          <p class="mb-0 mt-6 text-sm text-app-muted">{{ currentSurvey.questions?.length ?? 0 }} {{ currentSurvey.questions?.length === 1 ? 'question' : 'questions' }} ready to publish.</p>
+          <button mat-flat-button type="button" class="mt-5 min-h-11 rounded-lg bg-app-primary px-5 text-app-surface" [disabled]="publishing()" (click)="publish()">
+            {{ publishing() ? 'Publishing...' : 'Activate survey' }}
+          </button>
+        }
+      } @else if (isPublished()) {
+        <div class="mt-6 rounded-xl border border-app-notice-border bg-app-notice-soft p-4 text-sm text-app-notice">Survey status: {{ currentSurvey.status }}</div>
+        @if (publicUrl()) {
+          <label class="mb-2 mt-6 block text-sm font-medium" for="public-survey-link">Shareable survey link</label>
+          <div class="flex flex-col gap-3 sm:flex-row">
+            <input id="public-survey-link" class="min-h-11 min-w-0 flex-1 rounded-lg border border-app-border bg-app-surface px-3 text-app-text" [value]="publicUrl()" readonly>
+            <button mat-stroked-button type="button" class="min-h-11 rounded-lg border-app-border text-app-primary" [disabled]="copying()" (click)="copyLink()">{{ copying() ? 'Copying...' : 'Copy link' }}</button>
+            <a class="inline-flex min-h-11 items-center justify-center rounded-lg bg-app-primary px-5 text-sm font-medium text-app-surface no-underline hover:bg-app-primary-strong" [href]="publicUrl()" target="_blank" rel="noopener">Open survey</a>
+          </div>
+        }
+      } @else {
+        <div class="mt-6 rounded-xl border border-app-notice-border bg-app-notice-soft p-4 text-sm text-app-notice">This survey is {{ currentSurvey.status }} and can’t be activated from this page.</div>
+      }
+
+      @if (error() && currentSurvey) {
+        <p class="mb-0 mt-4 rounded-xl border border-app-danger-border bg-app-danger-soft p-4 text-sm text-app-danger">{{ error() }}</p>
+      }
+      @if (notice()) {
+        <p class="mb-0 mt-4 rounded-xl border border-app-notice-border bg-app-notice-soft p-4 text-sm text-app-notice">{{ notice() }}</p>
+      }
+    </section>
+  }
+</main>

@@ -7,7 +7,7 @@ Home is the signed-in owner's survey workspace. It lists Formbricks surveys avai
 ## Main Actions
 
 - List available surveys.
-- Create a survey.
+- Create a link survey.
 - Open a survey's details and review its saved questions.
 - Open Preview for a survey.
 - Open Reports for a survey.
@@ -20,7 +20,7 @@ Home is the signed-in owner's survey workspace. It lists Formbricks surveys avai
 1. The owner enters the minimum fields supported by the current Formbricks create-survey contract.
 2. InsightForge sends the request to its server-side API.
 3. The server-side adapter creates the Formbricks survey.
-4. On success, the new draft appears in the Home survey list.
+4. On success, InsightForge opens the new draft in Survey Designer.
 
 Do not require custom Project fields such as Panel unless they are intentionally added as InsightForge-owned metadata later.
 
@@ -55,7 +55,7 @@ Do not invent a separate Draft/Preview/Live/Closed lifecycle if it differs from 
 
 ## Navigation
 
-- `Home -> Create Survey -> Home survey list`
+- `Home -> Create Survey -> Survey Designer`
 - `Home -> Open Survey -> Survey details`
 - `Home -> Preview`
 - `Home -> Reports`

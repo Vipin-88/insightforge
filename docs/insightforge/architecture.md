@@ -11,18 +11,19 @@ When an InsightForge requirement conflicts with current Formbricks documentation
 | Page | Route | Purpose |
 | --- | --- | --- |
 | Login | `/login` | Authenticate an InsightForge owner |
-| Home | `/dashboard` | List, create, open, and manage surveys |
+| Home | `/home` | List and create surveys |
 | Survey details | `/surveys/:id` | Review saved survey settings and questions |
-| Questionnaire Designer | `/questionnaires/:id/edit` | Edit Formbricks-supported survey content and settings |
+| Survey Designer | `/surveys/:id/edit` | Edit a draft survey's name and questions |
+| Publish & Share | `/surveys/:id/publish` | Activate a link survey and copy its public link |
 | Preview | `/questionnaires/:id/preview` | Preview and publish the survey |
 | Public Survey | `/survey/:publicId` | Open the supported Formbricks link survey or embed |
 | Reports | `/questionnaires/:id/reports` | Show supported response data and results |
 
 Simple flow:
 
-`Login -> Home -> Survey details -> Designer -> Preview and Publish -> Public Survey -> Reports`
+`Login -> Home -> Survey Designer -> Publish & Share -> Public Survey -> Reports`
 
-Creating a survey is an action on Home. Publishing is an action on Preview.
+Creating a survey is an action on Home. Publishing is an action on Publish & Share.
 
 ## Formbricks-Supported Scope
 

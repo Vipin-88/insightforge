@@ -12,7 +12,7 @@ This document remains only to describe that action and replaces the former Creat
 2. InsightForge collects only the minimum fields required by the documented Formbricks create-survey operation.
 3. The secured InsightForge server calls the Formbricks Management API.
 4. Formbricks returns the created survey.
-5. InsightForge navigates to `/questionnaires/:id/edit`.
+5. InsightForge opens the new draft in Survey Designer.
 
 ## Rules
 
@@ -27,5 +27,5 @@ This document remains only to describe that action and replaces the former Creat
 - Ready
 - Validating required Formbricks fields
 - Creating
-- Creation success and navigation
+- Creation success and navigation to Survey Designer
 - Creation failure and retry

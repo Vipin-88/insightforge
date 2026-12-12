@@ -11,6 +11,10 @@ export interface FormbricksSurveyListResponse {
   data: SurveySummary[];
 }
 
+export interface FormbricksEnvironmentResponse {
+  id: string;
+}
+
 export interface FormbricksSurveyCreateResponse {
   data: SurveySummary;
 }
@@ -20,6 +24,7 @@ export interface SurveyQuestion {
   type?: string;
   headline?: string | Record<string, string> | null;
   required?: boolean;
+  [key: string]: unknown;
 }
 
 export interface SurveyDetails extends SurveySummary {
@@ -31,9 +36,23 @@ export interface FormbricksSurveyDetailsResponse {
   data: SurveyDetails;
 }
 
+export interface FormbricksSurveyPublishResponse extends FormbricksSurveyDetailsResponse {
+  publicUrl: string;
+}
+
+export interface FormbricksSurveyLinkResponse extends FormbricksSurveyDetailsResponse {
+  publicUrl: string;
+}
+
+export interface UpdateSurveyRequest {
+  name: string;
+  questions: SurveyQuestion[];
+}
+
 export interface CreateSurveyRequest {
   environmentId: string;
   name: string;
   status: 'draft';
-  type: 'link' | 'app';
+  type: 'link';
+  questions: SurveyQuestion[];
 }
