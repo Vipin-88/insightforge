@@ -1,12 +1,12 @@
-<header class="relative z-10 flex items-center justify-between border-b border-app-primary-strong bg-app-primary px-3 py-2 text-app-surface shadow-md sm:px-4">
+<header class="relative z-10 flex shrink-0 items-center justify-between border-b border-app-primary-strong bg-app-primary px-3 py-2 text-app-surface shadow-md sm:px-4">
   <a class="flex items-center gap-3 font-bold text-app-surface no-underline" routerLink="/home">
     <span class="grid size-8 place-items-center rounded-md bg-app-surface text-sm font-bold text-app-primary">IF</span>
     <span class="text-lg font-bold tracking-tight">InsightForge</span>
   </a>
   <div class="flex items-center gap-3">
     <span class="hidden text-sm font-bold text-app-surface sm:inline">{{ auth.user()?.name }}</span>
-    <button mat-button type="button" class="rounded-md font-bold text-app-surface" [disabled]="signingOut()" (click)="confirmSignOut(signOutConfirmation)">
-      Sign out
+    <button mat-button type="button" class="flex size-9 min-w-9 items-center justify-center rounded-md p-0 text-app-surface" [disabled]="signingOut()" (click)="confirmSignOut(signOutConfirmation)">
+      <mat-icon>power_settings_new</mat-icon>
     </button>
   </div>
 </header>
@@ -14,13 +14,13 @@
 <ng-template #signOutConfirmation>
   <h2 mat-dialog-title>Sign out?</h2>
   <mat-dialog-content>Are you sure you want to sign out of InsightForge?</mat-dialog-content>
-  <mat-dialog-actions align="end">
+  <mat-dialog-actions align="end" class="gap-2">
     <button type="button" class="sign-out-cancel-button" mat-dialog-close>Cancel</button>
     <button mat-flat-button type="button" class="bg-app-primary text-app-surface" [mat-dialog-close]="true">Sign out</button>
   </mat-dialog-actions>
 </ng-template>
 
-<main class="home-content">
+<main class="flex min-h-0 flex-1 flex-col gap-2 overflow-hidden p-2 sm:px-4 sm:py-3">
   @if (createNotice()) {
     <p class="m-0 rounded-md border border-app-notice-border bg-app-notice-soft p-3 text-sm text-app-notice">{{ createNotice() }}</p>
   }
@@ -70,31 +70,31 @@
     </section>
   }
 
-  <section class="survey-list">
+  <section class="flex min-h-0 flex-1 flex-col gap-2">
     @let filteredSurveys = surveys() | surveyFilter: surveyFilter() : searchText();
-    <div class="survey-table-panel">
-      <div class="survey-table-tabs">
-        <div class="survey-tabs" role="tablist">
-          <button type="button" role="tab" [attr.aria-selected]="surveyFilter() === 'all'" [class.active]="surveyFilter() === 'all'" (click)="surveyFilter.set('all')">
-            All <span>({{ surveyCount('all') }})</span>
+    <div class="flex min-h-0 flex-1 flex-col overflow-hidden bg-app-surface">
+      <div class="flex shrink-0 flex-col-reverse items-stretch justify-between gap-2 pt-1 sm:flex-row sm:items-end">
+        <div class="survey-tabs flex items-end gap-1">
+          <button type="button" class="inline-flex min-h-8.5 items-center gap-1.5 rounded-t-md border border-transparent border-b-0 bg-transparent px-2.5 text-sm font-bold text-app-muted" [class.selected]="surveyFilter() === 'all'" (click)="surveyFilter.set('all')">
+            All <span class="text-xs">({{ surveyCount('all') }})</span>
           </button>
-          <button type="button" role="tab" [attr.aria-selected]="surveyFilter() === 'draft'" [class.active]="surveyFilter() === 'draft'" (click)="surveyFilter.set('draft')">
-            Drafts <span>({{ surveyCount('draft') }})</span>
+          <button type="button" class="inline-flex min-h-8.5 items-center gap-1.5 rounded-t-md border border-transparent border-b-0 bg-transparent px-2.5 text-sm font-bold text-app-muted" [class.selected]="surveyFilter() === 'draft'" (click)="surveyFilter.set('draft')">
+            Drafts <span class="text-xs">({{ surveyCount('draft') }})</span>
           </button>
-          <button type="button" role="tab" [attr.aria-selected]="surveyFilter() === 'active'" [class.active]="surveyFilter() === 'active'" (click)="surveyFilter.set('active')">
-            In progress <span>({{ surveyCount('active') }})</span>
+          <button type="button" class="inline-flex min-h-8.5 items-center gap-1.5 rounded-t-md border border-transparent border-b-0 bg-transparent px-2.5 text-sm font-bold text-app-muted" [class.selected]="surveyFilter() === 'active'" (click)="surveyFilter.set('active')">
+            In progress <span class="text-xs">({{ surveyCount('active') }})</span>
           </button>
         </div>
-        <div class="survey-table-actions flex w-full items-center gap-1 sm:w-auto">
+        <div class="mb-2 flex w-full items-center gap-1 sm:w-auto">
           <input id="survey-search" type="search" class="min-h-9 w-full rounded-md border border-app-border bg-app-surface px-3 text-sm text-app-text outline-none focus:border-app-accent sm:w-56" placeholder="Search surveys" [value]="searchText()" (input)="searchText.set($any($event.target).value)">
           <button mat-flat-button type="button" class="min-h-9 shrink-0 rounded-md bg-app-accent px-3 text-app-surface" (click)="openCreateForm()">Create survey</button>
         </div>
       </div>
 
     @if (loadingSurveys()) {
-      <div class="survey-table-frame survey-table-scroll grid place-items-center bg-app-surface p-4 text-sm text-app-muted">Loading surveys...</div>
+      <div class="min-h-0 flex-1 overflow-auto rounded-b-md border border-app-primary bg-app-surface p-4 text-sm text-app-muted grid place-items-center">Loading surveys...</div>
     } @else if (filteredSurveys.length > 0) {
-      <div class="survey-table-frame survey-table-scroll bg-app-surface">
+      <div class="min-h-0 flex-1 overflow-auto rounded-b-md border border-app-primary bg-app-surface">
         <table class="survey-table w-full text-left text-sm">
           <thead class="sticky top-0 z-10 bg-app-primary text-sm font-bold uppercase leading-5 tracking-wide text-app-surface">
             <tr>
@@ -105,9 +105,9 @@
               <th class="px-2 py-1"></th>
             </tr>
           </thead>
-          <tbody>
+          <tbody class="text-app-text">
             @for (survey of filteredSurveys; track survey.id) {
-          <tr class="hover:bg-app-background-soft">
+              <tr class="bg-app-surface shadow-sm hover:bg-app-background-soft">
                 <td class="px-2 py-1 font-medium leading-5">{{ survey.name }}</td>
                 <td class="px-2 py-1 leading-5 text-app-muted">{{ survey.type || '-' }}</td>
                 <td class="px-2 py-1 leading-5">
@@ -121,7 +121,7 @@
                 </td>
                 <td class="px-2 py-1 leading-5 text-app-muted">{{ survey.updatedAt ? (survey.updatedAt | date:'mediumDate') : '-' }}</td>
                 <td class="px-2 py-1 text-right leading-5">
-                  <button type="button" class="survey-open-button font-bold text-app-primary" (click)="openSurvey(survey.id)">Open</button>
+                  <button type="button" class="cursor-pointer border-0 bg-transparent p-0 font-bold text-app-primary" (click)="openSurvey(survey.id)">Open</button>
                 </td>
               </tr>
             }
@@ -129,14 +129,14 @@
         </table>
       </div>
     } @else if (surveys().length > 0) {
-      <div class="survey-table-frame survey-table-scroll grid place-items-center bg-app-surface p-4 text-center">
+      <div class="min-h-0 flex-1 overflow-auto rounded-b-md border border-app-primary bg-app-surface p-4 text-center grid place-items-center">
         <div>
           <h2 class="m-0 text-base font-semibold">No matching surveys</h2>
           <p class="mb-0 mt-1 text-sm text-app-muted">Change the status filter or search for another name.</p>
         </div>
       </div>
     } @else {
-      <div class="survey-table-frame survey-table-scroll grid place-items-center bg-app-surface p-4 text-center">
+      <div class="min-h-0 flex-1 overflow-auto rounded-b-md border border-app-primary bg-app-surface p-4 text-center grid place-items-center">
         <div>
           <h2 class="m-0 text-base font-semibold">No surveys yet</h2>
           <p class="mb-0 mt-1 text-sm text-app-muted">Create your first survey. It will be saved in your Formbricks workspace.</p>

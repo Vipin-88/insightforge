@@ -4,6 +4,7 @@ import { FormControl, ReactiveFormsModule, Validators } from '@angular/forms';
 import { Router, RouterLink } from '@angular/router';
 import { MatButtonModule } from '@angular/material/button';
 import { MatDialog, MatDialogModule } from '@angular/material/dialog';
+import { MatIconModule } from '@angular/material/icon';
 import { AuthService } from '../../auth/auth.service';
 import { ApiError } from '../../services/api-response.types';
 import { SurveyService } from '../survey.service';
@@ -12,7 +13,7 @@ import { SurveyFilterPipe } from '../survey-filter.pipe';
 
 @Component({
   selector: 'app-home-page',
-  imports: [DatePipe, ReactiveFormsModule, RouterLink, MatButtonModule, MatDialogModule, SurveyFilterPipe],
+  imports: [DatePipe, ReactiveFormsModule, RouterLink, MatButtonModule, MatDialogModule, MatIconModule, SurveyFilterPipe],
   templateUrl: './home-page.component.html',
   styleUrl: './home-page.component.css',
 })

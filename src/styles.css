@@ -51,6 +51,7 @@ body .cdk-overlay-container button.sign-out-cancel-button:active {
   --dark-slate-blue: #483d8b;
   --lavender: #e6e6fa;
   --cadet-blue: #5f9ea0;
+  --font-interface: 'Inter', 'Segoe UI', Arial, sans-serif;
 
   --mat-sys-primary: var(--midnight-blue);
   --mat-sys-on-primary: var(--white);
@@ -103,7 +104,19 @@ body .cdk-overlay-container button.sign-out-cancel-button:active {
 
 @layer base {
   html {
-    font-family: Arial, Helvetica, sans-serif;
+    font-family: var(--font-interface);
+  }
+
+  body,
+  button,
+  input,
+  textarea,
+  select,
+  .mat-mdc-button-base,
+  .mat-mdc-dialog-container,
+  .mat-mdc-dialog-title,
+  .mat-mdc-dialog-content {
+    font-family: var(--font-interface);
   }
 
   * {
