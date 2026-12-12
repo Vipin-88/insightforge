@@ -7,11 +7,13 @@ import { AuthService } from '../../auth/auth.service';
 import { ApiError } from '../../services/api-response.types';
 import { SurveyService } from '../survey.service';
 import { SurveySummary } from '../survey.types';
+import { SurveyFilterPipe } from '../survey-filter.pipe';
 
 @Component({
   selector: 'app-home-page',
-  imports: [DatePipe, ReactiveFormsModule, RouterLink, MatButtonModule],
+  imports: [DatePipe, ReactiveFormsModule, RouterLink, MatButtonModule, SurveyFilterPipe],
   templateUrl: './home-page.component.html',
+  styleUrl: './home-page.component.css',
 })
 export class HomePageComponent implements OnInit {
   readonly signingOut = signal(false);
@@ -20,6 +22,8 @@ export class HomePageComponent implements OnInit {
   readonly createNotice = signal('');
   readonly showCreateForm = signal(false);
   readonly creatingSurvey = signal(false);
+  readonly surveyFilter = signal<'all' | 'draft' | 'active'>('all');
+  readonly searchText = signal('');
   readonly surveys = signal<SurveySummary[]>([]);
   readonly environmentId = signal('');
   readonly loadingSurveys = signal(true);
@@ -27,11 +31,33 @@ export class HomePageComponent implements OnInit {
     nonNullable: true,
     validators: [Validators.required, Validators.maxLength(120)],
   });
+  readonly firstQuestion = new FormControl('', {
+    nonNullable: true,
+    validators: [Validators.required, Validators.maxLength(2000)],
+  });
 
   constructor(readonly auth: AuthService, private readonly surveyService: SurveyService, private readonly router: Router) {}
 
   openSurvey(surveyId: string): void {
     void this.router.navigate(['/surveys', surveyId]);
+  }
+
+  surveyCount(filter: 'all' | 'draft' | 'active'): number {
+    if (filter === 'all') return this.surveys().length;
+    return this.surveys().filter((survey) => {
+      const status = survey.status?.toLowerCase();
+      return filter === 'draft' ? status === 'draft' : status === 'inprogress';
+    }).length;
+  }
+
+  surveyStatus(status?: string): string {
+    switch (status?.toLowerCase()) {
+      case 'draft': return 'Draft';
+      case 'inprogress': return 'In progress';
+      case 'paused': return 'Paused';
+      case 'completed': return 'Completed';
+      default: return status || 'Unknown';
+    }
   }
 
   ngOnInit(): void {
@@ -67,6 +93,8 @@ export class HomePageComponent implements OnInit {
   openCreateForm(): void {
     this.createError.set('');
     this.createNotice.set('');
+    this.surveyName.reset('');
+    this.firstQuestion.reset('');
     this.showCreateForm.set(true);
   }
 
@@ -85,9 +113,12 @@ export class HomePageComponent implements OnInit {
     if (this.creatingSurvey()) return;
 
     const name = this.surveyName.value.trim();
+    const firstQuestion = this.firstQuestion.value.trim();
     this.surveyName.setValue(name);
-    if (this.surveyName.invalid) {
+    this.firstQuestion.setValue(firstQuestion);
+    if (this.surveyName.invalid || this.firstQuestion.invalid) {
       this.surveyName.markAsTouched();
+      this.firstQuestion.markAsTouched();
       return;
     }
 
@@ -109,7 +140,7 @@ export class HomePageComponent implements OnInit {
         questions: [{
           id: `q${crypto.randomUUID().replaceAll('-', '').toLowerCase().slice(0, 23)}`,
           type: 'openText',
-          headline: { default: 'What would you like to know?' },
+          headline: { default: firstQuestion },
           subheader: { default: '' },
           placeholder: { default: 'Type your answer here...' },
           inputType: 'text',
@@ -118,7 +149,8 @@ export class HomePageComponent implements OnInit {
       });
       createdSurveyId = created.id;
       this.surveys.update((surveys) => [created, ...surveys.filter((survey) => survey.id !== created.id)]);
-      this.surveyName.reset();
+      this.surveyFilter.set('all');
+      this.searchText.set('');
       this.showCreateForm.set(false);
     } catch (error) {
       this.createError.set(error instanceof ApiError && (error.code === 401 || error.code === 403)

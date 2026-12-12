@@ -1,45 +1,32 @@
-<header class="sticky top-0 z-10 flex items-center justify-between border-b border-app-border bg-app-surface px-5 py-4 sm:px-8">
-  <a class="flex items-center gap-3 text-app-text no-underline" routerLink="/home">
-    <span class="grid size-9 place-items-center rounded-xl bg-app-primary text-sm font-semibold text-app-surface">IF</span>
-    <span class="text-lg font-semibold tracking-tight">InsightForge</span>
+<header class="flex items-center justify-between border-b border-app-primary-strong bg-app-primary px-3 py-2 text-app-surface sm:px-4">
+  <a class="flex items-center gap-3 font-bold text-app-surface no-underline" routerLink="/home">
+    <span class="grid size-8 place-items-center rounded-md bg-app-surface text-sm font-bold text-app-primary">IF</span>
+    <span class="text-lg font-bold tracking-tight">InsightForge</span>
   </a>
   <div class="flex items-center gap-3">
-    <span class="hidden text-sm text-app-muted sm:inline">{{ auth.user()?.name }}</span>
-    <button mat-button type="button" class="rounded-lg text-app-muted" [disabled]="signingOut()" (click)="signOut()">
+    <span class="hidden text-sm font-bold text-app-surface sm:inline">{{ auth.user()?.name }}</span>
+    <button mat-button type="button" class="rounded-md font-bold text-app-surface" [disabled]="signingOut()" (click)="signOut()">
       {{ signingOut() ? 'Signing out...' : 'Sign out' }}
     </button>
   </div>
 </header>
 
-<main class="mx-auto min-h-screen max-w-7xl px-5 py-8 sm:px-8 sm:py-12">
-  <section class="flex flex-col justify-between gap-6 sm:flex-row sm:items-end">
-    <div>
-      <p class="mb-2 text-sm font-medium text-app-accent">Survey workspace</p>
-      <h1 class="m-0 text-3xl font-semibold tracking-tight sm:text-4xl">Good to see you, {{ auth.user()?.name }}</h1>
-      <p class="mb-0 mt-3 max-w-2xl text-app-muted">Create surveys, understand your audience, and turn feedback into your next step.</p>
-    </div>
-    <button mat-flat-button type="button" class="min-h-11 rounded-lg bg-app-primary px-5 text-app-surface" (click)="openCreateForm()">
-      New link survey
-    </button>
-  </section>
-
+<main class="home-content">
   @if (createNotice()) {
-    <p class="mb-0 mt-5 rounded-xl border border-app-notice-border bg-app-notice-soft p-4 text-sm text-app-notice">{{ createNotice() }}</p>
+    <p class="m-0 rounded-md border border-app-notice-border bg-app-notice-soft p-3 text-sm text-app-notice">{{ createNotice() }}</p>
   }
 
   @if (showCreateForm()) {
-    <section class="mt-8 rounded-2xl border border-app-border bg-app-surface p-5 sm:p-6">
-      <div class="mb-5 flex items-start justify-between gap-4">
-        <div>
-          <h2 class="m-0 text-lg font-semibold">Create a link survey</h2>
-          <p class="mb-0 mt-1 text-sm text-app-muted">This creates a draft link survey in your Formbricks workspace.</p>
-        </div>
-        <button mat-button type="button" class="rounded-lg text-app-muted" [disabled]="creatingSurvey()" (click)="closeCreateForm()">Cancel</button>
+    <section class="shrink-0 rounded-md border border-app-border bg-app-surface p-4">
+      <div class="mb-4">
+        <h1 class="m-0 text-lg font-semibold">Create a link survey</h1>
+        <p class="mb-0 mt-1 text-sm text-app-muted">Add a name and your first question. You can add more questions in Survey Designer.</p>
       </div>
-      <form class="grid gap-4 sm:grid-cols-2 sm:items-end" novalidate (submit)="handleCreateSurveySubmit($event)">
+
+      <form class="grid gap-4 sm:grid-cols-2" novalidate (submit)="handleCreateSurveySubmit($event)">
         <div>
-          <label class="mb-2 block text-sm font-medium" for="survey-name">Survey name</label>
-          <input id="survey-name" class="min-h-11 w-full rounded-lg border border-app-border bg-app-surface px-3 text-app-text outline-none focus:border-app-primary" [formControl]="surveyName" maxlength="120" required>
+          <label class="mb-1 block text-sm font-medium" for="survey-name">Survey name</label>
+          <input id="survey-name" class="min-h-10 w-full rounded-md border border-app-border bg-app-surface px-3 text-app-text outline-none focus:border-app-accent" [formControl]="surveyName" maxlength="120" required>
           @if (surveyName.touched && surveyName.hasError('required')) {
             <p class="mb-0 mt-1 text-sm text-app-danger">Enter a survey name.</p>
           }
@@ -47,69 +34,113 @@
             <p class="mb-0 mt-1 text-sm text-app-danger">Use 120 characters or fewer.</p>
           }
         </div>
-        <button mat-flat-button type="submit" class="min-h-11 rounded-lg bg-app-primary px-5 text-app-surface" [disabled]="creatingSurvey()">
-          {{ creatingSurvey() ? 'Creating...' : 'Create draft' }}
-        </button>
+
+        <div>
+          <label class="mb-1 block text-sm font-medium" for="first-question">First question</label>
+          <textarea id="first-question" class="min-h-16 w-full resize-y rounded-md border border-app-border bg-app-surface p-3 text-app-text outline-none focus:border-app-accent" [formControl]="firstQuestion" maxlength="2000" required></textarea>
+          <p class="mb-0 mt-1 text-xs text-app-muted">Open-text answer</p>
+          @if (firstQuestion.touched && firstQuestion.hasError('required')) {
+            <p class="mb-0 mt-1 text-sm text-app-danger">Enter the first question.</p>
+          }
+          @if (firstQuestion.touched && firstQuestion.hasError('maxlength')) {
+            <p class="mb-0 mt-1 text-sm text-app-danger">Use 2,000 characters or fewer.</p>
+          }
+        </div>
+
+        <div class="flex justify-end gap-2 sm:col-span-2">
+          <button mat-stroked-button type="button" class="min-h-9 rounded-md border-app-border text-app-muted" [disabled]="creatingSurvey()" (click)="closeCreateForm()">Cancel</button>
+          <button mat-flat-button type="submit" class="min-h-9 rounded-md bg-app-accent px-4 text-app-surface" [disabled]="creatingSurvey()">
+            {{ creatingSurvey() ? 'Creating...' : 'Create draft' }}
+          </button>
+        </div>
       </form>
+
       @if (createError()) {
-        <p class="mb-0 mt-4 rounded-xl border border-app-danger-border bg-app-danger-soft p-4 text-sm text-app-danger">{{ createError() }}</p>
+        <p class="mb-0 mt-3 rounded-md border border-app-danger-border bg-app-danger-soft p-3 text-sm text-app-danger">{{ createError() }}</p>
       }
     </section>
   }
 
-  <section class="mt-10">
-    <div class="mb-5 flex flex-col justify-between gap-2 sm:flex-row sm:items-end">
-      <div>
-        <h2 class="m-0 text-xl font-semibold">Your surveys</h2>
-        <p class="mb-0 mt-1 text-sm text-app-muted">Surveys managed in your Formbricks workspace</p>
+  <section class="survey-list">
+    @let filteredSurveys = surveys() | surveyFilter: surveyFilter() : searchText();
+    <div class="survey-table-panel">
+      <div class="survey-table-tabs">
+        <div class="survey-tabs" role="tablist">
+          <button type="button" role="tab" [attr.aria-selected]="surveyFilter() === 'all'" [class.active]="surveyFilter() === 'all'" (click)="surveyFilter.set('all')">
+            All <span>({{ surveyCount('all') }})</span>
+          </button>
+          <button type="button" role="tab" [attr.aria-selected]="surveyFilter() === 'draft'" [class.active]="surveyFilter() === 'draft'" (click)="surveyFilter.set('draft')">
+            Drafts <span>({{ surveyCount('draft') }})</span>
+          </button>
+          <button type="button" role="tab" [attr.aria-selected]="surveyFilter() === 'active'" [class.active]="surveyFilter() === 'active'" (click)="surveyFilter.set('active')">
+            In progress <span>({{ surveyCount('active') }})</span>
+          </button>
+        </div>
+        <div class="survey-table-actions flex w-full items-center gap-1 sm:w-auto">
+          <input id="survey-search" type="search" class="min-h-9 w-full rounded-md border border-app-border bg-app-surface px-3 text-sm text-app-text outline-none focus:border-app-accent sm:w-56" placeholder="Search surveys" [value]="searchText()" (input)="searchText.set($any($event.target).value)">
+          <button mat-flat-button type="button" class="min-h-9 shrink-0 rounded-md bg-app-accent px-3 text-app-surface" (click)="openCreateForm()">Create survey</button>
+        </div>
       </div>
-      @if (!loadingSurveys() && !error()) {
-        <p class="mb-0 text-sm text-app-muted">{{ surveys().length }} {{ surveys().length === 1 ? 'survey' : 'surveys' }}</p>
-      }
-    </div>
 
     @if (loadingSurveys()) {
-      <div class="rounded-2xl border border-app-border bg-app-surface px-6 py-14 text-center text-sm text-app-muted">Loading surveys...</div>
-    } @else if (surveys().length > 0) {
-      <div class="overflow-x-auto rounded-2xl border border-app-border bg-app-surface">
-        <table class="w-full min-w-max border-collapse text-left text-sm">
-          <thead class="bg-app-background-soft text-xs font-semibold uppercase tracking-wide text-app-muted">
+      <div class="survey-table-frame survey-table-scroll grid place-items-center bg-app-surface p-4 text-sm text-app-muted">Loading surveys...</div>
+    } @else if (filteredSurveys.length > 0) {
+      <div class="survey-table-frame survey-table-scroll bg-app-surface">
+        <table class="survey-table w-full text-left text-sm">
+          <thead class="sticky top-0 z-10 bg-app-primary text-sm font-bold uppercase leading-5 tracking-wide text-app-surface">
             <tr>
-              <th class="px-5 py-4">Survey name</th>
-              <th class="px-5 py-4">Type</th>
-              <th class="px-5 py-4">Status</th>
-              <th class="px-5 py-4">Last updated</th>
+              <th class="px-2 py-1">Survey name</th>
+              <th class="px-2 py-1">Type</th>
+              <th class="px-2 py-1">Status</th>
+              <th class="px-2 py-1">Last updated</th>
+              <th class="px-2 py-1"></th>
             </tr>
           </thead>
           <tbody>
-            @for (survey of surveys(); track survey.id) {
-              <tr class="cursor-pointer border-t border-app-border-soft hover:bg-app-background-soft focus-visible:outline focus-visible:outline-2 focus-visible:outline-app-primary" tabindex="0" (click)="openSurvey(survey.id)" (keydown.enter)="openSurvey(survey.id)">
-                <td class="px-5 py-4 font-medium text-app-primary">{{ survey.name }}</td>
-                <td class="px-5 py-4 text-app-muted">{{ survey.type || '-' }}</td>
-                <td class="px-5 py-4">
-                  <span class="rounded-full bg-app-primary-soft px-3 py-1 text-xs font-medium text-app-primary">{{ survey.status || '-' }}</span>
+            @for (survey of filteredSurveys; track survey.id) {
+          <tr class="hover:bg-app-background-soft">
+                <td class="px-2 py-1 font-medium leading-5">{{ survey.name }}</td>
+                <td class="px-2 py-1 leading-5 text-app-muted">{{ survey.type || '-' }}</td>
+                <td class="px-2 py-1 leading-5">
+                  <span class="text-xs font-semibold leading-4"
+                    [class.text-app-status-draft]="survey.status?.toLowerCase() === 'draft'"
+                    [class.text-app-status-active]="survey.status?.toLowerCase() === 'inprogress'"
+                    [class.text-app-status-paused]="survey.status?.toLowerCase() === 'paused'"
+                    [class.text-app-status-completed]="survey.status?.toLowerCase() === 'completed'">
+                    {{ surveyStatus(survey.status) }}
+                  </span>
                 </td>
-                <td class="px-5 py-4 text-app-muted">{{ survey.updatedAt ? (survey.updatedAt | date:'mediumDate') : '-' }}</td>
+                <td class="px-2 py-1 leading-5 text-app-muted">{{ survey.updatedAt ? (survey.updatedAt | date:'mediumDate') : '-' }}</td>
+                <td class="px-2 py-1 text-right leading-5">
+                  <button type="button" class="survey-open-button font-bold text-app-primary" (click)="openSurvey(survey.id)">Open</button>
+                </td>
               </tr>
             }
           </tbody>
         </table>
       </div>
+    } @else if (surveys().length > 0) {
+      <div class="survey-table-frame survey-table-scroll grid place-items-center bg-app-surface p-4 text-center">
+        <div>
+          <h2 class="m-0 text-base font-semibold">No matching surveys</h2>
+          <p class="mb-0 mt-1 text-sm text-app-muted">Change the status filter or search for another name.</p>
+        </div>
+      </div>
     } @else {
-      <div class="rounded-2xl border border-dashed border-app-border bg-app-surface px-6 py-14 text-center sm:py-20">
-        <div class="mx-auto grid size-14 place-items-center rounded-2xl bg-app-primary-soft text-2xl font-light text-app-primary">+</div>
-        <h3 class="mb-0 mt-5 text-lg font-semibold">Your surveys will show up here</h3>
-        <p class="mx-auto mb-0 mt-2 max-w-md text-sm leading-6 text-app-muted">Create a survey in InsightForge or Formbricks to get started.</p>
-        <button mat-stroked-button type="button" class="mt-6 rounded-lg border-app-border text-app-primary" (click)="openCreateForm()">
-          Create your first survey
-        </button>
+      <div class="survey-table-frame survey-table-scroll grid place-items-center bg-app-surface p-4 text-center">
+        <div>
+          <h2 class="m-0 text-base font-semibold">No surveys yet</h2>
+          <p class="mb-0 mt-1 text-sm text-app-muted">Create your first survey. It will be saved in your Formbricks workspace.</p>
+          <button mat-stroked-button type="button" class="mt-3 min-h-9 rounded-md border-app-accent text-app-accent" (click)="openCreateForm()">Create your first survey</button>
+        </div>
       </div>
     }
+    </div>
 
     @if (error()) {
-      <div class="mt-4 flex flex-col items-start justify-between gap-3 rounded-xl bg-app-danger-soft p-4 text-sm text-app-danger sm:flex-row sm:items-center">
+      <div class="flex shrink-0 items-center justify-between gap-3 rounded-md border border-app-danger-border bg-app-danger-soft p-3 text-sm text-app-danger">
         <span>{{ error() }}</span>
-        <button mat-stroked-button type="button" class="rounded-lg border-app-danger-border text-app-danger" (click)="loadSurveys()">Retry</button>
+        <button mat-stroked-button type="button" class="min-h-8 rounded-md border-app-danger-border text-app-danger" (click)="loadSurveys()">Retry</button>
       </div>
     }
   </section>

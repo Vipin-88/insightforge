@@ -4,10 +4,19 @@
 
 Home is the signed-in owner's survey workspace. It lists Formbricks surveys available through the secured InsightForge API and provides the entry point for creating or opening a survey.
 
+## Layout
+
+- Keep the page background white and use the available screen width with modest side padding.
+- Keep status filters on the left and survey search with the create action on the right.
+- Keep the survey table in the remaining page height. Its rows scroll while the table header and page controls stay in place.
+- Use compact table rows and consistent, modest corner rounding.
+
 ## Main Actions
 
 - List available surveys.
 - Create a link survey.
+- Filter the list by all surveys, drafts, or active surveys.
+- Search surveys by name.
 - Open a survey's details and review its saved questions.
 - Open Preview for a survey.
 - Open Reports for a survey.
@@ -17,10 +26,12 @@ Home is the signed-in owner's survey workspace. It lists Formbricks surveys avai
 
 `Create Survey` is an action on Home, not a separate application page.
 
-1. The owner enters the minimum fields supported by the current Formbricks create-survey contract.
+1. The owner enters a survey name and writes the first open-text question.
 2. InsightForge sends the request to its server-side API.
 3. The server-side adapter creates the Formbricks survey.
 4. On success, InsightForge opens the new draft in Survey Designer.
+
+Formbricks requires at least one question when creating a survey. InsightForge asks the owner for that question instead of silently inserting a placeholder. More questions can be added in Survey Designer.
 
 Do not require custom Project fields such as Panel unless they are intentionally added as InsightForge-owned metadata later.
 

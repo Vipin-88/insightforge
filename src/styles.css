@@ -5,47 +5,75 @@
 :root {
   color-scheme: light;
 
-  /* Change these semantic values to update the application theme. */
-  --app-background: #f7f8f4;
-  --app-background-soft: #eaf0e6;
-  --app-surface: #ffffff;
-  --app-text: #202a26;
-  --app-muted: #68736b;
-  --app-primary: #314b3d;
-  --app-primary-strong: #324c3c;
-  --app-primary-soft: #f0f5e9;
-  --app-accent: #719342;
-  --app-accent-soft: #b9d393;
-  --app-border: #e0e5dc;
-  --app-border-soft: #edf0e9;
-  --app-danger: #9b2929;
-  --app-danger-soft: #fff2f0;
-  --app-danger-border: #f0d4d0;
-  --app-notice: #5a614e;
-  --app-notice-soft: #f5f5ef;
-  --app-notice-border: #e1e4d8;
+  /* Named palette: change these hex values to adjust the interface colors. */
+  --white: #ffffff;
+  --alice-blue: #f0f8ff;
+  --dark-slate-gray: #2f4f4f;
+  --dim-gray: #696969;
+  --midnight-blue: #191970;
+  --navy: #000080;
+  --teal: #008080;
+  --light-cyan: #e0ffff;
+  --light-steel-blue: #b0c4de;
+  --light-gray: #d3d3d3;
+  --firebrick: #b22222;
+  --misty-rose: #ffe4e1;
+  --light-coral: #f08080;
+  --saddle-brown: #8b4513;
+  --lemon-chiffon: #fffacd;
+  --dark-green: #006400;
+  --honeydew: #f0fff0;
+  --dark-slate-blue: #483d8b;
+  --lavender: #e6e6fa;
+  --cadet-blue: #5f9ea0;
+
+  --mat-sys-primary: var(--midnight-blue);
+  --mat-sys-on-primary: var(--white);
+  --mat-sys-outline: var(--midnight-blue);
+  --mat-sys-error: var(--firebrick);
+  --mat-button-filled-container-color: var(--midnight-blue);
+  --mat-button-filled-label-text-color: var(--white);
+  --mat-button-filled-container-shape: 6px;
+  --mat-button-outlined-container-shape: 6px;
+  --mat-button-text-container-shape: 6px;
+  --mat-button-filled-label-text-weight: 600;
 }
 
 /* These mappings create Tailwind utilities such as bg-app-surface and text-app-primary. */
 @theme inline {
-  --color-app-background: var(--app-background);
-  --color-app-background-soft: var(--app-background-soft);
-  --color-app-surface: var(--app-surface);
-  --color-app-text: var(--app-text);
-  --color-app-muted: var(--app-muted);
-  --color-app-primary: var(--app-primary);
-  --color-app-primary-strong: var(--app-primary-strong);
-  --color-app-primary-soft: var(--app-primary-soft);
-  --color-app-accent: var(--app-accent);
-  --color-app-accent-soft: var(--app-accent-soft);
-  --color-app-border: var(--app-border);
-  --color-app-border-soft: var(--app-border-soft);
-  --color-app-danger: var(--app-danger);
-  --color-app-danger-soft: var(--app-danger-soft);
-  --color-app-danger-border: var(--app-danger-border);
-  --color-app-notice: var(--app-notice);
-  --color-app-notice-soft: var(--app-notice-soft);
-  --color-app-notice-border: var(--app-notice-border);
+  --color-app-background: var(--white);
+  --color-app-background-soft: var(--alice-blue);
+  --color-app-surface: var(--white);
+  --color-app-text: var(--dark-slate-gray);
+  --color-app-muted: var(--dim-gray);
+  --color-app-primary: var(--midnight-blue);
+  --color-app-primary-strong: var(--navy);
+  --color-app-primary-soft: var(--alice-blue);
+  --color-app-accent: var(--teal);
+  --color-app-accent-soft: var(--light-cyan);
+  --color-app-border: var(--midnight-blue);
+  --color-app-border-soft: var(--alice-blue);
+  --color-app-danger: var(--firebrick);
+  --color-app-danger-soft: var(--misty-rose);
+  --color-app-danger-border: var(--light-coral);
+  --color-app-notice: var(--dark-slate-gray);
+  --color-app-notice-soft: var(--alice-blue);
+  --color-app-notice-border: var(--light-steel-blue);
+  --color-app-status-draft: var(--saddle-brown);
+  --color-app-status-draft-soft: var(--lemon-chiffon);
+  --color-app-status-active: var(--dark-green);
+  --color-app-status-active-soft: var(--honeydew);
+  --color-app-status-paused: var(--dim-gray);
+  --color-app-status-paused-soft: var(--alice-blue);
+  --color-app-status-completed: var(--dark-slate-blue);
+  --color-app-status-completed-soft: var(--lavender);
+  --radius-xs: 3px;
+  --radius-sm: 4px;
+  --radius-md: 6px;
+  --radius-lg: 6px;
+  --radius-xl: 8px;
+  --radius-2xl: 8px;
+  --radius-3xl: 8px;
 }
 
 @layer base {
@@ -53,27 +81,43 @@
     font-family: Arial, Helvetica, sans-serif;
   }
 
+  * {
+    scrollbar-color: var(--midnight-blue) var(--white);
+    scrollbar-width: thin;
+  }
+
+  *::-webkit-scrollbar {
+    width: 6px;
+    height: 6px;
+  }
+
+  *::-webkit-scrollbar-track {
+    background: var(--white);
+  }
+
+  *::-webkit-scrollbar-thumb {
+    border: 1px solid var(--white);
+    border-radius: 999px;
+    background: var(--midnight-blue);
+  }
+
+  *::-webkit-scrollbar-thumb:hover {
+    background: var(--navy);
+  }
+
   body {
     margin: 0;
-    background: var(--app-background);
-    color: var(--app-text);
+    background: var(--white);
+    color: var(--dark-slate-gray);
   }
 }
 
-/* Third-party Material styling stays global and uses the same theme values. */
+/* Login form sizing follows the shared theme. */
 app-login-page {
-  --mdc-outlined-text-field-container-shape: 0.5rem;
+  --mdc-outlined-text-field-container-shape: 6px;
   --mat-form-field-container-text-size: 0.875rem;
   --mat-form-field-container-height: 3rem;
   --mat-form-field-container-vertical-padding: 0.75rem;
-  --mat-sys-primary: var(--app-primary);
-  --mat-sys-on-primary: var(--app-surface);
-  --mat-sys-outline: var(--app-border);
-  --mat-sys-error: var(--app-danger);
-  --mat-button-filled-container-color: var(--app-primary);
-  --mat-button-filled-label-text-color: var(--app-surface);
-  --mat-button-filled-container-shape: 0.5rem;
-  --mat-button-filled-label-text-weight: 600;
 }
 
 app-login-page .mat-mdc-form-field-subscript-wrapper {
@@ -81,5 +125,5 @@ app-login-page .mat-mdc-form-field-subscript-wrapper {
 }
 
 app-login-page .mat-mdc-progress-spinner {
-  --mdc-circular-progress-active-indicator-color: var(--app-primary);
+  --mdc-circular-progress-active-indicator-color: var(--midnight-blue);
 }
