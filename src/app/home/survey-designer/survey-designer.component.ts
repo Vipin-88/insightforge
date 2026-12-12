@@ -1,3 +1,4 @@
+import { MainHeaderComponent } from '../../shared/main-header/main-header.component';
 import { Component, OnInit, signal } from '@angular/core';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { MatButtonModule } from '@angular/material/button';
@@ -14,7 +15,7 @@ interface EditableQuestion {
 
 @Component({
   selector: 'app-survey-designer',
-  imports: [RouterLink, MatButtonModule],
+  imports: [MainHeaderComponent, RouterLink, MatButtonModule],
   templateUrl: './survey-designer.component.html',
 })
 export class SurveyDesignerComponent implements OnInit {

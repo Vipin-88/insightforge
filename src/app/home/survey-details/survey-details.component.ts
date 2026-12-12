@@ -1,3 +1,4 @@
+import { MainHeaderComponent } from '../../shared/main-header/main-header.component';
 import { DatePipe } from '@angular/common';
 import { Component, OnInit, signal } from '@angular/core';
 import { ActivatedRoute, RouterLink } from '@angular/router';
@@ -8,7 +9,7 @@ import { SurveyDetails, SurveyQuestion } from '../survey.types';
 
 @Component({
   selector: 'app-survey-details',
-  imports: [DatePipe, RouterLink, MatButtonModule],
+  imports: [MainHeaderComponent, DatePipe, RouterLink, MatButtonModule],
   templateUrl: './survey-details.component.html',
 })
 export class SurveyDetailsComponent implements OnInit {

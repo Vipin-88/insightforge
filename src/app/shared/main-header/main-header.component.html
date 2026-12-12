@@ -1,0 +1,27 @@
+<header class="relative z-10 flex shrink-0 items-center justify-between border-b border-app-primary-strong bg-app-primary px-3 py-2 text-app-surface shadow-md sm:px-4">
+  <a class="flex items-center gap-3 font-bold text-app-surface no-underline" routerLink="/home">
+    <span class="grid size-8 place-items-center rounded-md bg-app-surface text-sm font-bold text-app-primary">IF</span>
+    <span class="text-lg font-bold tracking-tight">InsightForge</span>
+  </a>
+  <div class="flex items-center gap-3">
+    <span class="hidden text-sm font-bold text-app-surface sm:inline">{{ auth.user()?.name }}</span>
+    <button mat-button type="button" class="flex size-9 min-w-9 items-center justify-center rounded-md p-0 text-app-surface" [disabled]="signingOut()" (click)="confirmSignOut(signOutConfirmation)">
+      <mat-icon>power_settings_new</mat-icon>
+    </button>
+  </div>
+</header>
+
+<ng-template #signOutConfirmation>
+  <h2 mat-dialog-title>Sign out?</h2>
+  <mat-dialog-content>
+    <p>Are you sure you want to sign out of InsightForge?</p>
+    @if (error()) {
+      <p class="text-app-danger">{{ error() }}</p>
+    }
+  </mat-dialog-content>
+  <mat-dialog-actions align="end" class="gap-2">
+    <button type="button" class="sign-out-cancel-button" [disabled]="signingOut()" mat-dialog-close>Cancel</button>
+    <button mat-flat-button type="button" class="bg-app-primary text-app-surface" [disabled]="signingOut()" (click)="signOut()">{{ signingOut() ? 'Signing out...' : 'Sign out' }}</button>
+  </mat-dialog-actions>
+</ng-template>
+

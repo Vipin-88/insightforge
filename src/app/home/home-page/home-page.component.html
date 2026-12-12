@@ -1,73 +1,50 @@
-<header class="relative z-10 flex shrink-0 items-center justify-between border-b border-app-primary-strong bg-app-primary px-3 py-2 text-app-surface shadow-md sm:px-4">
-  <a class="flex items-center gap-3 font-bold text-app-surface no-underline" routerLink="/home">
-    <span class="grid size-8 place-items-center rounded-md bg-app-surface text-sm font-bold text-app-primary">IF</span>
-    <span class="text-lg font-bold tracking-tight">InsightForge</span>
-  </a>
-  <div class="flex items-center gap-3">
-    <span class="hidden text-sm font-bold text-app-surface sm:inline">{{ auth.user()?.name }}</span>
-    <button mat-button type="button" class="flex size-9 min-w-9 items-center justify-center rounded-md p-0 text-app-surface" [disabled]="signingOut()" (click)="confirmSignOut(signOutConfirmation)">
-      <mat-icon>power_settings_new</mat-icon>
-    </button>
-  </div>
-</header>
+<app-main-header />
 
-<ng-template #signOutConfirmation>
-  <h2 mat-dialog-title>Sign out?</h2>
-  <mat-dialog-content>Are you sure you want to sign out of InsightForge?</mat-dialog-content>
-  <mat-dialog-actions align="end" class="gap-2">
-    <button type="button" class="sign-out-cancel-button" mat-dialog-close>Cancel</button>
-    <button mat-flat-button type="button" class="bg-app-primary text-app-surface" [mat-dialog-close]="true">Sign out</button>
-  </mat-dialog-actions>
+<ng-template #createSurveyDialog>
+  <form novalidate (submit)="handleCreateSurveySubmit($event)">
+    <h2 mat-dialog-title class="font-bold text-black">Create survey</h2>
+    <mat-dialog-content class="create-survey-content">
+      <p class="m-0 text-sm text-app-text">A text response question will be added for you. You can edit it in Survey Designer.</p>
+
+      <div>
+        <label class="mb-2 block text-sm" for="survey-name">Survey name</label>
+        <input id="survey-name" class="min-h-10 w-full rounded-md border border-app-border bg-app-surface px-3 text-app-text outline-none focus:border-app-accent" [formControl]="surveyName" maxlength="120" required>
+        @if (surveyName.touched && surveyName.hasError('required')) {
+          <p class="mb-0 mt-1 text-sm text-app-danger">Enter a survey name.</p>
+        }
+        @if (surveyName.touched && surveyName.hasError('maxlength')) {
+          <p class="mb-0 mt-1 text-sm text-app-danger">Use 120 characters or fewer.</p>
+        }
+      </div>
+
+      <div>
+        <label class="mb-2 block text-sm" for="survey-type">Survey type</label>
+        <select id="survey-type" class="min-h-10 w-full rounded-md border border-app-border bg-app-surface px-3 text-app-text outline-none focus:border-app-accent" [formControl]="surveyType">
+          <option value="link">Link survey</option>
+          <option value="app">In-app survey</option>
+        </select>
+        @if (surveyType.value === 'app') {
+          <p class="mb-0 mt-1 text-xs text-app-muted">In-app surveys need Formbricks installed in the app where they will appear.</p>
+        }
+      </div>
+
+      @if (createError()) {
+        <p class="m-0 rounded-md border border-app-danger-border bg-app-danger-soft p-3 text-sm text-app-danger">{{ createError() }}</p>
+      }
+    </mat-dialog-content>
+
+    <mat-dialog-actions align="end" class="gap-2">
+      <button type="button" class="sign-out-cancel-button" [disabled]="creatingSurvey()" mat-dialog-close>Cancel</button>
+      <button mat-flat-button type="submit" class="rounded-md bg-app-primary text-app-surface" [disabled]="creatingSurvey()">
+        {{ creatingSurvey() ? 'Creating...' : 'Create draft' }}
+      </button>
+    </mat-dialog-actions>
+  </form>
 </ng-template>
 
 <main class="flex min-h-0 flex-1 flex-col gap-2 overflow-hidden p-2 sm:px-4 sm:py-3">
   @if (createNotice()) {
     <p class="m-0 rounded-md border border-app-notice-border bg-app-notice-soft p-3 text-sm text-app-notice">{{ createNotice() }}</p>
-  }
-
-  @if (showCreateForm()) {
-    <section class="shrink-0 rounded-md border border-app-border bg-app-surface p-4">
-      <div class="mb-4">
-        <h1 class="m-0 text-lg font-semibold">Create a link survey</h1>
-        <p class="mb-0 mt-1 text-sm text-app-muted">Add a name and your first question. You can add more questions in Survey Designer.</p>
-      </div>
-
-      <form class="grid gap-4 sm:grid-cols-2" novalidate (submit)="handleCreateSurveySubmit($event)">
-        <div>
-          <label class="mb-1 block text-sm font-medium" for="survey-name">Survey name</label>
-          <input id="survey-name" class="min-h-10 w-full rounded-md border border-app-border bg-app-surface px-3 text-app-text outline-none focus:border-app-accent" [formControl]="surveyName" maxlength="120" required>
-          @if (surveyName.touched && surveyName.hasError('required')) {
-            <p class="mb-0 mt-1 text-sm text-app-danger">Enter a survey name.</p>
-          }
-          @if (surveyName.touched && surveyName.hasError('maxlength')) {
-            <p class="mb-0 mt-1 text-sm text-app-danger">Use 120 characters or fewer.</p>
-          }
-        </div>
-
-        <div>
-          <label class="mb-1 block text-sm font-medium" for="first-question">First question</label>
-          <textarea id="first-question" class="min-h-16 w-full resize-y rounded-md border border-app-border bg-app-surface p-3 text-app-text outline-none focus:border-app-accent" [formControl]="firstQuestion" maxlength="2000" required></textarea>
-          <p class="mb-0 mt-1 text-xs text-app-muted">Open-text answer</p>
-          @if (firstQuestion.touched && firstQuestion.hasError('required')) {
-            <p class="mb-0 mt-1 text-sm text-app-danger">Enter the first question.</p>
-          }
-          @if (firstQuestion.touched && firstQuestion.hasError('maxlength')) {
-            <p class="mb-0 mt-1 text-sm text-app-danger">Use 2,000 characters or fewer.</p>
-          }
-        </div>
-
-        <div class="flex justify-end gap-2 sm:col-span-2">
-          <button mat-stroked-button type="button" class="min-h-9 rounded-md border-app-border text-app-muted" [disabled]="creatingSurvey()" (click)="closeCreateForm()">Cancel</button>
-          <button mat-flat-button type="submit" class="min-h-9 rounded-md bg-app-accent px-4 text-app-surface" [disabled]="creatingSurvey()">
-            {{ creatingSurvey() ? 'Creating...' : 'Create draft' }}
-          </button>
-        </div>
-      </form>
-
-      @if (createError()) {
-        <p class="mb-0 mt-3 rounded-md border border-app-danger-border bg-app-danger-soft p-3 text-sm text-app-danger">{{ createError() }}</p>
-      }
-    </section>
   }
 
   <section class="flex min-h-0 flex-1 flex-col gap-2">
@@ -87,7 +64,7 @@
         </div>
         <div class="mb-2 flex w-full items-center gap-1 sm:w-auto">
           <input id="survey-search" type="search" class="min-h-9 w-full rounded-md border border-app-border bg-app-surface px-3 text-sm text-app-text outline-none focus:border-app-accent sm:w-56" placeholder="Search surveys" [value]="searchText()" (input)="searchText.set($any($event.target).value)">
-          <button mat-flat-button type="button" class="min-h-9 shrink-0 rounded-md bg-app-accent px-3 text-app-surface" (click)="openCreateForm()">Create survey</button>
+          <button mat-flat-button type="button" class="min-h-9 shrink-0 rounded-md bg-app-accent px-3 text-app-surface" (click)="openCreateForm(createSurveyDialog)">Create survey</button>
         </div>
       </div>
 
@@ -107,8 +84,10 @@
           </thead>
           <tbody class="text-app-text">
             @for (survey of filteredSurveys; track survey.id) {
-              <tr class="bg-app-surface shadow-sm hover:bg-app-background-soft">
-                <td class="px-2 py-1 font-medium leading-5">{{ survey.name }}</td>
+              <tr class="cursor-pointer bg-app-surface shadow-sm hover:bg-app-background-soft" (click)="openSurvey(survey.id)">
+                <td class="px-2 py-1 font-medium leading-5">
+                  <a class="font-bold text-app-primary no-underline hover:underline" [routerLink]="['/surveys', survey.id]" (click)="$event.stopPropagation()">{{ survey.name }}</a>
+                </td>
                 <td class="px-2 py-1 leading-5 text-app-muted">{{ survey.type || '-' }}</td>
                 <td class="px-2 py-1 leading-5">
                   <span class="text-xs font-semibold leading-4"
@@ -121,7 +100,7 @@
                 </td>
                 <td class="px-2 py-1 leading-5 text-app-muted">{{ survey.updatedAt ? (survey.updatedAt | date:'mediumDate') : '-' }}</td>
                 <td class="px-2 py-1 text-right leading-5">
-                  <button type="button" class="border-0 bg-transparent p-0 font-bold text-app-primary" (click)="openSurvey(survey.id)">Open</button>
+                  <button type="button" class="border-0 bg-transparent p-0 font-bold text-app-primary" (click)="$event.stopPropagation(); openSurvey(survey.id)">Open</button>
                 </td>
               </tr>
             }
@@ -140,7 +119,7 @@
         <div>
           <h2 class="m-0 text-base font-semibold">No surveys yet</h2>
           <p class="mb-0 mt-1 text-sm text-app-muted">Create your first survey. It will be saved in your Formbricks workspace.</p>
-          <button mat-stroked-button type="button" class="mt-3 min-h-9 rounded-md border-app-accent text-app-accent" (click)="openCreateForm()">Create your first survey</button>
+          <button mat-stroked-button type="button" class="mt-3 min-h-9 rounded-md border-app-accent text-app-accent" (click)="openCreateForm(createSurveyDialog)">Create your first survey</button>
         </div>
       </div>
     }

@@ -1,11 +1,10 @@
+import { MainHeaderComponent } from '../../shared/main-header/main-header.component';
 import { DatePipe } from '@angular/common';
 import { Component, OnInit, TemplateRef, signal } from '@angular/core';
 import { FormControl, ReactiveFormsModule, Validators } from '@angular/forms';
 import { Router, RouterLink } from '@angular/router';
 import { MatButtonModule } from '@angular/material/button';
-import { MatDialog, MatDialogModule } from '@angular/material/dialog';
-import { MatIconModule } from '@angular/material/icon';
-import { AuthService } from '../../auth/auth.service';
+import { MatDialog, MatDialogModule, MatDialogRef } from '@angular/material/dialog';
 import { ApiError } from '../../services/api-response.types';
 import { SurveyService } from '../survey.service';
 import { SurveySummary } from '../survey.types';
@@ -13,16 +12,14 @@ import { SurveyFilterPipe } from '../survey-filter.pipe';
 
 @Component({
   selector: 'app-home-page',
-  imports: [DatePipe, ReactiveFormsModule, RouterLink, MatButtonModule, MatDialogModule, MatIconModule, SurveyFilterPipe],
+  imports: [MainHeaderComponent, DatePipe, ReactiveFormsModule, RouterLink, MatButtonModule, MatDialogModule, SurveyFilterPipe],
   templateUrl: './home-page.component.html',
   styleUrl: './home-page.component.css',
 })
 export class HomePageComponent implements OnInit {
-  readonly signingOut = signal(false);
   readonly error = signal('');
   readonly createError = signal('');
   readonly createNotice = signal('');
-  readonly showCreateForm = signal(false);
   readonly creatingSurvey = signal(false);
   readonly surveyFilter = signal<'all' | 'draft' | 'active'>('all');
   readonly searchText = signal('');
@@ -33,13 +30,10 @@ export class HomePageComponent implements OnInit {
     nonNullable: true,
     validators: [Validators.required, Validators.maxLength(120)],
   });
-  readonly firstQuestion = new FormControl('', {
-    nonNullable: true,
-    validators: [Validators.required, Validators.maxLength(2000)],
-  });
+  readonly surveyType = new FormControl<'link' | 'app'>('link', { nonNullable: true });
+  private createDialogRef: MatDialogRef<unknown> | null = null;
 
   constructor(
-    readonly auth: AuthService,
     private readonly surveyService: SurveyService,
     private readonly router: Router,
     private readonly dialog: MatDialog,
@@ -97,12 +91,17 @@ export class HomePageComponent implements OnInit {
     }
   }
 
-  openCreateForm(): void {
+  openCreateForm(template: TemplateRef<unknown>): void {
     this.createError.set('');
     this.createNotice.set('');
     this.surveyName.reset('');
-    this.firstQuestion.reset('');
-    this.showCreateForm.set(true);
+    this.surveyType.reset('link');
+    this.createDialogRef = this.dialog.open(template, {
+      width: '480px',
+      maxWidth: 'calc(100vw - 32px)',
+      panelClass: 'compact-dialog',
+      autoFocus: '#survey-name',
+    });
   }
 
   handleCreateSurveySubmit(event: SubmitEvent): void {
@@ -110,22 +109,13 @@ export class HomePageComponent implements OnInit {
     void this.submitCreateSurvey();
   }
 
-  closeCreateForm(): void {
-    if (this.creatingSurvey()) return;
-    this.showCreateForm.set(false);
-    this.createError.set('');
-  }
-
   async submitCreateSurvey(): Promise<void> {
     if (this.creatingSurvey()) return;
 
     const name = this.surveyName.value.trim();
-    const firstQuestion = this.firstQuestion.value.trim();
     this.surveyName.setValue(name);
-    this.firstQuestion.setValue(firstQuestion);
-    if (this.surveyName.invalid || this.firstQuestion.invalid) {
+    if (this.surveyName.invalid) {
       this.surveyName.markAsTouched();
-      this.firstQuestion.markAsTouched();
       return;
     }
 
@@ -143,22 +133,23 @@ export class HomePageComponent implements OnInit {
         environmentId,
         name,
         status: 'draft',
-        type: 'link',
+        type: this.surveyType.value,
         questions: [{
           id: `q${crypto.randomUUID().replaceAll('-', '').toLowerCase().slice(0, 23)}`,
           type: 'openText',
-          headline: { default: firstQuestion },
+          headline: { default: 'What would you like to know?' },
           subheader: { default: '' },
           placeholder: { default: 'Type your answer here...' },
           inputType: 'text',
-          required: false,
+          required: true,
         }],
       });
       createdSurveyId = created.id;
       this.surveys.update((surveys) => [created, ...surveys.filter((survey) => survey.id !== created.id)]);
       this.surveyFilter.set('all');
       this.searchText.set('');
-      this.showCreateForm.set(false);
+      this.createDialogRef?.close();
+      this.createDialogRef = null;
     } catch (error) {
       this.createError.set(error instanceof ApiError && (error.code === 401 || error.code === 403)
         ? 'Formbricks did not allow this action. Check that the API key has Write access to this workspace.'
@@ -173,28 +164,4 @@ export class HomePageComponent implements OnInit {
     }
   }
 
-  async signOut(): Promise<void> {
-    if (this.signingOut()) return;
-    this.signingOut.set(true);
-    this.error.set('');
-    try {
-      await this.auth.signOut();
-    } catch (error) {
-      this.error.set(error instanceof ApiError ? error.message : 'Unable to sign out. Please try again.');
-    } finally {
-      this.signingOut.set(false);
-    }
-  }
-
-  confirmSignOut(template: TemplateRef<unknown>): void {
-    if (this.signingOut()) return;
-
-    this.dialog.open(template, {
-      width: '360px',
-      maxWidth: 'calc(100vw - 32px)',
-      panelClass: 'compact-dialog',
-    }).afterClosed().subscribe((confirmed: boolean | undefined) => {
-      if (confirmed) void this.signOut();
-    });
-  }
 }

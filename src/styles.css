@@ -4,6 +4,12 @@
 
 .compact-dialog {
   --mat-dialog-container-shape: 4px;
+  --mat-dialog-subhead-weight: 700;
+}
+
+.compact-dialog .mat-mdc-dialog-title {
+  color: var(--black);
+  font-weight: 700;
 }
 
 body .cdk-overlay-container .cdk-overlay-pane.compact-dialog .mat-mdc-dialog-surface,
@@ -22,8 +28,22 @@ body .cdk-overlay-container button.sign-out-cancel-button:active {
   box-shadow: none;
   color: var(--midnight-blue);
   font: inherit;
-  font-weight: 600;
+  font-weight: 700;
   padding: 8px 16px;
+}
+
+h1,
+h2,
+h3,
+h4,
+h5,
+h6,
+label {
+  font-weight: 700;
+}
+
+button {
+  font-weight: 700;
 }
 
 :root {
@@ -50,6 +70,7 @@ body .cdk-overlay-container button.sign-out-cancel-button:active {
   --dark-slate-blue: #483d8b;
   --lavender: #e6e6fa;
   --cadet-blue: #5f9ea0;
+  --black: #000000;
   --font-interface: 'Manrope', 'Segoe UI', Arial, sans-serif;
 
   --mat-sys-body-large-font: var(--font-interface);
@@ -70,6 +91,9 @@ body .cdk-overlay-container button.sign-out-cancel-button:active {
 
   --mat-sys-primary: var(--midnight-blue);
   --mat-sys-on-primary: var(--white);
+  --mat-sys-on-surface: var(--black);
+  --mat-sys-on-background: var(--black);
+  --mat-sys-on-surface-variant: var(--black);
   --mat-sys-outline: var(--midnight-blue);
   --mat-sys-error: var(--firebrick);
   --mat-button-filled-container-color: var(--midnight-blue);
@@ -77,7 +101,9 @@ body .cdk-overlay-container button.sign-out-cancel-button:active {
   --mat-button-filled-container-shape: 6px;
   --mat-button-outlined-container-shape: 6px;
   --mat-button-text-container-shape: 6px;
-  --mat-button-filled-label-text-weight: 600;
+  --mat-button-filled-label-text-weight: 700;
+  --mat-button-outlined-label-text-weight: 700;
+  --mat-button-text-label-text-weight: 700;
 }
 
 /* These mappings create Tailwind utilities such as bg-app-surface and text-app-primary. */
@@ -86,7 +112,7 @@ body .cdk-overlay-container button.sign-out-cancel-button:active {
   --color-app-background: var(--white);
   --color-app-background-soft: var(--alice-blue);
   --color-app-surface: var(--white);
-  --color-app-text: var(--dark-slate-gray);
+  --color-app-text: var(--black);
   --color-app-muted: var(--dim-gray);
   --color-app-primary: var(--midnight-blue);
   --color-app-primary-strong: var(--navy);
@@ -162,7 +188,7 @@ body .cdk-overlay-container button.sign-out-cancel-button:active {
   body {
     margin: 0;
     background: var(--white);
-    color: var(--dark-slate-gray);
+    color: var(--black);
   }
 
   a[href],

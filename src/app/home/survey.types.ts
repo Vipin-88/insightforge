@@ -53,6 +53,6 @@ export interface CreateSurveyRequest {
   environmentId: string;
   name: string;
   status: 'draft';
-  type: 'link';
+  type: 'link' | 'app';
   questions: SurveyQuestion[];
 }
