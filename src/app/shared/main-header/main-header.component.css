@@ -11,3 +11,29 @@ header .mat-mdc-button {
   font-weight: 700;
   --mat-button-text-label-text-color: var(--white);
 }
+
+.header-layout {
+  display: flex;
+  justify-content: space-between;
+  gap: 16px;
+}
+.header-account {
+  justify-self: end;
+  min-width: 0;
+}
+.header-account > span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+@media (max-width: 760px) {
+  .brand-name {
+    display: none;
+  }
+  .header-account > span {
+    display: none;
+  }
+  .header-layout {
+    gap: 8px;
+  }
+}

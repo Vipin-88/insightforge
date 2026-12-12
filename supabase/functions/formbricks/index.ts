@@ -60,7 +60,7 @@ Deno.serve(async (request: Request) => {
     return Response.json({ message: 'Request body must be valid JSON.' }, { status: 400, headers });
   }
 
-  let method: 'GET' | 'POST' | 'PUT';
+  let method: 'GET' | 'POST' | 'PUT' | 'DELETE';
   let endpoint = `${formbricksBaseUrl}/api/v1/management/surveys`;
   let body: string | undefined;
   if (input.action === 'get-environment') {
@@ -71,6 +71,9 @@ Deno.serve(async (request: Request) => {
   } else if (input.action === 'get-survey' && typeof input.surveyId === 'string' && input.surveyId.trim()) {
     method = 'GET';
     endpoint += `/${encodeURIComponent(input.surveyId.trim())}`;
+  } else if (input.action === 'delete-survey' && typeof input.surveyId === 'string' && input.surveyId.trim()) {
+    method = 'DELETE';
+    endpoint += '/' + encodeURIComponent(input.surveyId.trim());
   } else if (input.action === 'get-survey-link' && typeof input.surveyId === 'string' && input.surveyId.trim()) {
     method = 'GET';
     endpoint += `/${encodeURIComponent(input.surveyId.trim())}`;
@@ -113,6 +116,10 @@ Deno.serve(async (request: Request) => {
       } catch {
         // Return the original response if Formbricks sends a non-JSON success body.
       }
+    }
+
+    if (input.action === 'delete-survey' && response.ok) {
+      return Response.json({ success: true }, { headers });
     }
 
     return new Response(responseBody, {

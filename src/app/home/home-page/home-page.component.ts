@@ -1,3 +1,5 @@
+import { MatMenuModule } from '@angular/material/menu';
+import { MatIconModule } from '@angular/material/icon';
 import { MainHeaderComponent } from '../../shared/main-header/main-header.component';
 import { DatePipe } from '@angular/common';
 import { Component, OnInit, TemplateRef, signal } from '@angular/core';
@@ -12,12 +14,17 @@ import { SurveyFilterPipe } from '../survey-filter.pipe';
 
 @Component({
   selector: 'app-home-page',
-  imports: [MainHeaderComponent, DatePipe, ReactiveFormsModule, RouterLink, MatButtonModule, MatDialogModule, SurveyFilterPipe],
+  imports: [MatMenuModule, MatIconModule, MainHeaderComponent, DatePipe, ReactiveFormsModule, RouterLink, MatButtonModule, MatDialogModule, SurveyFilterPipe],
   templateUrl: './home-page.component.html',
   styleUrl: './home-page.component.css',
 })
 export class HomePageComponent implements OnInit {
   readonly error = signal('');
+  readonly selectedSurvey = signal<SurveySummary | null>(null);
+  readonly actionError = signal('');
+  readonly savingAction = signal(false);
+  readonly editName = new FormControl('', { nonNullable: true, validators: [Validators.required, Validators.maxLength(120)] });
+  private actionDialogRef: MatDialogRef<unknown> | null = null;
   readonly createError = signal('');
   readonly createNotice = signal('');
   readonly creatingSurvey = signal(false);
@@ -40,7 +47,58 @@ export class HomePageComponent implements OnInit {
   ) {}
 
   openSurvey(surveyId: string): void {
-    void this.router.navigate(['/surveys', surveyId]);
+    void this.router.navigate(['/surveys', surveyId, 'edit']);
+  }
+
+
+  openSurveyAction(survey: SurveySummary, template: TemplateRef<unknown>): void {
+    this.selectedSurvey.set(survey);
+    this.editName.reset(survey.name);
+    this.actionError.set('');
+    this.actionDialogRef = this.dialog.open(template, {
+      width: '440px', maxWidth: 'calc(100vw - 32px)', panelClass: 'compact-dialog',
+    });
+  }
+
+  async saveSurveyName(): Promise<void> {
+    const survey = this.selectedSurvey();
+    this.editName.setValue(this.editName.value.trim());
+    if (!survey || this.savingAction()) return;
+    if (this.editName.invalid) {
+      this.editName.markAsTouched();
+      return;
+    }
+    this.savingAction.set(true);
+    this.actionError.set('');
+    if (this.actionDialogRef) this.actionDialogRef.disableClose = true;
+    try {
+      const updated = await this.surveyService.updateSurvey(survey.id, { name: this.editName.value });
+      this.surveys.update(items => items.map(item => item.id === updated.id ? updated : item));
+      this.actionDialogRef?.close();
+    } catch (error) {
+      this.actionError.set(error instanceof ApiError ? error.message : 'Unable to update the survey. Please try again.');
+    } finally {
+      this.savingAction.set(false);
+      if (this.actionDialogRef) this.actionDialogRef.disableClose = false;
+    }
+  }
+
+  async deleteSurvey(): Promise<void> {
+    const survey = this.selectedSurvey();
+    if (!survey || this.savingAction()) return;
+    this.savingAction.set(true);
+    this.actionError.set('');
+    if (this.actionDialogRef) this.actionDialogRef.disableClose = true;
+    try {
+      await this.surveyService.deleteSurvey(survey.id);
+      this.surveys.update(items => items.filter(item => item.id !== survey.id));
+      this.actionDialogRef?.close();
+    } catch (error) {
+      this.actionError.set(error instanceof ApiError ? error.message : 'Unable to delete the survey. Please try again.');
+    } finally {
+      this.savingAction.set(false);
+      if (this.actionDialogRef) this.actionDialogRef.disableClose = false;
+    }
   }
 
   surveyCount(filter: 'all' | 'draft' | 'active'): number {

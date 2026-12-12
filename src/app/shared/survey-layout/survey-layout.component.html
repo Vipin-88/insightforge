@@ -1,0 +1,21 @@
+<app-main-header />
+<div class="workspace">
+  <aside class="sidebar">
+    <a class="nav-link back-link" routerLink="/home" title="Home">
+      <mat-icon>home</mat-icon><span>Home</span>
+    </a>
+    @if (survey(); as currentSurvey) {
+      <nav>
+        <a class="nav-link" [routerLink]="['/surveys', currentSurvey.id, 'edit']" routerLinkActive="active" title="Survey Designer">
+          <mat-icon>edit_note</mat-icon><span>Survey Designer</span>
+        </a>
+        @if (currentSurvey.type === 'link' && (currentSurvey.status === 'draft' || currentSurvey.status === 'inProgress')) {
+          <a class="nav-link" [routerLink]="['/surveys', currentSurvey.id, 'publish']" routerLinkActive="active" title="Publish & Share">
+            <mat-icon>publish</mat-icon><span>Publish &amp; Share</span>
+          </a>
+        }
+      </nav>
+    }
+  </aside>
+  <div class="page-content"><ng-content /></div>
+</div>

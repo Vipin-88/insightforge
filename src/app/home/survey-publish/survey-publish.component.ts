@@ -1,4 +1,4 @@
-import { MainHeaderComponent } from '../../shared/main-header/main-header.component';
+import { SurveyLayoutComponent } from '../../shared/survey-layout/survey-layout.component';
 import { Component, OnInit, signal } from '@angular/core';
 import { ActivatedRoute, RouterLink } from '@angular/router';
 import { MatButtonModule } from '@angular/material/button';
@@ -8,7 +8,7 @@ import { SurveyDetails } from '../survey.types';
 
 @Component({
   selector: 'app-survey-publish',
-  imports: [MainHeaderComponent, RouterLink, MatButtonModule],
+  imports: [SurveyLayoutComponent, RouterLink, MatButtonModule],
   templateUrl: './survey-publish.component.html',
 })
 export class SurveyPublishComponent implements OnInit {

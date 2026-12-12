@@ -68,7 +68,7 @@ export class SurveyService {
     return data.data;
   }
 
-  async updateSurvey(surveyId: string, payload: UpdateSurveyRequest): Promise<SurveyDetails> {
+  async updateSurvey(surveyId: string, payload: UpdateSurveyRequest | Pick<UpdateSurveyRequest, 'name'>): Promise<SurveyDetails> {
     const { data, error } = await this.supabase.getClient().functions.invoke<FormbricksSurveyDetailsResponse>('Formbricks', {
       body: { action: 'update-survey', surveyId, payload },
     });
@@ -79,6 +79,13 @@ export class SurveyService {
     }
 
     return data.data;
+  }
+
+  async deleteSurvey(surveyId: string): Promise<void> {
+    const { error } = await this.supabase.getClient().functions.invoke('Formbricks', {
+      body: { action: 'delete-survey', surveyId },
+    });
+    if (error) throw await this.toApiError(error);
   }
 
   async publishSurvey(surveyId: string): Promise<FormbricksSurveyPublishResponse> {

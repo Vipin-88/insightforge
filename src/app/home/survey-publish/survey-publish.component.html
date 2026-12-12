@@ -1,7 +1,6 @@
-<app-main-header />
+<app-survey-layout [survey]="survey()">
 
-<main class="mx-auto w-full max-w-3xl px-5 py-8 sm:px-8 sm:py-12">
-  <a class="mb-6 inline-flex text-sm font-medium text-app-primary no-underline hover:underline" [routerLink]="['/surveys', surveyId]">Back to survey details</a>
+<main>
 
   @if (loading()) {
     <div class="rounded-2xl border border-app-border bg-app-surface px-6 py-14 text-center text-sm text-app-muted">Loading survey...</div>
@@ -54,3 +53,4 @@
     </section>
   }
 </main>
+</app-survey-layout>

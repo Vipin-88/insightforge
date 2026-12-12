@@ -79,14 +79,14 @@
               <th class="px-2 py-1">Type</th>
               <th class="px-2 py-1">Status</th>
               <th class="px-2 py-1">Last updated</th>
-              <th class="px-2 py-1"></th>
+              <th class="px-2 py-1 text-right">Actions</th>
             </tr>
           </thead>
           <tbody class="text-app-text">
             @for (survey of filteredSurveys; track survey.id) {
               <tr class="cursor-pointer bg-app-surface shadow-sm hover:bg-app-background-soft" (click)="openSurvey(survey.id)">
                 <td class="px-2 py-1 font-medium leading-5">
-                  <a class="font-bold text-app-primary no-underline hover:underline" [routerLink]="['/surveys', survey.id]" (click)="$event.stopPropagation()">{{ survey.name }}</a>
+                  <a class="font-bold text-app-primary no-underline hover:underline" [routerLink]="['/surveys', survey.id, 'edit']" (click)="$event.stopPropagation()">{{ survey.name }}</a>
                 </td>
                 <td class="px-2 py-1 leading-5 text-app-muted">{{ survey.type || '-' }}</td>
                 <td class="px-2 py-1 leading-5">
@@ -100,7 +100,15 @@
                 </td>
                 <td class="px-2 py-1 leading-5 text-app-muted">{{ survey.updatedAt ? (survey.updatedAt | date:'mediumDate') : '-' }}</td>
                 <td class="px-2 py-1 text-right leading-5">
-                  <button type="button" class="border-0 bg-transparent p-0 font-bold text-app-primary" (click)="$event.stopPropagation(); openSurvey(survey.id)">Open</button>
+                  <button type="button" class="survey-actions-button" title="Survey actions" [matMenuTriggerFor]="surveyActions" (click)="$event.stopPropagation()">
+                    <mat-icon>more_horiz</mat-icon>
+                  </button>
+                  <mat-menu #surveyActions="matMenu">
+                    @if (survey.status?.toLowerCase() === 'draft') {
+                      <button mat-menu-item (click)="openSurveyAction(survey, editSurveyDialog)"><mat-icon>edit</mat-icon><span>Edit survey</span></button>
+                    }
+                    <button mat-menu-item (click)="openSurveyAction(survey, deleteSurveyDialog)"><mat-icon>delete_outline</mat-icon><span>Delete survey</span></button>
+                  </mat-menu>
                 </td>
               </tr>
             }
@@ -133,3 +141,35 @@
     }
   </section>
 </main>
+
+<ng-template #editSurveyDialog>
+  <form (submit)="$event.preventDefault(); saveSurveyName()">
+    <h2 mat-dialog-title>Edit survey</h2>
+    <mat-dialog-content class="create-survey-content">
+      <div>
+        <label for="edit-survey-name" class="mb-2 block text-sm">Survey name</label>
+        <input id="edit-survey-name" class="min-h-10 w-full rounded-md border border-app-border bg-app-surface px-3" [formControl]="editName" maxlength="120">
+        @if (editName.touched && editName.invalid) {
+          <p class="text-sm text-app-danger">Enter a survey name (up to 120 characters).</p>
+        }
+      </div>
+      @if (actionError()) { <p class="m-0 text-sm text-app-danger">{{ actionError() }}</p> }
+    </mat-dialog-content>
+    <mat-dialog-actions align="end" class="gap-2">
+      <button type="button" class="sign-out-cancel-button" [disabled]="savingAction()" mat-dialog-close>Cancel</button>
+      <button mat-flat-button type="submit" [disabled]="savingAction()">{{ savingAction() ? 'Saving...' : 'Save changes' }}</button>
+    </mat-dialog-actions>
+  </form>
+</ng-template>
+
+<ng-template #deleteSurveyDialog>
+  <h2 mat-dialog-title>Delete survey?</h2>
+  <mat-dialog-content>
+    <p>Delete <strong>{{ selectedSurvey()?.name }}</strong> and its collected responses? This cannot be undone from InsightForge.</p>
+    @if (actionError()) { <p class="text-sm text-app-danger">{{ actionError() }}</p> }
+  </mat-dialog-content>
+  <mat-dialog-actions align="end" class="gap-2">
+    <button type="button" class="sign-out-cancel-button" [disabled]="savingAction()" mat-dialog-close>Cancel</button>
+    <button mat-flat-button type="button" [disabled]="savingAction()" (click)="deleteSurvey()">{{ savingAction() ? 'Deleting...' : 'Delete survey' }}</button>
+  </mat-dialog-actions>
+</ng-template>

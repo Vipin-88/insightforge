@@ -50,3 +50,17 @@
 .survey-table tbody td:last-child {
   border-radius: 0 4px 4px 0;
 }
+
+.survey-actions-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  vertical-align: middle;
+  padding: 0 4px;
+  border: 0;
+  border-radius: 4px;
+  background: transparent;
+  color: var(--midnight-blue);
+}
+.survey-actions-button mat-icon { width: 20px; height: 20px; font-size: 20px; }
+.survey-actions-button:hover { background: var(--alice-blue); }

@@ -1,6 +1,6 @@
-import { MainHeaderComponent } from '../../shared/main-header/main-header.component';
+import { SurveyLayoutComponent } from '../../shared/survey-layout/survey-layout.component';
 import { Component, OnInit, signal } from '@angular/core';
-import { ActivatedRoute, Router, RouterLink } from '@angular/router';
+import { ActivatedRoute, Router } from '@angular/router';
 import { MatButtonModule } from '@angular/material/button';
 import { ApiError } from '../../services/api-response.types';
 import { SurveyService } from '../survey.service';
@@ -15,7 +15,7 @@ interface EditableQuestion {
 
 @Component({
   selector: 'app-survey-designer',
-  imports: [MainHeaderComponent, RouterLink, MatButtonModule],
+  imports: [SurveyLayoutComponent, MatButtonModule],
   templateUrl: './survey-designer.component.html',
 })
 export class SurveyDesignerComponent implements OnInit {

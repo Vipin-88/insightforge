@@ -1,7 +1,6 @@
-<app-main-header />
+<app-survey-layout [survey]="survey()">
 
-<main class="mx-auto w-full max-w-5xl px-5 py-8 sm:px-8 sm:py-12">
-  <a class="mb-6 inline-flex text-sm font-medium text-app-primary no-underline hover:underline" [routerLink]="['/surveys', surveyId]">Back to survey details</a>
+<main>
 
   @if (loading()) {
     <div class="rounded-2xl border border-app-border bg-app-surface px-6 py-14 text-center text-sm text-app-muted">Loading survey...</div>
@@ -19,7 +18,9 @@
       </div>
       @if (isDraft()) {
         <div class="flex flex-wrap gap-3">
+          @if (currentSurvey.type === 'link') {
           <button mat-stroked-button type="button" class="min-h-11 rounded-lg border-app-border text-app-primary" [disabled]="saving() || dirty()" (click)="goToPublish()">Publish & share</button>
+          }
           <button mat-flat-button type="button" class="min-h-11 rounded-lg bg-app-primary px-5 text-app-surface" [disabled]="saving() || !dirty()" (click)="save()">
             {{ saving() ? 'Saving...' : 'Save changes' }}
           </button>
@@ -29,7 +30,7 @@
 
     @if (!isDraft()) {
       <div class="mb-6 rounded-xl border border-app-notice-border bg-app-notice-soft p-4 text-sm text-app-notice">
-        This survey is {{ currentSurvey.status }}. Formbricks only allows question editing while a survey is a draft. Create a draft survey to edit its questions here.
+        This survey is {{ currentSurvey.status }}. Editing in InsightForge is currently available for draft surveys only.
       </div>
       <section>
         <h2 class="mb-4 mt-0 text-xl font-semibold">Questions</h2>
@@ -100,3 +101,4 @@
     }
   }
 </main>
+</app-survey-layout>

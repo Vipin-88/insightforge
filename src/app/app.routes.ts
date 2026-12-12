@@ -29,9 +29,8 @@ export const routes: Routes = [
   },
   {
     path: 'surveys/:id',
-    title: 'Survey details | InsightForge',
-    canActivate: [authGuard],
-    loadComponent: () => import('./home/survey-details/survey-details.component').then((page) => page.SurveyDetailsComponent),
+    pathMatch: 'full',
+    redirectTo: 'surveys/:id/edit',
   },
   { path: '**', redirectTo: 'login' },
 ];
