@@ -2,6 +2,31 @@
 @import 'tailwindcss';
 @import '@angular/material/prebuilt-themes/azure-blue.css' layer(material);
 
+.compact-dialog {
+  --mat-dialog-container-shape: 4px;
+}
+
+body .cdk-overlay-container .cdk-overlay-pane.compact-dialog .mat-mdc-dialog-surface,
+body .cdk-overlay-container .cdk-overlay-pane.compact-dialog .mdc-dialog__surface {
+  border-radius: 4px;
+}
+
+body .cdk-overlay-container button.sign-out-cancel-button,
+body .cdk-overlay-container button.sign-out-cancel-button:hover,
+body .cdk-overlay-container button.sign-out-cancel-button:focus,
+body .cdk-overlay-container button.sign-out-cancel-button:active {
+  border: 1px solid var(--midnight-blue);
+  border-radius: 4px;
+  appearance: none;
+  background-color: var(--white);
+  box-shadow: none;
+  color: var(--midnight-blue);
+  cursor: pointer;
+  font: inherit;
+  font-weight: 600;
+  padding: 8px 16px;
+}
+
 :root {
   color-scheme: light;
 

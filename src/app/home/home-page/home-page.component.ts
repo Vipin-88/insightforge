@@ -1,8 +1,9 @@
 import { DatePipe } from '@angular/common';
-import { Component, OnInit, signal } from '@angular/core';
+import { Component, OnInit, TemplateRef, signal } from '@angular/core';
 import { FormControl, ReactiveFormsModule, Validators } from '@angular/forms';
 import { Router, RouterLink } from '@angular/router';
 import { MatButtonModule } from '@angular/material/button';
+import { MatDialog, MatDialogModule } from '@angular/material/dialog';
 import { AuthService } from '../../auth/auth.service';
 import { ApiError } from '../../services/api-response.types';
 import { SurveyService } from '../survey.service';
@@ -11,7 +12,7 @@ import { SurveyFilterPipe } from '../survey-filter.pipe';
 
 @Component({
   selector: 'app-home-page',
-  imports: [DatePipe, ReactiveFormsModule, RouterLink, MatButtonModule, SurveyFilterPipe],
+  imports: [DatePipe, ReactiveFormsModule, RouterLink, MatButtonModule, MatDialogModule, SurveyFilterPipe],
   templateUrl: './home-page.component.html',
   styleUrl: './home-page.component.css',
 })
@@ -36,7 +37,12 @@ export class HomePageComponent implements OnInit {
     validators: [Validators.required, Validators.maxLength(2000)],
   });
 
-  constructor(readonly auth: AuthService, private readonly surveyService: SurveyService, private readonly router: Router) {}
+  constructor(
+    readonly auth: AuthService,
+    private readonly surveyService: SurveyService,
+    private readonly router: Router,
+    private readonly dialog: MatDialog,
+  ) {}
 
   openSurvey(surveyId: string): void {
     void this.router.navigate(['/surveys', surveyId]);
@@ -177,5 +183,17 @@ export class HomePageComponent implements OnInit {
     } finally {
       this.signingOut.set(false);
     }
+  }
+
+  confirmSignOut(template: TemplateRef<unknown>): void {
+    if (this.signingOut()) return;
+
+    this.dialog.open(template, {
+      width: '360px',
+      maxWidth: 'calc(100vw - 32px)',
+      panelClass: 'compact-dialog',
+    }).afterClosed().subscribe((confirmed: boolean | undefined) => {
+      if (confirmed) void this.signOut();
+    });
   }
 }
