@@ -121,7 +121,7 @@
                 </td>
                 <td class="px-2 py-1 leading-5 text-app-muted">{{ survey.updatedAt ? (survey.updatedAt | date:'mediumDate') : '-' }}</td>
                 <td class="px-2 py-1 text-right leading-5">
-                  <button type="button" class="cursor-pointer border-0 bg-transparent p-0 font-bold text-app-primary" (click)="openSurvey(survey.id)">Open</button>
+                  <button type="button" class="border-0 bg-transparent p-0 font-bold text-app-primary" (click)="openSurvey(survey.id)">Open</button>
                 </td>
               </tr>
             }

@@ -40,7 +40,7 @@
           <label class="mb-2 mt-6 text-xs font-semibold" for="login-password">Password</label>
           <mat-form-field class="w-full" appearance="outline" subscriptSizing="dynamic">
             <input matInput #passwordInput id="login-password" [type]="passwordVisible() ? 'text' : 'password'" formControlName="password" placeholder="Enter your password" autocomplete="current-password" [readonly]="submitting()" required>
-            <button matSuffix type="button" class="password-toggle mr-1 cursor-pointer border-0 bg-transparent px-2 py-1 text-xs font-semibold text-app-muted" (click)="passwordVisible.set(!passwordVisible())">
+            <button matSuffix type="button" class="password-toggle mr-1 border-0 bg-transparent px-2 py-1 text-xs font-semibold text-app-muted" (click)="passwordVisible.set(!passwordVisible())">
               {{ passwordVisible() ? 'Hide' : 'Show' }}
             </button>
             @if (form.controls.password.hasError('required')) {
