@@ -87,11 +87,13 @@ describe('Survey publishing and reports', () => {
     activate.click();
     await harness.fixture.whenStable();
     expect(publishSurvey).not.toHaveBeenCalled();
-    document.querySelector<HTMLButtonElement>('mat-dialog-actions button')!.click();
-    await vi.waitFor(() => expect(document.querySelector('mat-dialog-actions')).toBeNull());
-    expect(publishSurvey).not.toHaveBeenCalled();
-    activate.click();
-    await harness.fixture.whenStable();
+    for (const selector of ['.modal-close mat-icon', 'mat-dialog-actions button']) {
+      document.querySelector<HTMLElement>(selector)!.click();
+      await vi.waitFor(() => expect(document.querySelector('mat-dialog-actions')).toBeNull());
+      expect(publishSurvey).not.toHaveBeenCalled();
+      activate.click();
+      await harness.fixture.whenStable();
+    }
     document.querySelector<HTMLButtonElement>('mat-dialog-actions button:last-child')!.click();
     await harness.fixture.whenStable();
     await vi.waitFor(() => expect(publishSurvey).toHaveBeenCalledExactlyOnceWith('test'));

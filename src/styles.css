@@ -109,6 +109,21 @@ button {
   --mat-button-text-label-text-weight: 700;
 }
 
+/* Keep icon-only controls clear, including when a dialog moves focus to its X. */
+:is(button, a)[mat-icon-button] {
+  --mat-icon-button-state-layer-color: transparent;
+  --mat-icon-button-disabled-state-layer-color: transparent;
+  --mat-icon-button-ripple-color: transparent;
+  background: transparent;
+  -webkit-tap-highlight-color: transparent;
+}
+
+:is(button, a)[mat-icon-button].cdk-keyboard-focused {
+  outline: 2px solid currentColor;
+  outline-offset: -2px;
+  border-radius: 4px;
+}
+
 /* These mappings create Tailwind utilities such as bg-app-surface and text-app-primary. */
 @theme inline {
   --font-sans: var(--font-interface);
@@ -222,7 +237,14 @@ app-login-page .mat-mdc-progress-spinner {
 }
 
 .compact-dialog .mat-mdc-dialog-surface { position: relative; }
-.compact-dialog .modal-close { position: absolute; right: 8px; top: 8px; color: var(--midnight-blue); }
+.compact-dialog .modal-close {
+  position: absolute;
+  right: 8px;
+  top: 8px;
+  /* Keep the positioned Material title from intercepting clicks on the close icon. */
+  z-index: 1;
+  color: var(--midnight-blue);
+}
 .compact-dialog .mat-mdc-dialog-title { padding-right: 56px; }
 .compact-dialog .danger-action { --mat-button-filled-container-color: var(--firebrick); --mat-button-filled-label-text-color: var(--white); }
 

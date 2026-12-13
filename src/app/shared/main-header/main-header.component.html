@@ -1,6 +1,6 @@
 <header class="relative z-10 header-layout shrink-0 items-center border-b border-app-primary-strong bg-app-primary px-3 py-2 text-app-surface shadow-md sm:px-4">
   <a class="flex items-center gap-3 font-bold text-app-surface no-underline" routerLink="/home">
-    <span class="grid size-8 place-items-center rounded-md bg-app-surface text-sm font-bold text-app-primary">IF</span>
+    <img src="insightforge.svg" width="32" height="32" alt="InsightForge" />
     <span class="brand-name text-lg font-bold tracking-tight">InsightForge</span>
   </a>
   <div class="header-account flex items-center gap-3">
@@ -8,7 +8,7 @@
       <span class="hidden sm:block">{{ auth.user()?.name }}</span>
       <mat-icon>account_circle</mat-icon>
     </a>
-    <button mat-button type="button" class="flex size-9 min-w-9 items-center justify-center rounded-md p-0 text-app-surface" [disabled]="signingOut()" (click)="confirmSignOut(signOutConfirmation)">
+    <button mat-icon-button type="button" title="Sign out" [disabled]="signingOut()" (click)="confirmSignOut(signOutConfirmation)">
       <mat-icon>power_settings_new</mat-icon>
     </button>
   </div>

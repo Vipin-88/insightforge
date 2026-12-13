@@ -63,4 +63,3 @@
   color: var(--midnight-blue);
 }
 .survey-actions-button mat-icon { width: 20px; height: 20px; font-size: 20px; }
-.survey-actions-button:hover { background: var(--white-smoke); }
