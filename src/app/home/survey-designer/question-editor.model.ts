@@ -14,6 +14,7 @@ export interface ContactFieldDraft {
   placeholder: string;
 }
 export interface QuestionDraft {
+  code: string;
   id: string;
   type: QuestionType;
   headline: string;
@@ -76,6 +77,7 @@ export function createQuestionDraft(type: QuestionType, original?: SurveyQuestio
   const fieldDefinitions =
     type === 'address' ? addressFields : type === 'contactInfo' ? contactFields : [];
   return {
+    code: original?.code ?? '',
     id: original?.id ?? createQuestionId(),
     type,
     headline: plainQuestionText(question.headline),
@@ -157,6 +159,9 @@ export function buildQuestionPayload(
     subheader: updateLocalizedText(original?.['subheader'], draft.description),
     required: draft.type === 'cta' ? false : draft.required,
   };
+  if (draft.type !== 'cta' && draft.code.trim()) {
+    question.code = draft.code.trim().toLowerCase();
+  }
   switch (draft.type) {
     case 'openText':
       Object.assign(question, {

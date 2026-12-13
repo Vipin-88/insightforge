@@ -1,4 +1,4 @@
-<app-survey-layout [survey]="survey()">
+<app-survey-layout class="designer-layout" [survey]="survey()">
   @if (loading()) {
     <p>Loading survey...</p>
   } @else if (!survey()) {
@@ -30,19 +30,27 @@
     }
     <div class="designer-workspace" cdkDropListGroup>
       @if (isEditable()) {
-        <aside class="question-palette" cdkDropList [cdkDropListSortingDisabled]="true" [cdkDropListEnterPredicate]="preventPaletteDrop">
+        <aside class="question-palette">
           <h2>Question types</h2>
           <input type="search" placeholder="Find a question type" [value]="paletteSearch()" (input)="paletteSearch.set($any($event.target).value)" />
-          <p>Drag into position or click to append.</p>
-          @for (type of filteredQuestionTypes(); track type.type) {
-            <button type="button" class="palette-item" [attr.data-group]="type.group" cdkDrag [cdkDragData]="type.type" [cdkDragDisabled]="!!activeEditor() || saving()" [disabled]="!!activeEditor() || saving()" (click)="startNewQuestion(type.type)">
-              <mat-icon>{{ type.icon }}</mat-icon>
-              <span>{{ type.label }}</span>
-            </button>
+          @if (limitReached()) {
+            <p class="limit-warning" role="status">Limit of {{ questionLimit }} questions reached. Delete a question to add another.</p>
+          } @else {
+            <p>Drag into position or click to append.</p>
           }
+          <div class="type-list" cdkScrollable cdkDropList [cdkDropListSortingDisabled]="true" [cdkDropListEnterPredicate]="preventPaletteDrop">
+            @for (type of filteredQuestionTypes(); track type.type) {
+              <button type="button" class="palette-item" [attr.data-group]="type.group" cdkDrag [cdkDragData]="type.type" [cdkDragDisabled]="addingDisabled()" [disabled]="addingDisabled()" (click)="startNewQuestion(type.type)">
+                <mat-icon>{{ type.icon }}</mat-icon>
+                <span>{{ type.label }}</span>
+              </button>
+            } @empty {
+              <p>No matching question types.</p>
+            }
+          </div>
         </aside>
       }
-      <div class="question-list" cdkDropList (cdkDropListDropped)="dropQuestion($event)">
+      <div class="question-list" cdkScrollable cdkDropList (cdkDropListDropped)="dropQuestion($event)">
         @for (question of questions(); track question.id; let index = $index) {
           @if (activeEditor()?.isNew && activeEditor()?.insertionIndex === index) {
             <ng-container *ngTemplateOutlet="editorCard" />
@@ -52,19 +60,14 @@
               <ng-container *ngTemplateOutlet="editorCard" />
             } @else {
               <div class="card-header">
-                <div class="question-heading">
-                  @if (isEditable()) {
-                    <mat-icon class="drag-handle" cdkDragHandle title="Drag to reorder">
-                      drag_indicator
-                    </mat-icon>
-                  }
-                  <strong>{{ index + 1 }}. {{ questionLabel(question.type) }}</strong>
+                <strong class="question-code" cdkDragHandle [title]="isEditable() ? 'Drag to reorder' : ''">
+                  {{ question.type === 'cta' ? 'Statement' : question.code || question.id }}
+                </strong>
+                <div class="question-actions">
                   @if (question.required) {
-                    <span class="required-label">Required</span>
+                    <span class="required-label"><mat-icon>check</mat-icon>Required</span>
                   }
-                </div>
-                @if (isEditable()) {
-                  <div class="question-actions">
+                  @if (isEditable()) {
                     <button mat-icon-button type="button" class="move-action" title="Move up" [disabled]="index === 0 || !!activeEditor() || saving()" (click)="reorderQuestion(index, index - 1)">
                       <mat-icon>arrow_upward</mat-icon>
                     </button>
@@ -77,8 +80,8 @@
                     <button mat-icon-button type="button" class="delete-action" title="Delete question" [disabled]="!!activeEditor() || saving()" (click)="confirmQuestionDeletion(question, deleteDialog)">
                       <mat-icon>delete_outline</mat-icon>
                     </button>
-                  </div>
-                }
+                  }
+                </div>
               </div>
               <div class="question-headline">
                 {{ questionText(question.headline) || "Untitled question" }}
@@ -102,7 +105,7 @@
 
 <ng-template #editorCard>
   @if (activeEditor(); as editor) {
-    <div class="active-editor" [class.new-question]="editor.isNew">
+    <div #editorPanel class="active-editor">
       <app-question-editor [draft]="editor.draft" [isNew]="editor.isNew" [saving]="saving()" [errors]="validationErrors()" (draftChanged)="updateQuestionDraft($event)" (saveRequested)="saveQuestion()" (cancelRequested)="cancelQuestionEdit()" (deleteRequested)="deleteEditedQuestion(deleteDialog)" />
     </div>
   }

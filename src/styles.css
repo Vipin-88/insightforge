@@ -29,7 +29,8 @@ body .cdk-overlay-container button.sign-out-cancel-button:active {
   color: var(--midnight-blue);
   font: inherit;
   font-weight: 700;
-  padding: 8px 16px;
+  height: var(--action-height);
+  padding: 0 16px;
 }
 
 h1,
@@ -96,6 +97,7 @@ button {
   --mat-sys-on-surface-variant: var(--black);
   --mat-sys-outline: var(--midnight-blue);
   --mat-sys-error: var(--firebrick);
+  --action-height: 36px;
   --mat-button-filled-container-color: var(--midnight-blue);
   --mat-button-filled-label-text-color: var(--white);
   --mat-button-filled-container-shape: 6px;
@@ -222,3 +224,14 @@ app-login-page .mat-mdc-progress-spinner {
 .compact-dialog .modal-close { position: absolute; right: 8px; top: 8px; color: var(--midnight-blue); }
 .compact-dialog .mat-mdc-dialog-title { padding-right: 56px; }
 .compact-dialog .danger-action { --mat-button-filled-container-color: var(--firebrick); --mat-button-filled-label-text-color: var(--white); }
+
+button[mat-flat-button],
+button[mat-stroked-button],
+button[mat-button] {
+  height: var(--action-height);
+  padding-block: 0;
+}
+
+button[mat-flat-button].login-submit {
+  height: calc(var(--action-height) + 8px);
+}

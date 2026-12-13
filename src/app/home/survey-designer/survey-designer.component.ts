@@ -1,8 +1,11 @@
+import { nextQuestionCode, questionCodeError } from './question-code';
+import { CdkScrollable } from '@angular/cdk/scrolling';
 import { QuestionPreviewComponent } from './question-preview.component';
 import { CdkDragDrop, DragDropModule } from '@angular/cdk/drag-drop';
 import {
   ChangeDetectionStrategy,
   HostListener,
+  ElementRef,
   Component,
   OnInit,
   TemplateRef,
@@ -24,7 +27,6 @@ import { SurveyService } from '../survey.service';
 import { SurveyQuestion } from '../survey.types';
 import { QuestionEditorComponent } from './question-editor.component';
 import {
-  getQuestionTypeLabel,
   isSupportedQuestionType,
   questionTypes,
   QuestionType,
@@ -55,6 +57,7 @@ interface ActiveQuestionEditor {
 @Component({
   selector: 'app-survey-designer',
   imports: [
+    CdkScrollable,
     QuestionPreviewComponent,
     DragDropModule,
     NgTemplateOutlet,
@@ -83,6 +86,9 @@ export class SurveyDesignerComponent implements OnInit {
   readonly questions = computed(() => this.survey()?.questions ?? []);
   readonly isEditable = computed(() => this.survey()?.status === 'draft');
   readonly activeEditor = signal<ActiveQuestionEditor | null>(null);
+  readonly questionLimit = 10;
+  readonly limitReached = computed(() => this.questions().length >= this.questionLimit);
+  readonly addingDisabled = computed(() => this.limitReached() || !!this.activeEditor() || this.saving());
   readonly validationErrors = signal<string[]>([]);
   readonly paletteSearch = signal('');
   readonly filteredQuestionTypes = computed(() =>
@@ -90,12 +96,18 @@ export class SurveyDesignerComponent implements OnInit {
       type.label.toLowerCase().includes(this.paletteSearch().toLowerCase()),
     ),
   );
-  readonly questionLabel = getQuestionTypeLabel;
+
   readonly questionText = plainQuestionText;
   readonly isSupportedQuestion = isSupportedQuestionType;
   readonly preventPaletteDrop = () => false;
   readonly questionToDelete = signal<SurveyQuestion | null>(null);
   @ViewChild('leaveDialog') private leaveDialog!: TemplateRef<unknown>;
+  @ViewChild('editorPanel')
+  set editorPanel(panel: ElementRef<HTMLElement> | undefined) {
+    if (!panel) return;
+    requestAnimationFrame(() => panel.nativeElement.scrollIntoView({ block: 'nearest' }));
+  }
+
   private surveyId = '';
 
   ngOnInit(): void {
@@ -114,9 +126,11 @@ export class SurveyDesignerComponent implements OnInit {
   }
 
   startNewQuestion(type: QuestionType, insertionIndex = this.questions().length): void {
-    if (!this.isEditable() || this.activeEditor() || this.saving()) return;
+    if (!this.isEditable() || this.addingDisabled()) return;
     this.clearMessages();
-    this.activeEditor.set({ draft: createQuestionDraft(type), isNew: true, insertionIndex });
+    const draft = createQuestionDraft(type);
+    if (type !== 'cta') draft.code = nextQuestionCode(this.questions());
+    this.activeEditor.set({ draft, isNew: true, insertionIndex });
   }
 
   startEditingQuestion(question: SurveyQuestion, index: number): void {
@@ -128,8 +142,10 @@ export class SurveyDesignerComponent implements OnInit {
     )
       return;
     this.clearMessages();
+    const draft = createQuestionDraft(question.type, question);
+    if (!draft.code && question.type !== 'cta') draft.code = nextQuestionCode(this.questions());
     this.activeEditor.set({
-      draft: createQuestionDraft(question.type, question),
+      draft,
       isNew: false,
       insertionIndex: index,
     });
@@ -148,7 +164,12 @@ export class SurveyDesignerComponent implements OnInit {
   async saveQuestion(): Promise<void> {
     const editor = this.activeEditor();
     if (!editor || this.saving() || !this.isEditable()) return;
+    if (editor.isNew && this.limitReached()) return;
     const errors = validateQuestionDraft(editor.draft);
+    if (editor.draft.type !== 'cta') {
+      const message = questionCodeError(editor.draft.code, editor.draft.id, this.questions());
+      if (message) errors.unshift(message);
+    }
     this.validationErrors.set(errors);
     if (errors.length) return;
 
@@ -168,6 +189,7 @@ export class SurveyDesignerComponent implements OnInit {
 
   async dropQuestion(event: CdkDragDrop<unknown>): Promise<void> {
     if (!this.isEditable() || this.activeEditor() || this.saving()) return;
+    if (!event.isPointerOverContainer) return;
     if (event.previousContainer !== event.container) {
       if (isSupportedQuestionType(event.item.data))
         this.startNewQuestion(event.item.data, event.currentIndex);

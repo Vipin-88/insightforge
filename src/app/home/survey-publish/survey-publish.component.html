@@ -26,7 +26,7 @@
           </div>
         } @else {
           <p class="mb-0 mt-6 text-sm text-app-muted">{{ currentSurvey.questions?.length ?? 0 }} {{ currentSurvey.questions?.length === 1 ? 'question' : 'questions' }} ready to publish.</p>
-          <button mat-flat-button type="button" class="mt-5 min-h-11 rounded-lg bg-app-primary px-5 text-app-surface" [disabled]="publishing()" (click)="publish()">
+          <button mat-flat-button type="button" class="mt-5 h-(--action-height) rounded-lg bg-app-primary px-5 text-app-surface" [disabled]="publishing()" (click)="publish()">
             {{ publishing() ? 'Publishing...' : 'Activate survey' }}
           </button>
         }
@@ -35,9 +35,9 @@
         @if (publicUrl()) {
           <label class="mb-2 mt-6 block text-sm font-medium" for="public-survey-link">Shareable survey link</label>
           <div class="flex flex-col gap-3 sm:flex-row">
-            <input id="public-survey-link" class="min-h-11 min-w-0 flex-1 rounded-lg border border-app-border bg-app-surface px-3 text-app-text" [value]="publicUrl()" readonly>
-            <button mat-stroked-button type="button" class="min-h-11 rounded-lg border-app-border text-app-primary" [disabled]="copying()" (click)="copyLink()">{{ copying() ? 'Copying...' : 'Copy link' }}</button>
-            <a class="inline-flex min-h-11 items-center justify-center rounded-lg bg-app-primary px-5 text-sm font-bold text-app-surface no-underline hover:bg-app-primary-strong" [href]="publicUrl()" target="_blank" rel="noopener">Open survey</a>
+            <input id="public-survey-link" class="h-(--action-height) min-w-0 flex-1 rounded-lg border border-app-border bg-app-surface px-3 text-app-text" [value]="publicUrl()" readonly>
+            <button mat-stroked-button type="button" class="h-(--action-height) rounded-lg border-app-border text-app-primary" [disabled]="copying()" (click)="copyLink()">{{ copying() ? 'Copying...' : 'Copy link' }}</button>
+            <a class="inline-flex h-(--action-height) items-center justify-center rounded-lg bg-app-primary px-5 text-sm font-bold text-app-surface no-underline hover:bg-app-primary-strong" [href]="publicUrl()" target="_blank" rel="noopener">Open survey</a>
           </div>
         }
       } @else {

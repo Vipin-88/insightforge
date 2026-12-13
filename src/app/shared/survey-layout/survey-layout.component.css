@@ -82,3 +82,10 @@ nav {
     padding: 16px;
   }
 }
+
+:host(.designer-layout) .page-content {
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  padding: 10px 16px;
+}

@@ -1,17 +1,12 @@
 <div class="editor-heading">
-  <strong>
-    {{ isNew() ? "New question" : "Edit question" }}
-    <span>{{ typeLabel() }}</span>
-  </strong>
+  <strong class="type-pill">{{ typeLabel() }}</strong>
   <div class="editor-actions">
-    <button mat-icon-button type="button" class="danger-action" title="Delete question" [disabled]="saving()" (click)="deleteRequested.emit()">
-      <mat-icon>delete_outline</mat-icon>
-    </button>
-    <button type="button" class="cancel-button" [disabled]="saving()" (click)="cancelRequested.emit()">
-      Cancel
-    </button>
     <button mat-flat-button type="button" [disabled]="saving()" (click)="saveRequested.emit()">
       {{ saving() ? "Saving..." : isNew() ? "Save" : "Update" }}
+    </button>
+    <button type="button" class="cancel-button" [disabled]="saving()" (click)="cancelRequested.emit()">Close</button>
+    <button mat-icon-button type="button" class="danger-action" title="Delete question" [disabled]="saving()" (click)="deleteRequested.emit()">
+      <mat-icon>delete_outline</mat-icon>
     </button>
   </div>
 </div>
@@ -23,15 +18,19 @@
   </ul>
 }
 <fieldset [disabled]="saving()">
+  @if (draft().type !== 'cta') {
+    <label for="question-code">Question label</label>
+    <input id="question-code" maxlength="30" placeholder="age_group" [ngModel]="draft().code" (ngModelChange)="updateField('code', $event.toLowerCase())" />
+  }
   <label for="question-headline">
     {{ draft().type === "cta" ? "Statement text" : "Question text" }}
   </label>
-  <textarea id="question-headline" rows="2" [ngModel]="draft().headline" (ngModelChange)="updateField('headline', $event)"></textarea>
+  <textarea id="question-headline" rows="1" [ngModel]="draft().headline" (ngModelChange)="updateField('headline', $event)"></textarea>
   <label for="question-description">
     Description
     <span>(optional)</span>
   </label>
-  <textarea id="question-description" rows="2" [ngModel]="draft().description" (ngModelChange)="updateField('description', $event)"></textarea>
+  <textarea id="question-description" rows="1" [ngModel]="draft().description" (ngModelChange)="updateField('description', $event)"></textarea>
 
   @switch (draft().type) {
     @case ("openText") {
@@ -113,7 +112,7 @@
     }
     @case ("consent") {
       <label for="consent-label">Checkbox label</label>
-      <textarea id="consent-label" rows="2" placeholder="I agree to the terms and privacy policy." [ngModel]="draft().consentLabel" (ngModelChange)="updateField('consentLabel', $event)"></textarea>
+      <textarea id="consent-label" rows="1" placeholder="I agree to the terms and privacy policy." [ngModel]="draft().consentLabel" (ngModelChange)="updateField('consentLabel', $event)"></textarea>
     }
     @case ("cal") {
       <div class="field-grid">

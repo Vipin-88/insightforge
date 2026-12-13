@@ -20,6 +20,7 @@ export interface FormbricksSurveyCreateResponse {
 }
 
 export interface SurveyQuestion {
+  code?: string;
   id: string;
   type?: string;
   headline?: string | Record<string, string> | null;

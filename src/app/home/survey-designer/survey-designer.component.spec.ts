@@ -72,6 +72,46 @@ describe('Survey designer persistence', () => {
     await page.reorderQuestion(0, 1);
     expect(page.questions()).toEqual([survey.questions![1], survey.questions![0]]);
   });
+  it('allows ten questions, keeps editing available, and unlocks additions after deletion', async () => {
+    const questions = Array.from({ length: 9 }, (_, index) => ({
+      id: 'q' + index, type: 'openText', headline: { default: 'Question ' + index },
+    }));
+    TestBed.inject(Store).dispatch(surveyLoaded({ survey: { ...survey, questions } }));
+    updateSurvey.mockImplementation(async (_id, payload) => ({ ...survey, ...payload }));
+    page.startNewQuestion('date');
+    page.updateQuestionDraft({ ...page.activeEditor()!.draft, headline: 'When?' });
+    await page.saveQuestion();
+    expect(page.questions()).toHaveLength(10);
+    expect(page.addingDisabled()).toBe(true);
+    page.startNewQuestion('rating');
+    expect(page.activeEditor()).toBeNull();
+    page.startEditingQuestion(questions[0], 0);
+    expect(page.activeEditor()?.draft.id).toBe('q0');
+    page.cancelQuestionEdit();
+    open.mockReturnValue({ afterClosed: () => of(true) });
+    await page.confirmQuestionDeletion(questions[0], {} as never);
+    expect(page.addingDisabled()).toBe(false);
+    page.startNewQuestion('rating');
+    expect(page.activeEditor()?.isNew).toBe(true);
+  });
+
+  it('keeps labels unique and saves a rename without changing the question ID', async () => {
+    const questions = survey.questions!.map((question, index) => ({ ...question, code: 'q' + (index + 1) }));
+    TestBed.inject(Store).dispatch(surveyLoaded({ survey: { ...survey, questions } }));
+    page.startNewQuestion('date');
+    expect(page.activeEditor()?.draft.code).toBe('q3');
+    page.cancelQuestionEdit();
+    page.startEditingQuestion(questions[0], 0);
+    page.updateQuestionDraft({ ...page.activeEditor()!.draft, code: 'Q2' });
+    await page.saveQuestion();
+    expect(updateSurvey).not.toHaveBeenCalled();
+    updateSurvey.mockImplementation(async (_id, payload) => ({ ...survey, ...payload }));
+    page.updateQuestionDraft({ ...page.activeEditor()!.draft, code: 'Age_Group' });
+    await page.saveQuestion();
+    expect(page.questions()[0]).toMatchObject({ id: 'first', code: 'age_group' });
+    expect(page.questions()[1]).toEqual(questions[1]);
+  });
+
   it('does not edit a published survey', () => {
     TestBed.inject(Store).dispatch(surveyLoaded({ survey: { ...survey, status: 'inProgress' } }));
     page.startNewQuestion('openText');
