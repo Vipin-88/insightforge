@@ -1,8 +1,8 @@
 import { provideState } from '@ngrx/store';
-import { surveyDesignerFeature } from './home/survey-designer/survey-designer.state';
-import type { SurveyDesignerComponent } from './home/survey-designer/survey-designer.component';
+import { surveyDesignerFeature } from './pages/survey-designer/survey-designer.state';
+import type { SurveyDesignerComponent } from './pages/survey-designer/survey-designer.component';
 import { Routes } from '@angular/router';
-import { authGuard, guestGuard } from './common/guards/auth.guard';
+import { authGuard, guestGuard } from './auth/auth.guard';
 
 export const routes: Routes = [
   { path: '', pathMatch: 'full', redirectTo: 'login' },
@@ -11,20 +11,21 @@ export const routes: Routes = [
     title: 'Sign in | InsightForge',
     canActivate: [guestGuard],
     loadComponent: () =>
-      import('./auth/login/login-page.component').then((page) => page.LoginPageComponent),
+      import('./pages/login/login-page.component').then((page) => page.LoginPageComponent),
   },
   {
     path: 'profile',
     title: 'My profile | InsightForge',
     canActivate: [authGuard],
-    loadComponent: () => import('./auth/profile/profile.component').then(page => page.ProfileComponent),
+    loadComponent: () =>
+      import('./pages/profile/profile.component').then((page) => page.ProfileComponent),
   },
   {
     path: 'home',
     title: 'Home | InsightForge',
     canActivate: [authGuard],
     loadComponent: () =>
-      import('./home/home-page/home-page.component').then((page) => page.HomePageComponent),
+      import('./pages/home/home-page.component').then((page) => page.HomePageComponent),
   },
   {
     path: 'surveys/:id/edit',
@@ -33,7 +34,7 @@ export const routes: Routes = [
     title: 'Survey Designer | InsightForge',
     canActivate: [authGuard],
     loadComponent: () =>
-      import('./home/survey-designer/survey-designer.component').then(
+      import('./pages/survey-designer/survey-designer.component').then(
         (page) => page.SurveyDesignerComponent,
       ),
   },
@@ -42,7 +43,7 @@ export const routes: Routes = [
     title: 'Publish survey | InsightForge',
     canActivate: [authGuard],
     loadComponent: () =>
-      import('./home/survey-publish/survey-publish.component').then(
+      import('./pages/survey-publish/survey-publish.component').then(
         (page) => page.SurveyPublishComponent,
       ),
   },
@@ -51,7 +52,9 @@ export const routes: Routes = [
     title: 'Reports | InsightForge',
     canActivate: [authGuard],
     loadComponent: () =>
-      import('./home/survey-reports/survey-reports.component').then(page => page.SurveyReportsComponent),
+      import('./pages/survey-reports/survey-reports.component').then(
+        (page) => page.SurveyReportsComponent,
+      ),
   },
   {
     path: 'surveys/:id',

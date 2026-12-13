@@ -6,11 +6,11 @@ import { provideState, provideStore } from '@ngrx/store';
 import { firstValueFrom } from 'rxjs';
 import { vi } from 'vitest';
 import { AuthService } from '../auth/auth.service';
-import { HomePageComponent } from '../home/home-page/home-page.component';
-import { SurveyDesignerComponent } from '../home/survey-designer/survey-designer.component';
-import { surveyDesignerFeature } from '../home/survey-designer/survey-designer.state';
-import { SurveyPublishComponent } from '../home/survey-publish/survey-publish.component';
-import { SurveyService } from '../home/survey.service';
+import { HomePageComponent } from '../pages/home/home-page.component';
+import { SurveyDesignerComponent } from '../pages/survey-designer/survey-designer.component';
+import { surveyDesignerFeature } from '../pages/survey-designer/survey-designer.state';
+import { SurveyPublishComponent } from '../pages/survey-publish/survey-publish.component';
+import { SurveyService } from '../surveys/survey.service';
 import { MainHeaderComponent } from './main-header/main-header.component';
 
 const dialogs: [string, Type<unknown>][] = [
@@ -31,15 +31,18 @@ it.each(dialogs)('dismisses %s from the X without confirming', async (name, comp
       provideStore(),
       provideState(surveyDesignerFeature),
       { provide: AuthService, useValue: { user: () => null } },
-      { provide: SurveyService, useValue: {
-        getSurvey: vi.fn().mockResolvedValue(survey),
-        listSurveys: vi.fn().mockResolvedValue([survey]),
-      } },
+      {
+        provide: SurveyService,
+        useValue: {
+          getSurvey: vi.fn().mockResolvedValue(survey),
+          listSurveys: vi.fn().mockResolvedValue([survey]),
+        },
+      },
     ],
   });
   const fixture = TestBed.createComponent(component);
   await fixture.whenStable();
-  const node = fixture.debugElement.queryAllNodes(item => !!item.references[name])[0];
+  const node = fixture.debugElement.queryAllNodes((item) => !!item.references[name])[0];
   const template = node.references[name] as TemplateRef<unknown>;
   const dialog = TestBed.inject(MatDialog).open(template, { panelClass: 'compact-dialog' });
   const result = firstValueFrom(dialog.afterClosed());

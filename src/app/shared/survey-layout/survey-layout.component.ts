@@ -2,7 +2,7 @@ import { Component, computed, inject, Injectable, input, signal } from '@angular
 import { ActivatedRoute, Router, RouterLink, RouterLinkActive } from '@angular/router';
 import { MatIconModule } from '@angular/material/icon';
 import { MainHeaderComponent } from '../main-header/main-header.component';
-import { canViewReports, SurveySummary } from '../../home/survey.types';
+import { canViewReports, SurveySummary } from '../../surveys/survey.types';
 
 @Injectable({ providedIn: 'root' })
 class SurveySidebarState {

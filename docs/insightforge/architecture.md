@@ -12,18 +12,36 @@ When an InsightForge requirement conflicts with current Formbricks documentation
 | --- | --- | --- |
 | Login | `/login` | Authenticate an InsightForge owner |
 | Home | `/home` | List and create surveys |
-| Survey details | `/surveys/:id` | Review saved survey settings and questions |
-| Survey Designer | `/surveys/:id/edit` | Edit a draft survey's name and questions |
-| Publish & Share | `/surveys/:id/publish` | Activate a link survey and copy its public link |
-| Preview | `/questionnaires/:id/preview` | Preview and publish the survey |
-| Public Survey | `/survey/:publicId` | Open the supported Formbricks link survey or embed |
-| Reports | `/questionnaires/:id/reports` | Show supported response data and results |
+| My Profile | `/profile` | Manage personal details and password |
+| Survey Designer | `/surveys/:id/edit` | Edit draft questions or review published questions |
+| Publish & Share | `/surveys/:id/publish` | Activate a link survey and share its public URL |
+| Reports | `/surveys/:id/reports` | Review results and individual responses |
 
-Simple flow:
+Home handles survey creation, renaming and deletion. Opening a survey takes you directly to Survey Designer. The older `/surveys/:id` URL redirects to the editor. Respondents use the public link hosted by Formbricks.
 
-`Login -> Home -> Survey Designer -> Publish & Share -> Public Survey -> Reports`
+## Where to find the code
 
-Creating a survey is an action on Home. Publishing is an action on Publish & Share.
+Start with `src/app/app.routes.ts` to find the component for a URL. Each route loads its page on demand. Keep a page's template, styles, tests and local helpers together.
+
+```text
+src/app/
+  pages/
+    login/
+    profile/
+    home/                 Survey table, search filter and survey dialogs
+    survey-designer/      Designer state, question forms and validation
+      question-editor/
+      question-options/
+      question-preview/
+    survey-publish/
+    survey-reports/       Report calculations and display
+  auth/                   Session service, route guards and NgRx auth state
+  surveys/                Survey API, types, draft defaults and question helpers
+  shared/                 Main header and survey layout
+  services/               Supabase client, loader, toasts and HTTP utilities
+```
+
+For example, to change a new survey's first question, edit `surveys/survey-draft.ts`. To change how a question appears in reports, edit `pages/survey-reports/report.model.ts`. The designer and reports both read question labels through `surveys/question-content.ts`.
 
 ## Formbricks-Supported Scope
 
@@ -40,20 +58,9 @@ InsightForge may expose capabilities that are documented for the selected Formbr
 
 Do not invent custom response behavior, private endpoints, unsupported question rules, or alternative survey lifecycle rules.
 
-## Target Architecture
+## Request flow
 
-```text
-Angular InsightForge application
-    -> InsightForge server-side API
-        -> Formbricks Management API
-        -> InsightForge owner authentication
-
-Public Survey page
-    -> Formbricks hosted link or supported embed
-        -> Formbricks response collection
-```
-
-The server-side API is required because the Formbricks Management API key is secret. The key must never be included in Angular code, browser storage, public environment files, or browser requests.
+Angular uses Supabase Auth for sign-in and account updates. SurveyService calls the authenticated Supabase Edge Function named `Formbricks`. The function in `supabase/functions/formbricks/index.ts` verifies the session and adds the management key when calling Formbricks.
 
 ## Data Ownership
 
@@ -65,17 +72,12 @@ The server-side API is required because the Formbricks Management API key is sec
 
 ## Service Responsibilities
 
-### HttpService
+### Angular services
 
-`HttpService` is the shared Angular transport layer. Feature services call its typed `callApi(action, options)` method, which reads the HTTP method and URL from `UrlsService` and applies consistent transport-error handling. It contains no Formbricks credentials, UI notifications, loaders, or survey business rules.
-
-### UrlsService
-
-`UrlsService` is the typed registry for InsightForge API actions. Each action contains its HTTP method and URL in one place. It may build URLs from a public Angular environment API base URL when one is configured, but it never exposes the Formbricks Management API key.
-
-### Feature Services
-
-Auth, Survey, Preview, Public Survey, and Reports services implement page use cases. Components call feature services instead of calling `HttpClient` directly. Feature services use InsightForge domain types and do not expose raw provider credentials.
+- `AuthService` restores the session and updates the signed-in user in NgRx.
+- `SurveyService` handles survey operations, response pagination and Edge Function errors.
+- `SupabaseService` provides the shared Supabase client. Its fetch wrapper and the Angular HTTP interceptor both use `LoaderService`.
+- `HttpService` and `UrlsService` are legacy HTTP utilities. The current login and survey flows use the Supabase client directly through their services.
 
 ### Server-Side Formbricks Adapter
 
@@ -91,7 +93,7 @@ Owner accounts are created and managed in Supabase Auth. The frontend may contai
 
 ## API and Environment Rules
 
-- Angular contains only the public InsightForge API base URL.
+- Angular stores the public Supabase project URL and publishable key.
 - Formbricks host, workspace/environment identifiers when sensitive, and management keys remain server-side.
 - Use the HTTP method defined by the InsightForge server contract; the application is not POST-only.
 - Follow the current Formbricks API schema instead of preserving the old mock `{ header, response }` envelope.
@@ -109,24 +111,6 @@ Owner accounts are created and managed in Supabase Auth. The frontend may contai
 ## Response Limit
 
 The Formbricks Hobby plan currently advertises 250 responses per month. Formbricks defines one completed or partial answer to a survey as a response. The number of questions inside that response does not create separate response records for plan counting. Recheck current pricing before release.
-
-## Migration Sequence
-
-1. Align documentation with supported Formbricks behavior.
-2. Set up the selected Formbricks deployment and a secure server-side connection.
-3. Implement real InsightForge owner authentication.
-4. Connect Home and Designer to supported survey-management operations.
-5. Connect Preview and Publish.
-6. Use the supported Formbricks public survey experience.
-7. Connect Reports to documented response data.
-8. Keep the runtime mock backend removed; use HTTP test doubles only in automated tests.
-9. Verify the full flow end to end.
-
-## Current Status
-
-Documentation alignment and runtime mock-backend removal are complete. Supabase Auth client integration and the initial authenticated Formbricks Edge Function scaffold are in progress. Add the Supabase publishable key, create an Auth user, deploy the function, and add the Formbricks API key as a Supabase secret before connecting survey operations.
-
-See [Formbricks Integration Plan](./formbricks-integration-plan.md) for the implementation order.
 
 ## Official References
 
