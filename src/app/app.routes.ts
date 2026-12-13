@@ -41,6 +41,13 @@ export const routes: Routes = [
       ),
   },
   {
+    path: 'surveys/:id/reports',
+    title: 'Reports | InsightForge',
+    canActivate: [authGuard],
+    loadComponent: () =>
+      import('./home/survey-reports/survey-reports.component').then(page => page.SurveyReportsComponent),
+  },
+  {
     path: 'surveys/:id',
     pathMatch: 'full',
     redirectTo: 'surveys/:id/edit',

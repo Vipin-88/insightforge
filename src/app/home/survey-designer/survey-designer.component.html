@@ -1,21 +1,20 @@
-<app-survey-layout class="designer-layout" [survey]="survey()">
+<app-survey-layout [survey]="survey()">
+  <div surveyActions>
+    @if (survey(); as currentSurvey) {
+      @if (currentSurvey.type === "link" && (isEditable() || currentSurvey.status === "inProgress")) {
+        <button mat-flat-button type="button" [disabled]="saving() || !!activeEditor()" (click)="goToPublish()">
+          Next
+          <mat-icon>arrow_forward</mat-icon>
+        </button>
+      }
+    }
+  </div>
   @if (loading()) {
     <p>Loading survey...</p>
   } @else if (!survey()) {
     <p class="error-message">{{ error() }}</p>
     <button mat-stroked-button type="button" (click)="loadSurvey()">Try again</button>
   } @else if (survey(); as currentSurvey) {
-    <div class="sub-header">
-      <h1>{{ currentSurvey.name }}</h1>
-      @if (
-        currentSurvey.type === "link" && (isEditable() || currentSurvey.status === "inProgress")
-      ) {
-        <button mat-flat-button type="button" [disabled]="saving() || !!activeEditor()" (click)="goToPublish()">
-          Next
-          <mat-icon>arrow_forward</mat-icon>
-        </button>
-      }
-    </div>
     @if (!isEditable()) {
       <p class="notice">This survey is {{ currentSurvey.status }}. Questions are read-only here.</p>
     }

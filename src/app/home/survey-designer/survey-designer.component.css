@@ -1,20 +1,3 @@
-.sub-header {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  gap: 16px;
-  padding-bottom: 10px;
-  border-bottom: 1px solid var(--light-gray);
-}
-.sub-header h1 {
-  margin: 0;
-  font-size: 18px;
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  font-weight: 700;
-  overflow-wrap: anywhere;
-}
 .designer-workspace {
   display: flex;
   flex: 1;

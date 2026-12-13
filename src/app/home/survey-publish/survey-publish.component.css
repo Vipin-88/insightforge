@@ -1,0 +1,47 @@
+main {
+  overflow: auto;
+  padding: 16px 0;
+  font-size: 14px;
+}
+.status,
+.link-actions {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.status {
+  color: var(--saddle-brown);
+  font-weight: 700;
+}
+.active {
+  color: var(--teal);
+}
+.status span {
+  color: var(--dim-gray);
+  font-weight: 500;
+  border-left: 1px solid var(--light-gray);
+  padding-left: 10px;
+}
+h2 {
+  margin: 20px 0 6px;
+  font-size: 17px;
+}
+p {
+  margin: 6px 0 16px;
+}
+.link-actions {
+  margin-top: 6px;
+  max-width: 960px;
+}
+input {
+  min-width: 0;
+  flex: 1 1 320px;
+  padding: 7px 10px;
+  border: 1px solid var(--light-gray);
+  border-radius: 4px;
+  background: var(--alice-blue);
+}
+strong {
+  overflow-wrap: anywhere;
+}

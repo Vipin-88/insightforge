@@ -1,14 +1,19 @@
 import { SurveyLayoutComponent } from '../../shared/survey-layout/survey-layout.component';
-import { Component, OnInit, signal } from '@angular/core';
+import { Component, inject, OnInit, signal, TemplateRef } from '@angular/core';
 import { ActivatedRoute, RouterLink } from '@angular/router';
 import { MatButtonModule } from '@angular/material/button';
+import { MatIconModule } from '@angular/material/icon';
+import { MatDialog, MatDialogModule } from '@angular/material/dialog';
+import { firstValueFrom } from 'rxjs';
+import { ToastService } from '../../services/toast.service';
 import { ApiError } from '../../services/api-response.types';
 import { SurveyService } from '../survey.service';
 import { SurveyDetails } from '../survey.types';
 
 @Component({
   selector: 'app-survey-publish',
-  imports: [SurveyLayoutComponent, RouterLink, MatButtonModule],
+  imports: [SurveyLayoutComponent, RouterLink, MatButtonModule, MatIconModule, MatDialogModule],
+  styleUrl: './survey-publish.component.css',
   templateUrl: './survey-publish.component.html',
 })
 export class SurveyPublishComponent implements OnInit {
@@ -18,10 +23,14 @@ export class SurveyPublishComponent implements OnInit {
   readonly publishing = signal(false);
   readonly copying = signal(false);
   readonly error = signal('');
-  readonly notice = signal('');
+  private readonly dialog = inject(MatDialog);
+  private readonly toast = inject(ToastService);
   surveyId = '';
 
-  constructor(private readonly route: ActivatedRoute, private readonly surveyService: SurveyService) {}
+  constructor(
+    private readonly route: ActivatedRoute,
+    private readonly surveyService: SurveyService,
+  ) {}
 
   ngOnInit(): void {
     this.surveyId = this.route.snapshot.paramMap.get('id') ?? '';
@@ -34,15 +43,25 @@ export class SurveyPublishComponent implements OnInit {
     try {
       const survey = await this.surveyService.getSurvey(this.surveyId);
       this.survey.set(survey);
-      if (survey.type === 'link' && this.isPublished()) this.publicUrl.set(await this.surveyService.getSurveyLink(this.surveyId));
+      if (survey.type === 'link' && this.isPublished())
+        this.publicUrl.set(await this.surveyService.getSurveyLink(this.surveyId));
     } catch (error) {
-      this.error.set(error instanceof ApiError ? error.message : 'Unable to load this survey. Please try again.');
+      this.error.set(
+        error instanceof ApiError ? error.message : 'Unable to load this survey. Please try again.',
+      );
     } finally {
       this.loading.set(false);
     }
   }
 
-  async publish(): Promise<void> {
+  async confirmActivation(template: TemplateRef<unknown>): Promise<void> {
+    if (this.publishing() || !this.isDraft()) return;
+    const dialog = this.dialog.open(template, { panelClass: 'compact-dialog', width: '440px' });
+    const confirmed = await firstValueFrom(dialog.afterClosed());
+    if (confirmed === true) await this.publish();
+  }
+
+  private async publish(): Promise<void> {
     const survey = this.survey();
     if (!survey || !this.isDraft() || this.publishing()) return;
     if (survey.type !== 'link') {
@@ -56,16 +75,19 @@ export class SurveyPublishComponent implements OnInit {
 
     this.publishing.set(true);
     this.error.set('');
-    this.notice.set('');
     try {
       const published = await this.surveyService.publishSurvey(this.surveyId);
       this.survey.set(published.data);
       this.publicUrl.set(published.publicUrl);
-      this.notice.set('Your survey is active. Share this link with respondents.');
+      this.toast.show('Survey activated. Your link is ready to share.', 'success');
     } catch (error) {
-      this.error.set(error instanceof ApiError && (error.code === 401 || error.code === 403)
-        ? 'Formbricks did not allow publishing. Check that the API key has Write access to this workspace.'
-        : error instanceof ApiError ? error.message : 'Unable to publish the survey. Please try again.');
+      this.error.set(
+        error instanceof ApiError && (error.code === 401 || error.code === 403)
+          ? 'Formbricks did not allow publishing. Check that the API key has Write access to this workspace.'
+          : error instanceof ApiError
+            ? error.message
+            : 'Unable to publish the survey. Please try again.',
+      );
     } finally {
       this.publishing.set(false);
     }
@@ -78,7 +100,7 @@ export class SurveyPublishComponent implements OnInit {
     this.error.set('');
     try {
       await navigator.clipboard.writeText(link);
-      this.notice.set('Survey link copied.');
+      this.toast.show('Survey link copied.', 'success');
     } catch {
       this.error.set('Could not copy the link. Select and copy it from the box.');
     } finally {

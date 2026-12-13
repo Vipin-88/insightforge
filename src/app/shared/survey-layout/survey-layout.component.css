@@ -59,8 +59,9 @@ nav {
 .page-content {
   flex: 1;
   min-width: 0;
-  overflow: auto;
-  padding: 24px;
+  display: flex;
+  flex-direction: column;
+  padding: 10px 16px;
 }
 
 @media (max-width: 760px) {
@@ -83,9 +84,22 @@ nav {
   }
 }
 
-:host(.designer-layout) .page-content {
+.sub-header {
+  flex-shrink: 0;
   display: flex;
-  flex-direction: column;
+  justify-content: space-between;
+  align-items: center;
+  gap: 16px;
+  padding-bottom: 10px;
+  border-bottom: 1px solid var(--light-gray);
+}
+.sub-header h1 {
+  min-width: 0;
+  margin: 0;
+  font-size: 18px;
+  white-space: nowrap;
   overflow: hidden;
-  padding: 10px 16px;
+  text-overflow: ellipsis;
+  font-weight: 700;
+  overflow-wrap: anywhere;
 }

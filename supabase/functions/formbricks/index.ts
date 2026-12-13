@@ -53,7 +53,7 @@ Deno.serve(async (request: Request) => {
     return Response.json({ message: 'Could not verify your Supabase session.' }, { status: 502, headers });
   }
 
-  let input: { action?: unknown; payload?: unknown; surveyId?: unknown };
+  let input: { action?: unknown; payload?: unknown; surveyId?: unknown; skip?: unknown };
   try {
     input = await request.json();
   } catch {
@@ -66,6 +66,15 @@ Deno.serve(async (request: Request) => {
   if (input.action === 'get-environment') {
     method = 'GET';
     endpoint = `${formbricksBaseUrl}/api/v1/me`;
+  } else if (input.action === 'list-responses') {
+    const skip = input.skip ?? 0;
+    if (typeof input.surveyId !== 'string' || !input.surveyId.trim() ||
+        typeof skip !== 'number' || !Number.isSafeInteger(skip) || skip < 0) {
+      return Response.json({ message: 'Invalid survey or response offset.' }, { status: 400, headers });
+    }
+    method = 'GET';
+    const query = new URLSearchParams({ surveyId: input.surveyId.trim(), limit: '100', skip: String(skip) });
+    endpoint = formbricksBaseUrl + '/api/v1/management/responses?' + query;
   } else if (input.action === 'list-surveys') {
     method = 'GET';
   } else if (input.action === 'get-survey' && typeof input.surveyId === 'string' && input.surveyId.trim()) {
@@ -102,6 +111,16 @@ Deno.serve(async (request: Request) => {
       body,
     });
     const responseBody = await response.text();
+
+    if (input.action === 'list-responses' && response.ok) {
+      const result = JSON.parse(responseBody);
+      if (!Array.isArray(result.data) || result.data.some((item: { surveyId: string }) => item.surveyId !== input.surveyId)) {
+        return Response.json({ message: 'Unexpected survey responses.' }, { status: 502, headers });
+      }
+      const data = result.data.map(({ id, createdAt, updatedAt, finished, data }: Record<string, unknown>) =>
+        ({ id, createdAt, updatedAt, finished, data }));
+      return Response.json({ data, hasMore: data.length === 100 }, { headers });
+    }
 
     if ((input.action === 'publish-survey' || input.action === 'get-survey-link') && response.ok) {
       try {

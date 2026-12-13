@@ -14,8 +14,21 @@
             <mat-icon>publish</mat-icon><span>Publish &amp; Share</span>
           </a>
         }
+        @if (canViewReports(currentSurvey)) {
+          <a class="nav-link" [routerLink]="['/surveys', currentSurvey.id, 'reports']" routerLinkActive="active" title="Reports">
+            <mat-icon>bar_chart</mat-icon><span>Reports</span>
+          </a>
+        }
       </nav>
     }
   </aside>
-  <div class="page-content"><ng-content /></div>
+  <div class="page-content">
+    @if (survey(); as currentSurvey) {
+      <div class="sub-header">
+        <h1 [title]="currentSurvey.name">{{ currentSurvey.name }}</h1>
+        <ng-content select="[surveyActions]" />
+      </div>
+    }
+    <ng-content />
+  </div>
 </div>

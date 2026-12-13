@@ -1,0 +1,80 @@
+<app-survey-layout [survey]="survey()">
+  <button surveyActions mat-stroked-button type="button" (click)="loadReports()" [disabled]="loading()">
+    <mat-icon>refresh</mat-icon>Refresh
+  </button>
+  @if (loading()) {
+    <p class="py-4">Loading reports...</p>
+  } @else if (error()) {
+    <div class="py-4">
+      <p class="report-error mb-2">{{ error() }}</p>
+      <button mat-stroked-button (click)="loadReports()">Try again</button>
+    </div>
+  } @else if (survey(); as current) {
+    @if (!canViewReports(current)) {
+      <p class="py-4">Reports will be available after activation.</p>
+    } @else if (!total()) {
+      <div class="empty">
+        <mat-icon>bar_chart</mat-icon>
+        <h2>No responses yet</h2>
+        <p>Results will appear here when someone responds.</p>
+        @if (current.type === 'link' && current.status === 'inProgress') {
+          <a mat-flat-button [routerLink]="['/surveys', current.id, 'publish']">Share survey</a>
+        }
+      </div>
+    } @else {
+      <div class="report-tabs">
+        <button type="button" [class.active]="tab() === 'summary'" (click)="tab.set('summary')">Summary</button>
+        <button type="button" [class.active]="tab() === 'responses'" (click)="tab.set('responses')">Responses ({{ total() }})</button>
+      </div>
+      <main>
+        @if (tab() === 'summary') {
+          <section class="totals">
+            <div>Total responses<strong>{{ total() }}</strong></div>
+            <div>Completed<strong class="complete">{{ completed() }}</strong></div>
+            <div>Partial<strong class="partial">{{ total() - completed() }}</strong></div>
+            <div>Completion rate<strong>{{ completionRate() }}%</strong></div>
+          </section>
+          <div class="track"><div class="completion" [style.width.%]="completionRate()"></div></div>
+          @for (question of summaries(); track question.id) {
+            <section class="result">
+              <h2>{{ question.title }}</h2>
+              <p>{{ question.answered }} of {{ total() }} answered</p>
+              @for (bar of question.bars; track bar.label) {
+                <div class="bar-row">
+                  <span>{{ bar.label }}</span>
+                  <div class="track"><div [style.width.%]="bar.percent"></div></div>
+                  <strong>{{ bar.count }} ({{ bar.percent }}%)</strong>
+                </div>
+              }
+            </section>
+          }
+          <button mat-stroked-button class="my-3" (click)="tab.set('responses')">View individual answers</button>
+        } @else {
+          @for (item of visibleResponses(); track item.id; let index = $index) {
+            <details>
+              <summary>
+                Response {{ page() * pageSize + index + 1 }}
+                <span [class]="item.finished ? 'complete' : 'partial'">{{ item.finished ? 'Completed' : 'Partial' }}</span>
+                <time>{{ item.createdAt | date:'medium' }}</time>
+              </summary>
+              <p>Last updated {{ item.updatedAt | date:'medium' }}</p>
+              @for (field of item.answers; track field.id) {
+                <h3>{{ field.label }}</h3>
+                <div class="answer">{{ field.answer }}</div>
+              } @empty {
+                <p>No answers recorded.</p>
+              }
+            </details>
+          }
+        }
+      </main>
+      @if (tab() === 'responses' && total() > pageSize) {
+        <footer>
+          <button mat-stroked-button [disabled]="page() === 0" (click)="page.set(page() - 1)">Previous</button>
+          Page {{ page() + 1 }}
+          <button mat-stroked-button [disabled]="(page() + 1) * pageSize >= total()" (click)="page.set(page() + 1)">Next</button>
+        </footer>
+      }
+    }
+  }
+</app-survey-layout>

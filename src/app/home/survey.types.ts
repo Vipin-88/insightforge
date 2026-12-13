@@ -57,3 +57,15 @@ export interface CreateSurveyRequest {
   type: 'link' | 'app';
   questions: SurveyQuestion[];
 }
+
+export function canViewReports(survey: SurveySummary): boolean {
+  return ['inProgress', 'paused', 'completed'].includes(survey.status ?? '');
+}
+
+export interface SurveyResponse {
+  id: string;
+  createdAt: string;
+  updatedAt: string;
+  finished: boolean;
+  data: Record<string, unknown>;
+}

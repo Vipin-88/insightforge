@@ -11,6 +11,7 @@ import {
   FormbricksSurveyPublishResponse,
   SurveyDetails,
   SurveySummary,
+  SurveyResponse,
   UpdateSurveyRequest,
 } from './survey.types';
 
@@ -30,6 +31,26 @@ export class SurveyService {
     }
 
     return data.data;
+  }
+
+  async listResponses(surveyId: string): Promise<SurveyResponse[]> {
+    const responses = new Map<string, SurveyResponse>();
+    let skip = 0;
+    while (true) {
+      const { data, error } = await this.supabase.getClient().functions.invoke<{
+        data: SurveyResponse[];
+        hasMore: boolean;
+      }>('Formbricks', { body: { action: 'list-responses', surveyId, skip } });
+      if (error) throw await this.toApiError(error);
+      if (!Array.isArray(data?.data) || typeof data.hasMore !== 'boolean') {
+        throw new ApiError(502, 'Unexpected response list. Please try again.');
+      }
+      const previousCount = responses.size;
+      for (const response of data.data) responses.set(response.id, response);
+      if (!data.hasMore) return Array.from(responses.values());
+      if (responses.size === previousCount) throw new ApiError(502, 'Unable to load the next page of responses.');
+      skip += data.data.length;
+    }
   }
 
   async getEnvironmentId(): Promise<string> {
