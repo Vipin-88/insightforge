@@ -51,6 +51,24 @@ describe('Survey publishing and reports', () => {
     expect(root.textContent).not.toContain('No responses yet');
   });
 
+  it('keeps the sidebar collapsed across survey pages until expanded', async () => {
+    await harness.navigateByUrl('/surveys/test/reports');
+    await harness.fixture.whenStable();
+    harness.routeNativeElement!.querySelector<HTMLButtonElement>('.sidebar-toggle')!.click();
+    await harness.fixture.whenStable();
+    expect(harness.routeNativeElement!.querySelector('.sidebar.collapsed')).toBeTruthy();
+
+    getSurvey.mockResolvedValueOnce({ ...survey, status: 'draft' });
+    await harness.navigateByUrl('/surveys/test/publish');
+    await harness.fixture.whenStable();
+    const root = harness.routeNativeElement!;
+    expect(root.querySelector('.sidebar.collapsed')).toBeTruthy();
+    expect(root.querySelector('nav .active')?.getAttribute('href')).toBe('/surveys/test/publish');
+    root.querySelector<HTMLButtonElement>('[title="Expand sidebar"]')!.click();
+    await harness.fixture.whenStable();
+    expect(root.querySelector('.sidebar.collapsed')).toBeNull();
+  });
+
   it('keeps the survey navigation visible when switching tabs', async () => {
     await harness.navigateByUrl('/surveys/test/reports');
     await harness.fixture.whenStable();

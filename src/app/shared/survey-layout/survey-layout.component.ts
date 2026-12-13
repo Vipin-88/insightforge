@@ -1,8 +1,13 @@
-import { Component, computed, inject, input } from '@angular/core';
+import { Component, computed, inject, Injectable, input, signal } from '@angular/core';
 import { ActivatedRoute, Router, RouterLink, RouterLinkActive } from '@angular/router';
 import { MatIconModule } from '@angular/material/icon';
 import { MainHeaderComponent } from '../main-header/main-header.component';
 import { canViewReports, SurveySummary } from '../../home/survey.types';
+
+@Injectable({ providedIn: 'root' })
+class SurveySidebarState {
+  readonly collapsed = signal(false);
+}
 
 @Component({
   selector: 'app-survey-layout',
@@ -11,6 +16,7 @@ import { canViewReports, SurveySummary } from '../../home/survey.types';
   styleUrl: './survey-layout.component.css',
 })
 export class SurveyLayoutComponent {
+  readonly collapsed = inject(SurveySidebarState).collapsed;
   readonly canViewReports = canViewReports;
   readonly survey = input<SurveySummary | null>(null);
   readonly loading = input(false);
