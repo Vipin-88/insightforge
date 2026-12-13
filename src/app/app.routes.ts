@@ -14,6 +14,12 @@ export const routes: Routes = [
       import('./auth/login/login-page.component').then((page) => page.LoginPageComponent),
   },
   {
+    path: 'profile',
+    title: 'My profile | InsightForge',
+    canActivate: [authGuard],
+    loadComponent: () => import('./auth/profile/profile.component').then(page => page.ProfileComponent),
+  },
+  {
     path: 'home',
     title: 'Home | InsightForge',
     canActivate: [authGuard],

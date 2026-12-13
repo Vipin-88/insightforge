@@ -4,7 +4,10 @@
     <span class="brand-name text-lg font-bold tracking-tight">InsightForge</span>
   </a>
   <div class="header-account flex items-center gap-3">
-    <span class="hidden text-sm font-bold text-app-surface sm:inline">{{ auth.user()?.name }}</span>
+    <a routerLink="/profile" class="profile-link" title="My profile">
+      <span class="hidden sm:block">{{ auth.user()?.name }}</span>
+      <mat-icon>account_circle</mat-icon>
+    </a>
     <button mat-button type="button" class="flex size-9 min-w-9 items-center justify-center rounded-md p-0 text-app-surface" [disabled]="signingOut()" (click)="confirmSignOut(signOutConfirmation)">
       <mat-icon>power_settings_new</mat-icon>
     </button>

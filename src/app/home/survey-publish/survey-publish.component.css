@@ -40,7 +40,7 @@ input {
   padding: 7px 10px;
   border: 1px solid var(--light-gray);
   border-radius: 4px;
-  background: var(--alice-blue);
+  background: var(--white);
 }
 strong {
   overflow-wrap: anywhere;

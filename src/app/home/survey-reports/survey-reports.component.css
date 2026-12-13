@@ -159,7 +159,7 @@ footer {
 .preview {
   margin-top: 8px;
   padding: 6px 10px;
-  background: var(--alice-blue);
+  background: var(--white);
   border-left: 3px solid var(--teal);
   white-space: pre-wrap;
   max-height: 120px;

@@ -52,7 +52,7 @@ button {
 
   /* Named palette: change these hex values to adjust the interface colors. */
   --white: #ffffff;
-  --alice-blue: #f0f8ff;
+  --white-smoke: #f5f5f5;
   --dark-slate-gray: #2f4f4f;
   --dim-gray: #696969;
   --midnight-blue: #191970;
@@ -113,29 +113,29 @@ button {
 @theme inline {
   --font-sans: var(--font-interface);
   --color-app-background: var(--white);
-  --color-app-background-soft: var(--alice-blue);
+  --color-app-background-soft: var(--white-smoke);
   --color-app-surface: var(--white);
   --color-app-text: var(--black);
   --color-app-muted: var(--dim-gray);
   --color-app-primary: var(--midnight-blue);
   --color-app-primary-strong: var(--navy);
-  --color-app-primary-soft: var(--alice-blue);
+  --color-app-primary-soft: var(--white);
   --color-app-accent: var(--teal);
   --color-app-accent-soft: var(--light-cyan);
   --color-app-border: var(--midnight-blue);
-  --color-app-border-soft: var(--alice-blue);
+  --color-app-border-soft: var(--light-gray);
   --color-app-danger: var(--firebrick);
   --color-app-danger-soft: var(--misty-rose);
   --color-app-danger-border: var(--light-coral);
   --color-app-notice: var(--dark-slate-gray);
-  --color-app-notice-soft: var(--alice-blue);
+  --color-app-notice-soft: var(--white);
   --color-app-notice-border: var(--light-steel-blue);
   --color-app-status-draft: var(--saddle-brown);
   --color-app-status-draft-soft: var(--lemon-chiffon);
   --color-app-status-active: var(--dark-green);
   --color-app-status-active-soft: var(--honeydew);
   --color-app-status-paused: var(--dim-gray);
-  --color-app-status-paused-soft: var(--alice-blue);
+  --color-app-status-paused-soft: var(--white);
   --color-app-status-completed: var(--dark-slate-blue);
   --color-app-status-completed-soft: var(--lavender);
   --radius-xs: 3px;

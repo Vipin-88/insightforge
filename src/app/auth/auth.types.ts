@@ -3,8 +3,15 @@ export interface LoginCredentials {
   password: string;
 }
 
-export interface AuthUser {
-  id: string;
+export interface ProfileDetails {
   name: string;
   email: string;
+  avatarUrl: string;
+}
+
+export interface AuthUser extends ProfileDetails {
+  id: string;
+  createdAt: string;
+  lastSignIn?: string;
+  pendingEmail?: string;
 }

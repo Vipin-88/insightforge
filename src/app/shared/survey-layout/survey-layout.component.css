@@ -39,7 +39,7 @@ nav {
   flex-shrink: 0;
 }
 .nav-link:hover {
-  background: var(--alice-blue);
+  background: var(--white-smoke);
   color: var(--midnight-blue);
 }
 .nav-link.active {

@@ -73,7 +73,7 @@
   color: var(--dark-slate-blue);
 }
 .palette-item:hover:not(:disabled) {
-  background: var(--alice-blue);
+  background: var(--white-smoke);
 
 }
 .palette-item:disabled {

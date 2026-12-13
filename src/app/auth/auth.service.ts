@@ -4,7 +4,8 @@ import { Store } from '@ngrx/store';
 import { from, map, Observable } from 'rxjs';
 import { ApiError } from '../services/api-response.types';
 import { SupabaseService } from '../services/supabase.service';
-import { LoginCredentials, AuthUser } from './auth.types';
+import type { User, UserAttributes } from '@supabase/supabase-js';
+import { LoginCredentials, AuthUser, ProfileDetails } from './auth.types';
 import { authFeature, sessionCleared, sessionRestored } from './state/auth.state';
 
 @Injectable({ providedIn: 'root' })
@@ -66,12 +67,40 @@ export class AuthService {
     return this.user() !== null;
   }
 
-  private toAuthUser(user: { id: string; email?: string; user_metadata?: Record<string, unknown> }): AuthUser {
+  async updateProfile(profile: ProfileDetails): Promise<AuthUser> {
+    const changes: UserAttributes = {
+      data: { full_name: profile.name.trim(), avatar_url: profile.avatarUrl.trim() },
+    };
+    if (profile.email !== this.user()?.email) changes.email = profile.email;
+    return this.updateAccount(changes);
+  }
+
+  async changePassword(currentPassword: string, newPassword: string): Promise<void> {
+    await this.updateAccount({ current_password: currentPassword, password: newPassword });
+  }
+
+  private async updateAccount(changes: UserAttributes): Promise<AuthUser> {
+    const { data, error } = await this.supabase.getClient().auth.updateUser(changes);
+    if (error) throw new ApiError(error.status ?? 400, error.message);
+    const user = this.toAuthUser(data.user);
+    if (this.user()?.id === user.id) this.store.dispatch(sessionRestored({ user }));
+    return user;
+  }
+
+  private toAuthUser(user: User): AuthUser {
     const email = user.email ?? '';
     const name = user.user_metadata?.['full_name'];
+    const avatar = user.user_metadata?.['avatar_url'];
     return {
       id: user.id,
-      name: typeof name === 'string' && name.trim() ? name : email.split('@')[0] || 'InsightForge Owner',
+      createdAt: user.created_at,
+      lastSignIn: user.last_sign_in_at,
+      pendingEmail: user.new_email,
+      avatarUrl: typeof avatar === 'string' && avatar.startsWith('https://') ? avatar : '',
+      name:
+        typeof name === 'string' && name.trim()
+          ? name
+          : email.split('@')[0] || 'InsightForge Owner',
       email,
     };
   }
