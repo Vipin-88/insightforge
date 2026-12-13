@@ -120,3 +120,10 @@ nav {
 .placeholder-row span:first-child { width: 24%; }
 .placeholder-row span:last-child { width: 68%; }
 .placeholder-row:nth-child(odd) span:last-child { width: 50%; }
+
+@media (max-width: 640px) {
+  :host(.reports-layout) .sub-header {
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+}

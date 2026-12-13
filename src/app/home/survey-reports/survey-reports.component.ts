@@ -6,7 +6,7 @@ import {
   OnInit,
   signal,
 } from '@angular/core';
-import { DatePipe } from '@angular/common';
+import { DatePipe, NgTemplateOutlet } from '@angular/common';
 import { ActivatedRoute, RouterLink } from '@angular/router';
 import { MatButtonModule } from '@angular/material/button';
 import { MatIconModule } from '@angular/material/icon';
@@ -18,7 +18,14 @@ import { responseAnswers, summarizeQuestion } from './report.model';
 
 @Component({
   selector: 'app-survey-reports',
-  imports: [SurveyLayoutComponent, DatePipe, RouterLink, MatButtonModule, MatIconModule],
+  imports: [
+    SurveyLayoutComponent,
+    DatePipe,
+    NgTemplateOutlet,
+    RouterLink,
+    MatButtonModule,
+    MatIconModule,
+  ],
   templateUrl: './survey-reports.component.html',
   styleUrl: './survey-reports.component.css',
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -41,9 +48,9 @@ export class SurveyReportsComponent implements OnInit {
     this.total() ? Math.round((this.completed() * 100) / this.total()) : 0,
   );
   readonly summaries = computed(() =>
-    (this.survey()?.questions ?? [])
-      .filter((question) => question.type !== 'cta')
-      .map((question) => summarizeQuestion(question, this.responses())),
+    (this.survey()?.questions ?? []).map((question) =>
+      summarizeQuestion(question, this.responses()),
+    ),
   );
   readonly visibleResponses = computed(() => {
     const start = this.page() * this.pageSize;
@@ -71,7 +78,7 @@ export class SurveyReportsComponent implements OnInit {
       this.responses.set(responses);
       this.hasResults.set(true);
       const lastPage = Math.max(0, Math.ceil(responses.length / this.pageSize) - 1);
-      this.page.update(page => Math.min(page, lastPage));
+      this.page.update((page) => Math.min(page, lastPage));
     } catch (error) {
       if (error instanceof ApiError && (error.code === 401 || error.code === 403)) {
         this.responses.set([]);
@@ -81,8 +88,13 @@ export class SurveyReportsComponent implements OnInit {
         this.error.set('Your session may have expired. Sign in again to view reports.');
       } else if (error instanceof ApiError && error.code === 403) {
         this.error.set('You do not have access to these responses.');
-      } else if (error instanceof ApiError && error.message.includes('Unsupported Formbricks action')) {
-        this.error.set('The deployed Supabase function does not support reports. Deploy the latest Formbricks function, then try again.');
+      } else if (
+        error instanceof ApiError &&
+        error.message.includes('Unsupported Formbricks action')
+      ) {
+        this.error.set(
+          'The deployed Supabase function does not support reports. Deploy the latest Formbricks function, then try again.',
+        );
       } else if (error instanceof ApiError) {
         this.error.set('Could not load reports (' + error.code + '). ' + error.message);
       } else {

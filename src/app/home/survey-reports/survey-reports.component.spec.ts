@@ -146,7 +146,7 @@ describe('Survey publishing and reports', () => {
     expect(page.summaries()[0].title).toBe('Score');
     expect(page.summaries()[0].bars[1]).toEqual({ label: '0', count: 1, percent: 9 });
     const root = harness.routeNativeElement!;
-    root.querySelector<HTMLButtonElement>('.report-tabs button:last-child')!.click();
+    root.querySelector<HTMLButtonElement>('.sub-header .report-views button:last-child')!.click();
     await harness.fixture.whenStable();
     expect(root.querySelectorAll('details').length).toBe(10);
     root.querySelector<HTMLButtonElement>('footer button:last-child')!.click();
