@@ -2,6 +2,7 @@
 
 <ng-template #createSurveyDialog>
   <form novalidate (submit)="handleCreateSurveySubmit($event)">
+    <button mat-icon-button type="button" class="modal-close" mat-dialog-close title="Close"><mat-icon>close</mat-icon></button>
     <h2 mat-dialog-title class="font-bold text-black">Create survey</h2>
     <mat-dialog-content class="create-survey-content">
       <p class="m-0 text-sm text-app-text">A text response question will be added for you. You can edit it in Survey Designer.</p>
@@ -144,6 +145,7 @@
 
 <ng-template #editSurveyDialog>
   <form (submit)="$event.preventDefault(); saveSurveyName()">
+    <button mat-icon-button type="button" class="modal-close" mat-dialog-close title="Close"><mat-icon>close</mat-icon></button>
     <h2 mat-dialog-title>Edit survey</h2>
     <mat-dialog-content class="create-survey-content">
       <div>
@@ -163,7 +165,8 @@
 </ng-template>
 
 <ng-template #deleteSurveyDialog>
-  <h2 mat-dialog-title>Delete survey?</h2>
+  <button mat-icon-button type="button" class="modal-close" mat-dialog-close title="Close"><mat-icon>close</mat-icon></button>
+    <h2 mat-dialog-title>Delete survey?</h2>
   <mat-dialog-content>
     <p>Delete <strong>{{ selectedSurvey()?.name }}</strong> and its collected responses? This cannot be undone from InsightForge.</p>
     @if (actionError()) { <p class="text-sm text-app-danger">{{ actionError() }}</p> }

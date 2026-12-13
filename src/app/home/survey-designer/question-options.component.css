@@ -1,0 +1,36 @@
+:host {
+  display: block;
+}
+.option-row {
+  margin-bottom: 12px;
+}
+label {
+  display: block;
+  font-size: 13px;
+  font-weight: 700;
+  margin-bottom: 6px;
+}
+.option-input {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+input {
+  flex: 1;
+  min-width: 0;
+  padding: 9px 12px;
+  border: 1px solid var(--light-gray);
+  border-radius: 4px;
+  background: var(--white);
+}
+.delete-option:not(:disabled) {
+  color: var(--firebrick);
+  background: var(--misty-rose);
+}
+.picture-preview {
+  width: 120px;
+  height: 80px;
+  object-fit: contain;
+  margin-top: 8px;
+  border: 1px solid var(--light-gray);
+}

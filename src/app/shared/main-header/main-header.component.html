@@ -12,7 +12,8 @@
 </header>
 
 <ng-template #signOutConfirmation>
-  <h2 mat-dialog-title>Sign out?</h2>
+  <button mat-icon-button type="button" class="modal-close" mat-dialog-close title="Close"><mat-icon>close</mat-icon></button>
+    <h2 mat-dialog-title>Sign out?</h2>
   <mat-dialog-content>
     <p>Are you sure you want to sign out of InsightForge?</p>
     @if (error()) {

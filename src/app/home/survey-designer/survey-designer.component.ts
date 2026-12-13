@@ -1,35 +1,102 @@
-import { SurveyLayoutComponent } from '../../shared/survey-layout/survey-layout.component';
-import { Component, OnInit, signal } from '@angular/core';
+import { QuestionPreviewComponent } from './question-preview.component';
+import { CdkDragDrop, DragDropModule } from '@angular/cdk/drag-drop';
+import {
+  ChangeDetectionStrategy,
+  HostListener,
+  Component,
+  OnInit,
+  TemplateRef,
+  ViewChild,
+  computed,
+  inject,
+  signal,
+} from '@angular/core';
+import { NgTemplateOutlet } from '@angular/common';
 import { ActivatedRoute, Router } from '@angular/router';
 import { MatButtonModule } from '@angular/material/button';
+import { MatDialog, MatDialogModule } from '@angular/material/dialog';
+import { MatIconModule } from '@angular/material/icon';
+import { Store } from '@ngrx/store';
+import { firstValueFrom } from 'rxjs';
+import { SurveyLayoutComponent } from '../../shared/survey-layout/survey-layout.component';
 import { ApiError } from '../../services/api-response.types';
 import { SurveyService } from '../survey.service';
-import { SurveyDetails, SurveyQuestion } from '../survey.types';
+import { SurveyQuestion } from '../survey.types';
+import { QuestionEditorComponent } from './question-editor.component';
+import {
+  getQuestionTypeLabel,
+  isSupportedQuestionType,
+  questionTypes,
+  QuestionType,
+} from './question-catalog';
+import {
+  buildQuestionPayload,
+  createQuestionDraft,
+  plainQuestionText,
+  QuestionDraft,
+  validateQuestionDraft,
+} from './question-editor.model';
+import {
+  designerMessagesCleared,
+  designerOpened,
+  surveyDesignerFeature,
+  surveyLoaded,
+  surveyRequestFailed,
+  surveySaved,
+  surveySaveStarted,
+} from './survey-designer.state';
 
-interface EditableQuestion {
-  id: string;
-  type: string;
-  headline: string;
-  required: boolean;
+interface ActiveQuestionEditor {
+  draft: QuestionDraft;
+  isNew: boolean;
+  insertionIndex: number;
 }
 
 @Component({
   selector: 'app-survey-designer',
-  imports: [SurveyLayoutComponent, MatButtonModule],
+  imports: [
+    QuestionPreviewComponent,
+    DragDropModule,
+    NgTemplateOutlet,
+    SurveyLayoutComponent,
+    MatButtonModule,
+    MatDialogModule,
+    MatIconModule,
+    QuestionEditorComponent,
+  ],
   templateUrl: './survey-designer.component.html',
+  styleUrl: './survey-designer.component.css',
+  changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class SurveyDesignerComponent implements OnInit {
-  readonly survey = signal<SurveyDetails | null>(null);
-  readonly name = signal('');
-  readonly questions = signal<EditableQuestion[]>([]);
-  readonly loading = signal(true);
-  readonly saving = signal(false);
-  readonly dirty = signal(false);
-  readonly error = signal('');
-  readonly notice = signal('');
-  surveyId = '';
+  private readonly store = inject(Store);
+  private readonly route = inject(ActivatedRoute);
+  private readonly router = inject(Router);
+  private readonly surveyService = inject(SurveyService);
+  private readonly dialog = inject(MatDialog);
 
-  constructor(private readonly route: ActivatedRoute, private readonly surveyService: SurveyService, private readonly router: Router) {}
+  readonly survey = this.store.selectSignal(surveyDesignerFeature.selectSurvey);
+  readonly loading = this.store.selectSignal(surveyDesignerFeature.selectLoading);
+  readonly saving = this.store.selectSignal(surveyDesignerFeature.selectSaving);
+  readonly error = this.store.selectSignal(surveyDesignerFeature.selectError);
+  readonly notice = this.store.selectSignal(surveyDesignerFeature.selectNotice);
+  readonly questions = computed(() => this.survey()?.questions ?? []);
+  readonly isEditable = computed(() => this.survey()?.status === 'draft');
+  readonly activeEditor = signal<ActiveQuestionEditor | null>(null);
+  readonly validationErrors = signal<string[]>([]);
+  readonly paletteSearch = signal('');
+  readonly filteredQuestionTypes = computed(() =>
+    questionTypes.filter((type) =>
+      type.label.toLowerCase().includes(this.paletteSearch().toLowerCase()),
+    ),
+  );
+  readonly questionLabel = getQuestionTypeLabel;
+  readonly questionText = plainQuestionText;
+  readonly isSupportedQuestion = isSupportedQuestionType;
+  readonly preventPaletteDrop = () => false;
+  readonly questionToDelete = signal<SurveyQuestion | null>(null);
+  @ViewChild('leaveDialog') private leaveDialog!: TemplateRef<unknown>;
+  private surveyId = '';
 
   ngOnInit(): void {
     this.surveyId = this.route.snapshot.paramMap.get('id') ?? '';
@@ -37,138 +104,184 @@ export class SurveyDesignerComponent implements OnInit {
   }
 
   async loadSurvey(): Promise<void> {
-    this.loading.set(true);
-    this.error.set('');
+    this.store.dispatch(designerOpened());
     try {
       const survey = await this.surveyService.getSurvey(this.surveyId);
-      this.survey.set(survey);
-      this.name.set(survey.name);
-      this.questions.set((survey.questions ?? []).map((question) => this.toEditableQuestion(question)));
-      this.dirty.set(false);
-      this.notice.set('');
+      this.store.dispatch(surveyLoaded({ survey }));
     } catch (error) {
-      this.error.set(error instanceof ApiError ? error.message : 'Unable to load this survey. Please try again.');
-    } finally {
-      this.loading.set(false);
+      this.showRequestError(error, 'Unable to load this survey.');
     }
   }
 
-  updateName(value: string): void {
-    this.name.set(value);
-    this.markChanged();
+  startNewQuestion(type: QuestionType, insertionIndex = this.questions().length): void {
+    if (!this.isEditable() || this.activeEditor() || this.saving()) return;
+    this.clearMessages();
+    this.activeEditor.set({ draft: createQuestionDraft(type), isNew: true, insertionIndex });
   }
 
-  updateQuestion(index: number, changes: Partial<EditableQuestion>): void {
-    this.questions.update((questions) => questions.map((question, position) =>
-      position === index ? { ...question, ...changes } : question));
-    this.markChanged();
+  startEditingQuestion(question: SurveyQuestion, index: number): void {
+    if (
+      !this.isEditable() ||
+      this.activeEditor() ||
+      this.saving() ||
+      !isSupportedQuestionType(question.type)
+    )
+      return;
+    this.clearMessages();
+    this.activeEditor.set({
+      draft: createQuestionDraft(question.type, question),
+      isNew: false,
+      insertionIndex: index,
+    });
   }
 
-  addQuestion(): void {
-    const id = `q${crypto.randomUUID().replaceAll('-', '').toLowerCase().slice(0, 23)}`;
-    this.questions.update((questions) => [...questions, { id, type: 'openText', headline: '', required: false }]);
-    this.markChanged();
+  updateQuestionDraft(draft: QuestionDraft): void {
+    this.activeEditor.update((editor) => (editor ? { ...editor, draft } : null));
   }
 
-  removeQuestion(index: number): void {
-    this.questions.update((questions) => questions.filter((_, position) => position !== index));
-    this.markChanged();
+  cancelQuestionEdit(): void {
+    if (this.saving()) return;
+    this.activeEditor.set(null);
+    this.clearMessages();
   }
 
-  moveQuestion(index: number, offset: -1 | 1): void {
-    const target = index + offset;
+  async saveQuestion(): Promise<void> {
+    const editor = this.activeEditor();
+    if (!editor || this.saving() || !this.isEditable()) return;
+    const errors = validateQuestionDraft(editor.draft);
+    this.validationErrors.set(errors);
+    if (errors.length) return;
+
     const questions = [...this.questions()];
-    if (target < 0 || target >= questions.length) return;
-    [questions[index], questions[target]] = [questions[target], questions[index]];
-    this.questions.set(questions);
-    this.markChanged();
-  }
-
-  async save(): Promise<void> {
-    if (!this.isDraft() || this.saving() || !this.dirty()) return;
-    const name = this.name().trim();
-    if (!name) {
-      this.error.set('Enter a survey name before saving.');
-      return;
-    }
-    if (this.questions().some((question) => !question.headline.trim())) {
-      this.error.set('Add question text to every question before saving.');
+    const savedQuestionIndex = questions.findIndex((question) => question.id === editor.draft.id);
+    const original = savedQuestionIndex >= 0 ? questions[savedQuestionIndex] : undefined;
+    const updatedQuestion = buildQuestionPayload(editor.draft, original);
+    if (editor.isNew) questions.splice(editor.insertionIndex, 0, updatedQuestion);
+    else if (savedQuestionIndex >= 0) questions[savedQuestionIndex] = updatedQuestion;
+    else {
+      this.validationErrors.set(['This question no longer exists. Reload the survey.']);
       return;
     }
 
-    this.saving.set(true);
-    this.error.set('');
-    this.notice.set('');
-    try {
-      const existingQuestions = this.survey()?.questions ?? [];
-      const questions = this.questions().map((question) => {
-        const existing = existingQuestions.find((item) => item.id === question.id);
-        const originalHeadline = existing?.headline;
-        return {
-          ...(existing ?? {}),
-          id: question.id,
-          type: question.type,
-          headline: this.withUpdatedHeadline(originalHeadline, question.headline.trim()),
-          required: question.required,
-        };
-      });
-      const updated = await this.surveyService.updateSurvey(this.surveyId, { name, questions });
-      this.survey.set(updated);
-      this.name.set(updated.name);
-      this.questions.set((updated.questions ?? []).map((question) => this.toEditableQuestion(question)));
-      this.dirty.set(false);
-      this.notice.set('Changes saved to Formbricks.');
-    } catch (error) {
-      this.error.set(error instanceof ApiError ? error.message : 'Unable to save changes. Please try again.');
-    } finally {
-      this.saving.set(false);
+    if (await this.saveQuestionList(questions)) this.activeEditor.set(null);
+  }
+
+  async dropQuestion(event: CdkDragDrop<unknown>): Promise<void> {
+    if (!this.isEditable() || this.activeEditor() || this.saving()) return;
+    if (event.previousContainer !== event.container) {
+      if (isSupportedQuestionType(event.item.data))
+        this.startNewQuestion(event.item.data, event.currentIndex);
+      return;
+    }
+    await this.reorderQuestion(event.previousIndex, event.currentIndex);
+  }
+
+  async reorderQuestion(fromIndex: number, toIndex: number): Promise<void> {
+    if (!this.isEditable() || this.activeEditor() || this.saving() || fromIndex === toIndex) return;
+    const questions = [...this.questions()];
+    if (
+      fromIndex < 0 ||
+      fromIndex >= questions.length ||
+      toIndex < 0 ||
+      toIndex >= questions.length
+    )
+      return;
+    const [question] = questions.splice(fromIndex, 1);
+    questions.splice(toIndex, 0, question);
+    await this.saveQuestionList(questions);
+  }
+
+  async confirmQuestionDeletion(
+    question: SurveyQuestion,
+    template: TemplateRef<unknown>,
+  ): Promise<void> {
+    if (this.saving() || !this.isEditable()) return;
+    this.questionToDelete.set(question);
+    const confirmed = await firstValueFrom(
+      this.dialog
+        .open(template, {
+          width: '440px',
+          maxWidth: 'calc(100vw - 32px)',
+          panelClass: 'compact-dialog',
+        })
+        .afterClosed(),
+    );
+    if (!confirmed) return;
+    const editor = this.activeEditor();
+    if (editor?.isNew && editor.draft.id === question.id) {
+      this.cancelQuestionEdit();
+      return;
+    }
+    if (this.questions().length <= 1) {
+      this.validationErrors.set(['Keep at least one question in the survey.']);
+      return;
+    }
+    if (await this.saveQuestionList(this.questions().filter((item) => item.id !== question.id)))
+      this.activeEditor.set(null);
+  }
+
+  deleteEditedQuestion(template: TemplateRef<unknown>): void {
+    const editor = this.activeEditor();
+    if (!editor) return;
+    void this.confirmQuestionDeletion(
+      { id: editor.draft.id, headline: editor.draft.headline },
+      template,
+    );
+  }
+
+  @HostListener('window:beforeunload', ['$event'])
+  warnBeforeReload(event: BeforeUnloadEvent): void {
+    if (this.activeEditor() || this.saving()) {
+      event.preventDefault();
+      event.returnValue = '';
     }
   }
 
-  isDraft(): boolean {
-    return this.survey()?.status?.toLowerCase() === 'draft';
+  async canLeavePage(): Promise<boolean> {
+    if (this.saving()) return false;
+    if (!this.activeEditor()) return true;
+    const confirmed = await firstValueFrom(
+      this.dialog
+        .open(this.leaveDialog, {
+          width: '420px',
+          maxWidth: 'calc(100vw - 32px)',
+          panelClass: 'compact-dialog',
+        })
+        .afterClosed(),
+    );
+    return confirmed === true;
   }
 
   goToPublish(): void {
-    if (this.dirty()) {
-      this.error.set('Save your changes before publishing.');
-      return;
+    if (!this.activeEditor() && !this.saving())
+      void this.router.navigate(['/surveys', this.surveyId, 'publish']);
+  }
+
+  private async saveQuestionList(questions: SurveyQuestion[]): Promise<boolean> {
+    const survey = this.survey();
+    if (!survey || this.saving() || !this.isEditable()) return false;
+    this.store.dispatch(surveySaveStarted());
+    try {
+      const updatedSurvey = await this.surveyService.updateSurvey(this.surveyId, {
+        name: survey.name,
+        questions,
+      });
+      this.store.dispatch(surveySaved({ survey: updatedSurvey }));
+      return true;
+    } catch (error) {
+      this.showRequestError(error, 'Unable to save changes. Please try again.');
+      return false;
     }
-    void this.router.navigate(['/surveys', this.surveyId, 'publish']);
   }
 
-  private markChanged(): void {
-    this.dirty.set(true);
-    this.error.set('');
-    this.notice.set('');
+  private clearMessages(): void {
+    this.validationErrors.set([]);
+    this.store.dispatch(designerMessagesCleared());
   }
 
-  private toEditableQuestion(question: SurveyQuestion): EditableQuestion {
-    const headline = question.headline;
-    const value = typeof headline === 'string'
-      ? headline
-      : headline && typeof headline === 'object'
-        ? Object.values(headline).find((text) => text.trim()) ?? ''
-        : '';
-
-    return {
-      id: question.id,
-      type: question.type ?? 'openText',
-      headline: this.toPlainText(value),
-      required: question.required ?? false,
-    };
-  }
-
-  private toPlainText(value: string): string {
-    if (!value.includes('<')) return value;
-    return new DOMParser().parseFromString(value, 'text/html').body.textContent?.trim() ?? value;
-  }
-
-  private withUpdatedHeadline(original: SurveyQuestion['headline'], value: string): SurveyQuestion['headline'] {
-    if (original && typeof original === 'object') {
-      const language = Object.hasOwn(original, 'default') ? 'default' : Object.keys(original)[0] ?? 'default';
-      return { ...original, [language]: value };
-    }
-    return value;
+  private showRequestError(error: unknown, fallback: string): void {
+    this.store.dispatch(
+      surveyRequestFailed({ message: error instanceof ApiError ? error.message : fallback }),
+    );
   }
 }

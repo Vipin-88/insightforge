@@ -217,3 +217,8 @@ app-login-page .mat-mdc-form-field-subscript-wrapper {
 app-login-page .mat-mdc-progress-spinner {
   --mdc-circular-progress-active-indicator-color: var(--midnight-blue);
 }
+
+.compact-dialog .mat-mdc-dialog-surface { position: relative; }
+.compact-dialog .modal-close { position: absolute; right: 8px; top: 8px; color: var(--midnight-blue); }
+.compact-dialog .mat-mdc-dialog-title { padding-right: 56px; }
+.compact-dialog .danger-action { --mat-button-filled-container-color: var(--firebrick); --mat-button-filled-label-text-color: var(--white); }

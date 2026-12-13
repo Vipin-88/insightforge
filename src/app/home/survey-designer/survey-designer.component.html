@@ -1,104 +1,140 @@
 <app-survey-layout [survey]="survey()">
-
-<main>
-
   @if (loading()) {
-    <div class="rounded-2xl border border-app-border bg-app-surface px-6 py-14 text-center text-sm text-app-muted">Loading survey...</div>
-  } @else if (error() && !survey()) {
-    <section class="rounded-2xl border border-app-danger-border bg-app-danger-soft p-6">
-      <h1 class="m-0 text-xl font-semibold">Could not load survey</h1>
-      <p class="mb-4 mt-2 text-sm text-app-danger">{{ error() }}</p>
-      <button mat-stroked-button type="button" class="rounded-lg border-app-border text-app-primary" (click)="loadSurvey()">Try again</button>
-    </section>
+    <p>Loading survey...</p>
+  } @else if (!survey()) {
+    <p class="error-message">{{ error() }}</p>
+    <button mat-stroked-button type="button" (click)="loadSurvey()">Try again</button>
   } @else if (survey(); as currentSurvey) {
-    <div class="mb-6 flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
-      <div>
-        <p class="mb-2 mt-0 text-sm font-medium text-app-primary">Survey Designer</p>
-        <h1 class="m-0 text-3xl font-semibold tracking-tight">{{ currentSurvey.name }}</h1>
-      </div>
-      @if (isDraft()) {
-        <div class="flex flex-wrap gap-3">
-          @if (currentSurvey.type === 'link') {
-          <button mat-stroked-button type="button" class="min-h-11 rounded-lg border-app-border text-app-primary" [disabled]="saving() || dirty()" (click)="goToPublish()">Publish & share</button>
-          }
-          <button mat-flat-button type="button" class="min-h-11 rounded-lg bg-app-primary px-5 text-app-surface" [disabled]="saving() || !dirty()" (click)="save()">
-            {{ saving() ? 'Saving...' : 'Save changes' }}
-          </button>
-        </div>
+    <div class="sub-header">
+      <h1>{{ currentSurvey.name }}</h1>
+      @if (
+        currentSurvey.type === "link" && (isEditable() || currentSurvey.status === "inProgress")
+      ) {
+        <button mat-flat-button type="button" [disabled]="saving() || !!activeEditor()" (click)="goToPublish()">
+          Next
+          <mat-icon>arrow_forward</mat-icon>
+        </button>
       }
     </div>
-
-    @if (!isDraft()) {
-      <div class="mb-6 rounded-xl border border-app-notice-border bg-app-notice-soft p-4 text-sm text-app-notice">
-        This survey is {{ currentSurvey.status }}. Editing in InsightForge is currently available for draft surveys only.
-      </div>
-      <section>
-        <h2 class="mb-4 mt-0 text-xl font-semibold">Questions</h2>
-        @if (questions().length) {
-          <ol class="m-0 grid list-none gap-3 p-0">
-            @for (question of questions(); track question.id; let index = $index) {
-              <li class="rounded-xl border border-app-border bg-app-surface p-5">
-                <p class="mb-1 mt-0 text-xs font-medium uppercase tracking-wide text-app-muted">Question {{ index + 1 }} · {{ question.type }}</p>
-                <h3 class="m-0 text-base font-medium">{{ question.headline || 'Untitled question' }}</h3>
-                @if (question.required) {
-                  <p class="mb-0 mt-2 text-xs text-app-muted">Required</p>
-                }
-              </li>
-            }
-          </ol>
-        } @else {
-          <div class="rounded-2xl border border-dashed border-app-border bg-app-surface px-6 py-12 text-center text-sm text-app-muted">This survey has no questions.</div>
-        }
-      </section>
-    } @else {
-      <p class="mb-6 mt-0 text-sm text-app-muted">Edit the survey name and question text. New questions are open text questions.</p>
-      <section class="mb-6 rounded-2xl border border-app-border bg-app-surface p-5 sm:p-6">
-        <label class="mb-2 block text-sm font-medium" for="designer-survey-name">Survey name</label>
-          <input id="designer-survey-name" class="min-h-11 w-full rounded-lg border border-app-border bg-app-surface px-3 text-app-text outline-none focus:border-app-primary" [value]="name()" maxlength="120" (input)="updateName($any($event.target).value)">
-      </section>
-
-      <section>
-        <div class="mb-4 flex items-end justify-between gap-4">
-          <div>
-            <h2 class="m-0 text-xl font-semibold">Questions</h2>
-            <p class="mb-0 mt-1 text-sm text-app-muted">{{ questions().length }} {{ questions().length === 1 ? 'question' : 'questions' }}</p>
-          </div>
-          <button mat-stroked-button type="button" class="rounded-lg border-app-border text-app-primary" (click)="addQuestion()">Add open-text question</button>
-        </div>
-
-        @if (questions().length) {
-          <ol class="m-0 grid list-none gap-4 p-0">
-            @for (question of questions(); track question.id; let index = $index) {
-              <li class="rounded-2xl border border-app-border bg-app-surface p-5 sm:p-6">
-                <div class="mb-4 flex items-center justify-between gap-4">
-                  <p class="m-0 text-sm font-semibold">Question {{ index + 1 }} <span class="font-normal text-app-muted">· {{ question.type }}</span></p>
-                  <div class="flex items-center gap-1">
-                    <button mat-button type="button" class="min-w-0 rounded-lg px-2 text-app-muted" [disabled]="index === 0" (click)="moveQuestion(index, -1)">Up</button>
-                    <button mat-button type="button" class="min-w-0 rounded-lg px-2 text-app-muted" [disabled]="index === questions().length - 1" (click)="moveQuestion(index, 1)">Down</button>
-                    <button mat-button type="button" class="min-w-0 rounded-lg px-2 text-app-danger" (click)="removeQuestion(index)">Remove</button>
-                  </div>
-                </div>
-                <label class="mb-2 block text-sm font-medium" [for]="'question-' + question.id">Question text</label>
-                <textarea class="min-h-24 w-full resize-y rounded-lg border border-app-border bg-app-surface p-3 text-app-text outline-none focus:border-app-primary" [id]="'question-' + question.id" [value]="question.headline" maxlength="2000" (input)="updateQuestion(index, { headline: $any($event.target).value })"></textarea>
-                <label class="mt-4 inline-flex items-center gap-2 text-sm text-app-muted">
-                  <input type="checkbox" [checked]="question.required" (change)="updateQuestion(index, { required: $any($event.target).checked })">
-                  Required question
-                </label>
-              </li>
-            }
-          </ol>
-        } @else {
-          <div class="rounded-2xl border border-dashed border-app-border bg-app-surface px-6 py-12 text-center text-sm text-app-muted">No questions yet. Add an open-text question to get started.</div>
-        }
-
-        @if (error()) {
-          <p class="mb-0 mt-4 rounded-xl border border-app-danger-border bg-app-danger-soft p-4 text-sm text-app-danger">{{ error() }}</p>
-        }
-        @if (notice()) {
-          <p class="mb-0 mt-4 rounded-xl border border-app-notice-border bg-app-notice-soft p-4 text-sm text-app-notice">{{ notice() }}</p>
-        }
-      </section>
+    @if (!isEditable()) {
+      <p class="notice">This survey is {{ currentSurvey.status }}. Questions are read-only here.</p>
     }
+    @if (error()) {
+      <p class="error-message">{{ error() }}</p>
+    }
+    @if (notice()) {
+      <p class="notice">{{ notice() }}</p>
+    }
+    @if (!activeEditor() && validationErrors().length) {
+      <p class="error-message">{{ validationErrors().join(" ") }}</p>
+    }
+    <div class="designer-workspace" cdkDropListGroup>
+      @if (isEditable()) {
+        <aside class="question-palette" cdkDropList [cdkDropListSortingDisabled]="true" [cdkDropListEnterPredicate]="preventPaletteDrop">
+          <h2>Question types</h2>
+          <input type="search" placeholder="Find a question type" [value]="paletteSearch()" (input)="paletteSearch.set($any($event.target).value)" />
+          <p>Drag into position or click to append.</p>
+          @for (type of filteredQuestionTypes(); track type.type) {
+            <button type="button" class="palette-item" [attr.data-group]="type.group" cdkDrag [cdkDragData]="type.type" [cdkDragDisabled]="!!activeEditor() || saving()" [disabled]="!!activeEditor() || saving()" (click)="startNewQuestion(type.type)">
+              <mat-icon>{{ type.icon }}</mat-icon>
+              <span>{{ type.label }}</span>
+            </button>
+          }
+        </aside>
+      }
+      <div class="question-list" cdkDropList (cdkDropListDropped)="dropQuestion($event)">
+        @for (question of questions(); track question.id; let index = $index) {
+          @if (activeEditor()?.isNew && activeEditor()?.insertionIndex === index) {
+            <ng-container *ngTemplateOutlet="editorCard" />
+          }
+          <article class="question-card" cdkDrag [cdkDragDisabled]="!isEditable() || !!activeEditor() || saving()">
+            @if (activeEditor()?.draft?.id === question.id && !activeEditor()?.isNew) {
+              <ng-container *ngTemplateOutlet="editorCard" />
+            } @else {
+              <div class="card-header">
+                <div class="question-heading">
+                  @if (isEditable()) {
+                    <mat-icon class="drag-handle" cdkDragHandle title="Drag to reorder">
+                      drag_indicator
+                    </mat-icon>
+                  }
+                  <strong>{{ index + 1 }}. {{ questionLabel(question.type) }}</strong>
+                  @if (question.required) {
+                    <span class="required-label">Required</span>
+                  }
+                </div>
+                @if (isEditable()) {
+                  <div class="question-actions">
+                    <button mat-icon-button type="button" class="move-action" title="Move up" [disabled]="index === 0 || !!activeEditor() || saving()" (click)="reorderQuestion(index, index - 1)">
+                      <mat-icon>arrow_upward</mat-icon>
+                    </button>
+                    <button mat-icon-button type="button" class="move-action" title="Move down" [disabled]="index === questions().length - 1 || !!activeEditor() || saving()" (click)="reorderQuestion(index, index + 1)">
+                      <mat-icon>arrow_downward</mat-icon>
+                    </button>
+                    <button mat-icon-button type="button" class="edit-action" title="Edit question" [disabled]=" !isSupportedQuestion(question.type) || !!activeEditor() || saving() " (click)="startEditingQuestion(question, index)">
+                      <mat-icon>edit</mat-icon>
+                    </button>
+                    <button mat-icon-button type="button" class="delete-action" title="Delete question" [disabled]="!!activeEditor() || saving()" (click)="confirmQuestionDeletion(question, deleteDialog)">
+                      <mat-icon>delete_outline</mat-icon>
+                    </button>
+                  </div>
+                }
+              </div>
+              <div class="question-headline">
+                {{ questionText(question.headline) || "Untitled question" }}
+              </div>
+              <app-question-preview [question]="question" />
+            }
+          </article>
+        }
+        @if (activeEditor()?.isNew && activeEditor()?.insertionIndex === questions().length) {
+          <ng-container *ngTemplateOutlet="editorCard" />
+        }
+        @if (!questions().length && !activeEditor()) {
+          <div class="empty-questionnaire">
+            Drag a question type here to start your questionnaire.
+          </div>
+        }
+      </div>
+    </div>
   }
-</main>
 </app-survey-layout>
+
+<ng-template #editorCard>
+  @if (activeEditor(); as editor) {
+    <div class="active-editor" [class.new-question]="editor.isNew">
+      <app-question-editor [draft]="editor.draft" [isNew]="editor.isNew" [saving]="saving()" [errors]="validationErrors()" (draftChanged)="updateQuestionDraft($event)" (saveRequested)="saveQuestion()" (cancelRequested)="cancelQuestionEdit()" (deleteRequested)="deleteEditedQuestion(deleteDialog)" />
+    </div>
+  }
+</ng-template>
+
+<ng-template #deleteDialog>
+  <button mat-icon-button type="button" class="modal-close" title="Close" mat-dialog-close>
+    <mat-icon>close</mat-icon>
+  </button>
+  <h2 mat-dialog-title>Delete question?</h2>
+  <mat-dialog-content>
+    <p>{{ questionText(questionToDelete()?.headline) || "This unsaved question" }}</p>
+    <p>This removes the question from your questionnaire.</p>
+  </mat-dialog-content>
+  <mat-dialog-actions align="end" class="gap-2">
+    <button type="button" class="sign-out-cancel-button" mat-dialog-close>Cancel</button>
+    <button mat-flat-button type="button" class="danger-action" [mat-dialog-close]="true">
+      Delete question
+    </button>
+  </mat-dialog-actions>
+</ng-template>
+
+<ng-template #leaveDialog>
+  <button mat-icon-button type="button" class="modal-close" title="Close" mat-dialog-close>
+    <mat-icon>close</mat-icon>
+  </button>
+  <h2 mat-dialog-title>Discard this edit?</h2>
+  <mat-dialog-content>Your current question has not been saved.</mat-dialog-content>
+  <mat-dialog-actions align="end" class="gap-2">
+    <button type="button" class="sign-out-cancel-button" mat-dialog-close>Keep editing</button>
+    <button mat-flat-button type="button" class="danger-action" [mat-dialog-close]="true">
+      Discard and leave
+    </button>
+  </mat-dialog-actions>
+</ng-template>

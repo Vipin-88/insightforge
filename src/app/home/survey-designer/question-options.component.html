@@ -1,0 +1,24 @@
+@for (choice of choices(); track choice.id; let index = $index) {
+  <div class="option-row">
+    <label [for]="choice.id">{{ label() }} {{ index + 1 }}</label>
+    <div class="option-input">
+      @if (pictures()) {
+        <input [id]="choice.id" type="url" placeholder="https://example.com/image.jpg" [ngModel]="choice.imageUrl" (ngModelChange)="updateChoice(choice.id, 'imageUrl', $event)" />
+      } @else {
+        <input [id]="choice.id" [ngModel]="choice.label" (ngModelChange)="updateChoice(choice.id, 'label', $event)" />
+      }
+      <button mat-icon-button type="button" class="delete-option" title="Remove option" [disabled]="choices().length <= minimum()" (click)="removeChoice(choice.id)">
+        <mat-icon>delete_outline</mat-icon>
+      </button>
+    </div>
+    @if (pictures() && isImageUrl(choice.imageUrl)) {
+      <img class="picture-preview" [src]="choice.imageUrl" alt="Picture option preview" referrerpolicy="no-referrer" />
+    }
+  </div>
+}
+<button mat-stroked-button type="button" [disabled]="choices().length>= maximum()"
+  (click)="addChoice()"
+>
+  <mat-icon>add</mat-icon>
+  Add {{ label().toLowerCase() }}
+</button>
