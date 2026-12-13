@@ -40,3 +40,44 @@ input:not([type='checkbox']):focus, textarea:focus, select:focus {
   border-bottom-color: var(--midnight-blue);
   box-shadow: 0 1px var(--midnight-blue);
 }
+
+:host .invalid:not([type='checkbox']) {
+  border-bottom-color: var(--firebrick);
+  box-shadow: 0 1px var(--firebrick);
+}
+.field-error {
+  color: var(--firebrick);
+  font-size: 12px;
+  margin: 3px 0 0;
+}
+
+.bulk-options,
+.bulk-options label {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.bulk-options {
+  flex-wrap: wrap;
+  margin-bottom: 6px;
+  color: var(--dim-gray);
+  font-size: 12px;
+}
+.bulk-options label {
+  color: var(--black);
+}
+.bulk-options input {
+  width: 64px;
+}
+.add-option:not(:disabled) {
+  color: var(--teal);
+}
+:host {
+  --mat-icon-button-state-layer-size: 32px;
+  --mat-icon-button-icon-size: 20px;
+}
+button mat-icon {
+  width: 20px;
+  height: 20px;
+  font-size: 20px;
+}

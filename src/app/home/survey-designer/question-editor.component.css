@@ -84,9 +84,21 @@ input[type='checkbox'] {
 .contact-field label {
   margin: 0;
 }
-.required-toggle {
+.question-settings {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 16px;
+  margin-top: 8px;
+  padding-top: 8px;
   border-top: 1px solid var(--light-gray);
-  padding-top: 16px;
+}
+.question-settings label {
+  margin: 0;
+}
+.question-settings select {
+  width: auto;
+  max-width: 100%;
 }
 .cancel-button {
   border: 1px solid var(--midnight-blue);
@@ -98,12 +110,6 @@ input[type='checkbox'] {
 }
 .danger-action:not(:disabled) {
   color: var(--firebrick);
-}
-.validation-errors {
-  background: var(--misty-rose);
-  color: var(--firebrick);
-  border-radius: 4px;
-  padding: 12px 12px 12px 30px;
 }
 app-question-options {
   margin-top: 8px;
@@ -126,4 +132,14 @@ input:not([type='checkbox']):focus, textarea:focus, select:focus {
   outline: none;
   border-bottom-color: var(--midnight-blue);
   box-shadow: 0 1px var(--midnight-blue);
+}
+
+:host .invalid:not([type='checkbox']) {
+  border-bottom-color: var(--firebrick);
+  box-shadow: 0 1px var(--firebrick);
+}
+.field-error {
+  color: var(--firebrick);
+  font-size: 12px;
+  margin: 3px 0 0;
 }

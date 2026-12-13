@@ -235,3 +235,13 @@ button[mat-button] {
 button[mat-flat-button].login-submit {
   height: calc(var(--action-height) + 8px);
 }
+
+.mat-mdc-snack-bar-container.app-toast {
+  --mat-snack-bar-container-color: var(--midnight-blue);
+  --mat-snack-bar-supporting-text-color: var(--white);
+  --mat-snack-bar-button-color: var(--white);
+  --mat-snack-bar-container-shape: 4px;
+}
+.app-toast.toast-success { --mat-snack-bar-container-color: var(--dark-green); }
+.app-toast.toast-warning { --mat-snack-bar-container-color: var(--saddle-brown); }
+.app-toast.toast-error { --mat-snack-bar-container-color: var(--firebrick); }

@@ -1,7 +1,7 @@
 <div class="editor-heading">
   <strong class="type-pill">{{ typeLabel() }}</strong>
   <div class="editor-actions">
-    <button mat-flat-button type="button" [disabled]="saving()" (click)="saveRequested.emit()">
+    <button mat-flat-button type="button" [disabled]="saving()" (click)="save()">
       {{ saving() ? "Saving..." : isNew() ? "Save" : "Update" }}
     </button>
     <button type="button" class="cancel-button" [disabled]="saving()" (click)="cancelRequested.emit()">Close</button>
@@ -11,33 +11,35 @@
   </div>
 </div>
 @if (errors().length) {
-  <ul class="validation-errors">
-    @for (error of errors(); track error) {
-      <li>{{ error }}</li>
-    }
-  </ul>
+  <p class="field-error">{{ errors().join(" ") }}</p>
 }
-<fieldset [disabled]="saving()">
+<fieldset [formGroup]="form" [disabled]="saving()">
   @if (draft().type !== 'cta') {
     <label for="question-code">Question label</label>
-    <input id="question-code" maxlength="30" placeholder="age_group" [ngModel]="draft().code" (ngModelChange)="updateField('code', $event.toLowerCase())" />
+    <input id="question-code" maxlength="30" placeholder="age_group" [class.invalid]="submitted && codeError()" formControlName="code" />
+    @if (submitted && codeError(); as message) {
+      <p class="field-error">{{ message }}</p>
+    }
   }
   <label for="question-headline">
     {{ draft().type === "cta" ? "Statement text" : "Question text" }}
   </label>
-  <textarea id="question-headline" rows="1" [ngModel]="draft().headline" (ngModelChange)="updateField('headline', $event)"></textarea>
+  <textarea id="question-headline" rows="1" [class.invalid]="fieldErrors.headline" formControlName="headline"></textarea>
+  @if (fieldErrors.headline; as message) {
+    <p class="field-error">{{ message }}</p>
+  }
   <label for="question-description">
     Description
     <span>(optional)</span>
   </label>
-  <textarea id="question-description" rows="1" [ngModel]="draft().description" (ngModelChange)="updateField('description', $event)"></textarea>
+  <textarea id="question-description" rows="1" formControlName="description"></textarea>
 
   @switch (draft().type) {
     @case ("openText") {
       <div class="field-grid">
         <div>
           <label for="answer-type">Answer format</label>
-          <select id="answer-type" [ngModel]="draft().inputType" (ngModelChange)="updateField('inputType', $event)">
+          <select id="answer-type" formControlName="inputType">
             <option value="text">Text</option>
             <option value="email">Email</option>
             <option value="url">URL</option>
@@ -47,29 +49,29 @@
         </div>
         <div>
           <label for="answer-placeholder">Placeholder</label>
-          <input id="answer-placeholder" [ngModel]="draft().placeholder" (ngModelChange)="updateField('placeholder', $event)" />
+          <input id="answer-placeholder" formControlName="placeholder" />
         </div>
       </div>
       <label class="checkbox-label">
-        <input type="checkbox" [ngModel]="draft().longAnswer" (ngModelChange)="updateField('longAnswer', $event)" />
+        <input type="checkbox" formControlName="longAnswer" />
         Allow a long answer
       </label>
     }
     @case ("multipleChoiceSingle") {
-      <app-question-options [choices]="draft().choices" (choicesChanged)="updateField('choices', $event)" />
+      <app-question-options [errors]="fieldErrors" [choices]="form.controls.choices" />
     }
     @case ("multipleChoiceMulti") {
-      <app-question-options [choices]="draft().choices" (choicesChanged)="updateField('choices', $event)" />
+      <app-question-options [errors]="fieldErrors" [choices]="form.controls.choices" />
     }
     @case ("ranking") {
-      <p class="hint">Respondents arrange these choices in order. Up to 25 choices.</p>
-      <app-question-options [choices]="draft().choices" [maximum]="25" (choicesChanged)="updateField('choices', $event)" />
+      <p class="hint">Respondents arrange these choices in order.</p>
+      <app-question-options [errors]="fieldErrors" [choices]="form.controls.choices" />
     }
     @case ("pictureSelection") {
       <p class="hint">Use publicly accessible image URLs for the picture options.</p>
-      <app-question-options label="Picture" [pictures]="true" [choices]="draft().choices" (choicesChanged)="updateField('choices', $event)" />
+      <app-question-options [errors]="fieldErrors" label="Picture" [pictures]="true" [choices]="form.controls.choices" />
       <label class="checkbox-label">
-        <input type="checkbox" [ngModel]="draft().allowMultiple" (ngModelChange)="updateField('allowMultiple', $event)" />
+        <input type="checkbox" formControlName="allowMultiple" />
         Allow multiple selections
       </label>
     }
@@ -77,17 +79,17 @@
       <div class="field-grid">
         <div>
           <h3>Rows</h3>
-          <app-question-options label="Row" [minimum]="1" [choices]="draft().rows" (choicesChanged)="updateField('rows', $event)" />
+          <app-question-options [errors]="fieldErrors" group="rows" label="Row" [minimum]="1" [choices]="form.controls.rows" />
         </div>
         <div>
           <h3>Columns</h3>
-          <app-question-options label="Column" [choices]="draft().columns" (choicesChanged)="updateField('columns', $event)" />
+          <app-question-options [errors]="fieldErrors" group="columns" label="Column" [choices]="form.controls.columns" />
         </div>
       </div>
     }
     @case ("date") {
       <label for="date-format">Date format</label>
-      <select id="date-format" [ngModel]="draft().dateFormat" (ngModelChange)="updateField('dateFormat', $event)">
+      <select id="date-format" formControlName="dateFormat">
         <option value="d-M-y">Day / Month / Year</option>
         <option value="M-d-y">Month / Day / Year</option>
         <option value="y-M-d">Year / Month / Day</option>
@@ -97,67 +99,76 @@
       <div class="field-grid">
         <div>
           <label for="file-size">Maximum file size (MB)</label>
-          <input id="file-size" type="number" min="1" [ngModel]="draft().maxFileSize" (ngModelChange)="updateField('maxFileSize', $event)" />
+          <input id="file-size" type="number" min="1" [class.invalid]="fieldErrors.maxFileSize" formControlName="maxFileSize" />
+          @if (fieldErrors.maxFileSize; as message) {
+            <p class="field-error">{{ message }}</p>
+          }
         </div>
         <div>
           <label for="file-extensions">Allowed extensions</label>
-          <input id="file-extensions" placeholder="pdf, png, jpg" [ngModel]="draft().fileExtensions" (ngModelChange)="updateField('fileExtensions', $event)" />
+          <input id="file-extensions" placeholder="pdf, png, jpg" [class.invalid]="fieldErrors.fileExtensions" formControlName="fileExtensions" />
+          @if (fieldErrors.fileExtensions; as message) {
+            <p class="field-error">{{ message }}</p>
+          }
           <p class="hint">Leave blank to use Formbricks' allowed file types.</p>
         </div>
       </div>
       <label class="checkbox-label">
-        <input type="checkbox" [ngModel]="draft().allowMultiple" (ngModelChange)="updateField('allowMultiple', $event)" />
+        <input type="checkbox" formControlName="allowMultiple" />
         Allow multiple files
       </label>
     }
     @case ("consent") {
       <label for="consent-label">Checkbox label</label>
-      <textarea id="consent-label" rows="1" placeholder="I agree to the terms and privacy policy." [ngModel]="draft().consentLabel" (ngModelChange)="updateField('consentLabel', $event)"></textarea>
+      <textarea id="consent-label" rows="1" placeholder="I agree to the terms and privacy policy." [class.invalid]="fieldErrors.consentLabel" formControlName="consentLabel"></textarea>
+      @if (fieldErrors.consentLabel; as message) {
+        <p class="field-error">{{ message }}</p>
+      }
     }
     @case ("cal") {
       <div class="field-grid">
         <div>
           <label for="booking-path">Cal.com booking path</label>
-          <input id="booking-path" placeholder="your-name/30min" [ngModel]="draft().bookingPath" (ngModelChange)="updateField('bookingPath', $event)" />
+          <input id="booking-path" placeholder="your-name/30min" [class.invalid]="fieldErrors.bookingPath" formControlName="bookingPath" />
+          @if (fieldErrors.bookingPath; as message) {
+            <p class="field-error">{{ message }}</p>
+          }
         </div>
         <div>
           <label for="booking-host">Booking host</label>
-          <input id="booking-host" placeholder="cal.com" [ngModel]="draft().bookingHost" (ngModelChange)="updateField('bookingHost', $event)" />
+          <input id="booking-host" placeholder="cal.com" [class.invalid]="fieldErrors.bookingHost" formControlName="bookingHost" />
+          @if (fieldErrors.bookingHost; as message) {
+            <p class="field-error">{{ message }}</p>
+          }
         </div>
       </div>
       <p class="hint">Use an event already configured in your Cal.com account.</p>
     }
     @case ("cta") {
       <label for="statement-button">Button label</label>
-      <input id="statement-button" [ngModel]="draft().buttonLabel" (ngModelChange)="updateField('buttonLabel', $event)" />
+      <input id="statement-button" [class.invalid]="fieldErrors.buttonLabel" formControlName="buttonLabel" />
+      @if (fieldErrors.buttonLabel; as message) {
+        <p class="field-error">{{ message }}</p>
+      }
       <label class="checkbox-label">
-        <input type="checkbox" [ngModel]="draft().externalButton" (ngModelChange)="updateField('externalButton', $event)" />
+        <input type="checkbox" formControlName="externalButton" />
         Open an external link
       </label>
-      @if (draft().externalButton) {
+      @if (form.controls.externalButton.value) {
         <label for="statement-url">Button URL</label>
-        <input id="statement-url" type="url" placeholder="https://example.com" [ngModel]="draft().buttonUrl" (ngModelChange)="updateField('buttonUrl', $event)" />
+        <input id="statement-url" type="url" placeholder="https://example.com" [class.invalid]="fieldErrors.buttonUrl" formControlName="buttonUrl" />
+        @if (fieldErrors.buttonUrl; as message) {
+          <p class="field-error">{{ message }}</p>
+        }
       }
     }
-  }
-  @if (
-    ["multipleChoiceSingle", "multipleChoiceMulti", "ranking", "matrix"].includes(draft().type)
-  ) {
-    <label for="choice-order">Choice order</label>
-    <select id="choice-order" [ngModel]="draft().shuffleOption" (ngModelChange)="updateField('shuffleOption', $event)">
-      <option value="none">Keep this order</option>
-      <option value="all">Shuffle all</option>
-      <option value="exceptLast">Shuffle except last</option>
-      <option value="reverseOrderOccasionally">Sometimes reverse</option>
-      <option value="reverseOrderExceptLast">Sometimes reverse except last</option>
-    </select>
   }
   @if (["rating", "nps", "csat", "ces"].includes(draft().type)) {
     @if (draft().type !== "nps") {
       <div class="field-grid">
         <div>
           <label for="rating-style">Scale style</label>
-          <select id="rating-style" [ngModel]="draft().scale" (ngModelChange)="updateField('scale', $event)">
+          <select id="rating-style" formControlName="scale">
             <option value="number">Numbers</option>
             <option value="star">Stars</option>
             <option value="smiley">Smileys</option>
@@ -165,11 +176,14 @@
         </div>
         <div>
           <label for="rating-range">Scale points</label>
-          <select id="rating-range" [ngModel]="draft().range" (ngModelChange)="updateField('range', $event)">
+          <select id="rating-range" [class.invalid]="fieldErrors.range" formControlName="range">
             @for (range of ratingRanges(); track range) {
               <option [ngValue]="range">{{ range }}</option>
             }
           </select>
+          @if (fieldErrors.range) {
+            <p class="field-error">{{ fieldErrors.range }}</p>
+          }
         </div>
       </div>
     } @else {
@@ -178,38 +192,55 @@
     <div class="field-grid">
       <div>
         <label for="lower-label">Lower label</label>
-        <input id="lower-label" [ngModel]="draft().lowerLabel" (ngModelChange)="updateField('lowerLabel', $event)" />
+        <input id="lower-label" formControlName="lowerLabel" />
       </div>
       <div>
         <label for="upper-label">Upper label</label>
-        <input id="upper-label" [ngModel]="draft().upperLabel" (ngModelChange)="updateField('upperLabel', $event)" />
+        <input id="upper-label" formControlName="upperLabel" />
       </div>
     </div>
     <label class="checkbox-label">
-      <input type="checkbox" [ngModel]="draft().colorCoding" (ngModelChange)="updateField('colorCoding', $event)" />
+      <input type="checkbox" formControlName="colorCoding" />
       Color the response scale
     </label>
   }
   @if (draft().type === "address" || draft().type === "contactInfo") {
     <h3>Fields to collect</h3>
-    @for (field of draft().fields; track field.key) {
-      <div class="contact-field">
+    @if (fieldErrors.fields) {
+      <p class="field-error">{{ fieldErrors.fields }}</p>
+    }
+    @for (field of form.controls.fields.controls; track field) {
+      <div class="contact-field" [formGroup]="field">
         <label class="checkbox-label">
-          <input type="checkbox" [ngModel]="field.show" (ngModelChange)="updateContactField(field.key, 'show', $event)" />
-          {{ field.label }}
+          <input type="checkbox" formControlName="show" />
+          {{ field.controls.label.value }}
         </label>
-        <input [disabled]="!field.show" [ngModel]="field.placeholder" (ngModelChange)="updateContactField(field.key, 'placeholder', $event)" [title]="field.label + ' placeholder'" />
+        <input formControlName="placeholder" [title]="field.controls.label.value + ' placeholder'" />
         <label class="checkbox-label">
-          <input type="checkbox" [disabled]="!field.show" [ngModel]="field.required" (ngModelChange)="updateContactField(field.key, 'required', $event)" />
+          <input type="checkbox" formControlName="required" />
           Required
         </label>
       </div>
     }
   }
   @if (draft().type !== "cta") {
-    <label class="checkbox-label required-toggle">
-      <input type="checkbox" [ngModel]="draft().required" (ngModelChange)="updateField('required', $event)" />
-      Required question
-    </label>
+    <div class="question-settings">
+      @if (
+        ["multipleChoiceSingle", "multipleChoiceMulti", "ranking", "matrix"].includes(draft().type)
+      ) {
+        <label for="choice-order">Choice order</label>
+        <select id="choice-order" formControlName="shuffleOption">
+          <option value="none">Keep this order</option>
+          <option value="all">Shuffle all</option>
+          <option value="exceptLast">Shuffle except last</option>
+          <option value="reverseOrderOccasionally">Sometimes reverse</option>
+          <option value="reverseOrderExceptLast">Sometimes reverse except last</option>
+        </select>
+      }
+      <label class="checkbox-label">
+        <input type="checkbox" formControlName="required" />
+        Required question
+      </label>
+    </div>
   }
 </fieldset>

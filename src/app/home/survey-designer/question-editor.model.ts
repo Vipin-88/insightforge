@@ -1,6 +1,8 @@
 import { SurveyQuestion } from '../survey.types';
 import { addressFields, contactFields, QuestionType } from './question-catalog';
 
+export const maxOptions = 10;
+
 export interface ChoiceDraft {
   id: string;
   label: string;
@@ -288,49 +290,68 @@ const allowedFileExtensions = new Set([
 ]);
 
 export function validateQuestionDraft(draft: QuestionDraft): string[] {
-  const errors: string[] = [];
-  if (!plainQuestionText(draft.headline).trim()) errors.push('Enter the question text.');
-  const validateLabels = (choices: ChoiceDraft[], label: string, minimum: number) => {
-    if (choices.length < minimum) errors.push('Add at least ' + minimum + ' ' + label + '.');
-    if (choices.some((choice) => !plainQuestionText(choice.label).trim()))
-      errors.push('Complete every ' + label + ' label.');
-    const labels = choices.map((choice) => plainQuestionText(choice.label).trim().toLowerCase());
-    if (new Set(labels).size !== labels.length)
-      errors.push('Use different labels for each ' + label + '.');
-  };
+  return Object.values(questionFieldErrors(draft)).filter(message => message !== undefined);
+}
+
+export type QuestionErrors = Partial<Record<keyof QuestionDraft, string>> &
+  Record<string, string | undefined>;
+
+export function questionFieldErrors(draft: QuestionDraft): QuestionErrors {
+  const errors: QuestionErrors = {};
+  if (!plainQuestionText(draft.headline).trim()) {
+    errors.headline = draft.type === 'cta' ? 'Enter the statement text.' : 'Enter the question text.';
+  }
+
+  for (const group of ['choices', 'rows', 'columns'] as const) {
+    if (draft[group].length > maxOptions) {
+      errors[group] = 'Use at most ' + maxOptions + ' ' + group + '.';
+    }
+  }
+
+  function validateLabels(group: 'choices' | 'rows' | 'columns', label: string, minimum: number) {
+    const choices = draft[group];
+    if (choices.length < minimum) {
+      errors[group] = minimum === 1 ? 'Add at least one row.' : 'Add at least two ' + group + '.';
+    }
+    const seen = new Set<string>();
+    choices.forEach((choice, index) => {
+      const text = plainQuestionText(choice.label).trim().toLowerCase();
+      const key = group + '.' + index;
+      if (!text) errors[key] = 'Enter a ' + label + ' label.';
+      else if (seen.has(text)) errors[key] = 'Use a different ' + label + ' label.';
+      else seen.add(text);
+    });
+  }
+
   switch (draft.type) {
     case 'multipleChoiceSingle':
     case 'multipleChoiceMulti':
     case 'ranking':
-      validateLabels(draft.choices, 'choice', 2);
-      if (draft.type === 'ranking' && draft.choices.length > 25)
-        errors.push('Ranking supports up to 25 choices.');
+      validateLabels('choices', 'choice', 2);
       break;
     case 'pictureSelection':
-      if (draft.choices.length < 2) errors.push('Add at least two pictures.');
-      if (
-        draft.choices.some(
-          (choice) => !isHttpUrl(choice.imageUrl) && !choice.imageUrl.startsWith('/storage/'),
-        )
-      )
-        errors.push('Enter a valid HTTP or HTTPS image URL for every picture.');
+      if (draft.choices.length < 2) errors.choices = 'Add at least two pictures.';
+      draft.choices.forEach((choice, index) => {
+        if (!isHttpUrl(choice.imageUrl) && !choice.imageUrl.startsWith('/storage/'))
+          errors['choices.' + index] = 'Enter a valid HTTP or HTTPS image URL.';
+      });
       break;
     case 'matrix':
-      validateLabels(draft.rows, 'row', 1);
-      validateLabels(draft.columns, 'column', 2);
+      validateLabels('rows', 'row', 1);
+      validateLabels('columns', 'column', 2);
       break;
     case 'rating':
       if (![3, 4, 5, 6, 7, 10].includes(draft.range))
-        errors.push('Choose a supported rating range.');
+        errors.range = 'Choose a supported rating range.';
       break;
     case 'ces':
-      if (![5, 7].includes(draft.range)) errors.push('Effort scores use 5 or 7 points.');
+      if (![5, 7].includes(draft.range)) errors.range = 'Effort scores use 5 or 7 points.';
       break;
     case 'fileUpload':
       if (!Number.isFinite(draft.maxFileSize) || draft.maxFileSize <= 0)
-        errors.push('Enter a positive file-size limit.');
+        errors.maxFileSize = 'Enter a positive file-size limit.';
       if (draft.fileExtensions && !/^[a-z0-9.,\s]+$/i.test(draft.fileExtensions))
-        errors.push('Enter file extensions separated by commas, such as pdf, png.');
+        errors.fileExtensions = 'Enter file extensions separated by commas, such as pdf, png.';
       if (
         draft.fileExtensions
           .split(',')
@@ -340,27 +361,27 @@ export function validateQuestionDraft(draft: QuestionDraft): string[] {
               !allowedFileExtensions.has(extension.trim().replace(/^\./, '').toLowerCase()),
           )
       ) {
-        errors.push('One or more file extensions are not supported by Formbricks.');
+        errors.fileExtensions = 'One or more file extensions are not supported by Formbricks.';
       }
       break;
     case 'address':
     case 'contactInfo':
-      if (!draft.fields.some((field) => field.show)) errors.push('Show at least one field.');
+      if (!draft.fields.some((field) => field.show)) errors.fields = 'Show at least one field.';
       break;
     case 'consent':
       if (!plainQuestionText(draft.consentLabel).trim())
-        errors.push('Enter the consent checkbox label.');
+        errors.consentLabel = 'Enter the consent checkbox label.';
       break;
     case 'cal':
       if (!/^[a-z0-9_-]+\/[a-z0-9_/-]+$/i.test(draft.bookingPath.trim()))
-        errors.push('Enter a Cal.com booking path, such as your-name/30min.');
+        errors.bookingPath = 'Enter a Cal.com booking path, such as your-name/30min.';
       if (!/^[a-z0-9.-]+(?::[0-9]+)?$/i.test(draft.bookingHost.trim()))
-        errors.push('Enter a booking host, such as cal.com.');
+        errors.bookingHost = 'Enter a booking host, such as cal.com.';
       break;
     case 'cta':
-      if (!draft.buttonLabel.trim()) errors.push('Enter the button label.');
+      if (!draft.buttonLabel.trim()) errors.buttonLabel = 'Enter the button label.';
       if (draft.externalButton && !isHttpUrl(draft.buttonUrl))
-        errors.push('Enter a valid HTTP or HTTPS button URL.');
+        errors.buttonUrl = 'Enter a valid HTTP or HTTPS button URL.';
       break;
   }
   return errors;

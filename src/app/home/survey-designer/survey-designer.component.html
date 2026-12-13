@@ -106,7 +106,7 @@
 <ng-template #editorCard>
   @if (activeEditor(); as editor) {
     <div #editorPanel class="active-editor">
-      <app-question-editor [draft]="editor.draft" [isNew]="editor.isNew" [saving]="saving()" [errors]="validationErrors()" (draftChanged)="updateQuestionDraft($event)" (saveRequested)="saveQuestion()" (cancelRequested)="cancelQuestionEdit()" (deleteRequested)="deleteEditedQuestion(deleteDialog)" />
+      <app-question-editor [draft]="editor.draft" [isNew]="editor.isNew" [saving]="saving()" [errors]="validationErrors()" [codeError]="codeError()" (draftChanged)="updateQuestionDraft($event)" (saveRequested)="saveQuestion()" (cancelRequested)="cancelQuestionEdit()" (deleteRequested)="deleteEditedQuestion(deleteDialog)" />
     </div>
   }
 </ng-template>

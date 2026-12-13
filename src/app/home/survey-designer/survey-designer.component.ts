@@ -89,6 +89,11 @@ export class SurveyDesignerComponent implements OnInit {
   readonly questionLimit = 10;
   readonly limitReached = computed(() => this.questions().length >= this.questionLimit);
   readonly addingDisabled = computed(() => this.limitReached() || !!this.activeEditor() || this.saving());
+  readonly codeError = computed(() => {
+    const draft = this.activeEditor()?.draft;
+    if (!draft || draft.type === 'cta') return '';
+    return questionCodeError(draft.code, draft.id, this.questions());
+  });
   readonly validationErrors = signal<string[]>([]);
   readonly paletteSearch = signal('');
   readonly filteredQuestionTypes = computed(() =>
@@ -165,13 +170,7 @@ export class SurveyDesignerComponent implements OnInit {
     const editor = this.activeEditor();
     if (!editor || this.saving() || !this.isEditable()) return;
     if (editor.isNew && this.limitReached()) return;
-    const errors = validateQuestionDraft(editor.draft);
-    if (editor.draft.type !== 'cta') {
-      const message = questionCodeError(editor.draft.code, editor.draft.id, this.questions());
-      if (message) errors.unshift(message);
-    }
-    this.validationErrors.set(errors);
-    if (errors.length) return;
+    if (this.codeError() || validateQuestionDraft(editor.draft).length) return;
 
     const questions = [...this.questions()];
     const savedQuestionIndex = questions.findIndex((question) => question.id === editor.draft.id);
