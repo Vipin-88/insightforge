@@ -52,10 +52,9 @@
             <p class="mb-0 mt-5 rounded-lg border border-app-danger-border bg-app-danger-soft p-3 text-sm leading-relaxed text-app-danger" role="alert">{{ error() }}</p>
           }
 
-          <button mat-flat-button type="submit" class="login-submit mt-7 w-full" [disabled]="submitting()">
+          <button mat-flat-button type="submit" class="mt-7 w-full" [disabled]="submitting()">
             <span class="flex items-center justify-center gap-3">
               @if (submitting()) {
-                <mat-spinner diameter="18"></mat-spinner>
                 <span>Signing in…</span>
               } @else {
                 <span>Sign In</span>

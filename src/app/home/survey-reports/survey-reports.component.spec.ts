@@ -42,6 +42,39 @@ describe('Survey publishing and reports', () => {
     harness = await RouterTestingHarness.create();
   });
 
+  it('shows placeholders until survey data arrives on a direct visit', async () => {
+    getSurvey.mockReturnValueOnce(new Promise(() => {}));
+    await harness.navigateByUrl('/surveys/test/reports');
+    const root = harness.routeNativeElement!;
+    expect(root.querySelector('.pending-nav')).toBeTruthy();
+    expect(root.textContent).toContain('Loading survey results');
+    expect(root.textContent).not.toContain('No responses yet');
+  });
+
+  it('keeps the survey navigation visible when switching tabs', async () => {
+    await harness.navigateByUrl('/surveys/test/reports');
+    await harness.fixture.whenStable();
+    getSurvey.mockReturnValueOnce(new Promise(() => {}));
+    harness.routeNativeElement!.querySelector<HTMLAnchorElement>('nav a[href$="/publish"]')!.click();
+    await harness.fixture.whenStable();
+    const root = harness.routeNativeElement!;
+    expect(root.textContent).toContain('Loading publishing details');
+    expect(root.querySelector('.sub-header h1')?.textContent).toContain(survey.name);
+    expect(root.querySelector('[title="Reports"]')).toBeTruthy();
+  });
+
+  it('keeps existing results visible while refreshing', async () => {
+    listResponses.mockResolvedValueOnce([{ id: 'a', finished: true, data: { q1: 4 } }]);
+    const page = await harness.navigateByUrl('/surveys/test/reports', SurveyReportsComponent);
+    await harness.fixture.whenStable();
+    listResponses.mockReturnValueOnce(new Promise(() => {}));
+    void page.loadReports();
+    await harness.fixture.whenStable();
+    expect(page.loading()).toBe(true);
+    expect(harness.routeNativeElement?.textContent).toContain('Total responses');
+    expect(harness.routeNativeElement?.querySelector('.loading-content')).toBeNull();
+  });
+
   it('keeps drafts private until activation is confirmed', async () => {
     getSurvey.mockResolvedValue({ ...survey, status: 'draft' });
     publishSurvey.mockResolvedValue({ data: survey, publicUrl: 'https://example.com/s/test' });

@@ -30,7 +30,7 @@ body .cdk-overlay-container button.sign-out-cancel-button:active {
   font: inherit;
   font-weight: 700;
   height: var(--action-height);
-  padding: 0 16px;
+  padding: 0 var(--action-padding);
 }
 
 h1,
@@ -97,7 +97,8 @@ button {
   --mat-sys-on-surface-variant: var(--black);
   --mat-sys-outline: var(--midnight-blue);
   --mat-sys-error: var(--firebrick);
-  --action-height: 36px;
+  --action-height: 32px;
+  --action-padding: 12px;
   --mat-button-filled-container-color: var(--midnight-blue);
   --mat-button-filled-label-text-color: var(--white);
   --mat-button-filled-container-shape: 6px;
@@ -225,15 +226,15 @@ app-login-page .mat-mdc-progress-spinner {
 .compact-dialog .mat-mdc-dialog-title { padding-right: 56px; }
 .compact-dialog .danger-action { --mat-button-filled-container-color: var(--firebrick); --mat-button-filled-label-text-color: var(--white); }
 
-button[mat-flat-button],
-button[mat-stroked-button],
-button[mat-button] {
+:is(button, a):is([mat-flat-button], [mat-stroked-button], [mat-button]) {
   height: var(--action-height);
-  padding-block: 0;
+  font-weight: 700;
 }
 
-button[mat-flat-button].login-submit {
-  height: calc(var(--action-height) + 8px);
+:is(button, a):is([mat-flat-button], [mat-stroked-button]) {
+  --mat-button-filled-icon-offset: 0px;
+  --mat-button-outlined-icon-offset: 0px;
+  padding: 0 var(--action-padding);
 }
 
 .mat-mdc-snack-bar-container.app-toast {
@@ -245,3 +246,26 @@ button[mat-flat-button].login-submit {
 .app-toast.toast-success { --mat-snack-bar-container-color: var(--dark-green); }
 .app-toast.toast-warning { --mat-snack-bar-container-color: var(--saddle-brown); }
 .app-toast.toast-error { --mat-snack-bar-container-color: var(--firebrick); }
+
+.skeleton {
+  display: block;
+  height: 12px;
+  border-radius: 4px;
+  background: var(--lavender);
+}
+@media (prefers-reduced-motion: no-preference) {
+  .skeleton { animation: loading-pulse 1s ease-in-out infinite alternate; }
+  @keyframes loading-pulse {
+    to { opacity: 0.45; }
+  }
+}
+
+.app-startup {
+  position: fixed;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  color: var(--midnight-blue);
+  font-weight: 700;
+  pointer-events: none;
+}

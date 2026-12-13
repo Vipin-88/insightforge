@@ -25,7 +25,7 @@ describe('Home survey actions', () => {
 
   it('opens the questionnaire directly', () => {
     page.openSurvey(survey.id);
-    expect(navigate).toHaveBeenCalledWith(['/surveys', survey.id, 'edit']);
+    expect(navigate).toHaveBeenCalledWith(['/surveys', survey.id, 'edit'], { info: survey });
   });
 
   it('renames without sending or replacing questions', async () => {

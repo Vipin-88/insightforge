@@ -28,6 +28,7 @@ export class SurveyReportsComponent implements OnInit {
   private readonly surveyId = inject(ActivatedRoute).snapshot.paramMap.get('id') ?? '';
   readonly survey = signal<SurveyDetails | null>(null);
   readonly responses = signal<SurveyResponse[]>([]);
+  readonly hasResults = signal(false);
   readonly loading = signal(false);
   readonly error = signal('');
   readonly tab = signal<'summary' | 'responses'>('summary');
@@ -62,15 +63,20 @@ export class SurveyReportsComponent implements OnInit {
     if (this.loading()) return;
     this.loading.set(true);
     this.error.set('');
-    this.page.set(0);
-    this.responses.set([]);
     try {
       const survey = await this.service.getSurvey(this.surveyId);
+      if (!this.hasResults()) this.survey.set(survey);
+      const responses = canViewReports(survey) ? await this.service.listResponses(survey.id) : [];
       this.survey.set(survey);
-      if (canViewReports(survey)) {
-        this.responses.set(await this.service.listResponses(survey.id));
-      }
+      this.responses.set(responses);
+      this.hasResults.set(true);
+      const lastPage = Math.max(0, Math.ceil(responses.length / this.pageSize) - 1);
+      this.page.update(page => Math.min(page, lastPage));
     } catch (error) {
+      if (error instanceof ApiError && (error.code === 401 || error.code === 403)) {
+        this.responses.set([]);
+        this.hasResults.set(false);
+      }
       if (error instanceof ApiError && error.code === 401) {
         this.error.set('Your session may have expired. Sign in again to view reports.');
       } else if (error instanceof ApiError && error.code === 403) {

@@ -65,13 +65,12 @@
         </div>
         <div class="mb-2 flex w-full items-center gap-1 sm:w-auto">
           <input id="survey-search" type="search" class="min-h-9 w-full rounded-md border border-app-border bg-app-surface px-3 text-sm text-app-text outline-none focus:border-app-accent sm:w-56" placeholder="Search surveys" [value]="searchText()" (input)="searchText.set($any($event.target).value)">
-          <button mat-flat-button type="button" class="shrink-0 rounded-md bg-app-accent px-3 text-app-surface" (click)="openCreateForm(createSurveyDialog)">Create survey</button>
+          <button mat-flat-button type="button" class="shrink-0 rounded-md bg-app-accent text-app-surface" (click)="openCreateForm(createSurveyDialog)">Create survey</button>
         </div>
       </div>
 
-    @if (loadingSurveys()) {
-      <div class="min-h-0 flex-1 overflow-auto rounded-b-md border border-app-primary bg-app-surface p-4 text-sm text-app-muted grid place-items-center">Loading surveys...</div>
-    } @else if (filteredSurveys.length > 0) {
+    @let firstLoad = loadingSurveys() && !surveys().length;
+    @if (firstLoad || filteredSurveys.length > 0) {
       <div class="min-h-0 flex-1 overflow-auto rounded-b-md border border-app-primary bg-app-surface">
         <table class="survey-table w-full text-left text-sm">
           <thead class="sticky top-0 z-10 bg-app-primary text-sm font-bold uppercase leading-5 tracking-wide text-app-surface">
@@ -84,10 +83,20 @@
             </tr>
           </thead>
           <tbody class="text-app-text">
+            @if (firstLoad) {
+              <tr><td colspan="5" class="px-2 py-1 text-app-primary" role="status">Loading surveys...</td></tr>
+              @for (row of [1, 2, 3, 4, 5]; track row) {
+                <tr>
+                  @for (column of [1, 2, 3, 4, 5]; track column) {
+                    <td class="p-2"><span class="skeleton"></span></td>
+                  }
+                </tr>
+              }
+            }
             @for (survey of filteredSurveys; track survey.id) {
               <tr class="cursor-pointer bg-app-surface shadow-sm hover:bg-app-background-soft" (click)="openSurvey(survey.id)">
                 <td class="px-2 py-1 font-medium leading-5">
-                  <a class="font-bold text-app-primary no-underline hover:underline" [routerLink]="['/surveys', survey.id, 'edit']" (click)="$event.stopPropagation()">{{ survey.name }}</a>
+                  <a class="font-bold text-app-primary no-underline hover:underline" [info]="survey" [routerLink]="['/surveys', survey.id, 'edit']" (click)="$event.stopPropagation()">{{ survey.name }}</a>
                 </td>
                 <td class="px-2 py-1 leading-5 text-app-muted">{{ survey.type || '-' }}</td>
                 <td class="px-2 py-1 leading-5">

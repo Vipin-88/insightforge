@@ -1,15 +1,14 @@
-<app-survey-layout [survey]="survey()">
+<app-survey-layout [loading]="loading() && !hasResults()" loadingMessage="Loading survey results..." [survey]="survey()">
   <button surveyActions mat-stroked-button type="button" (click)="loadReports()" [disabled]="loading()">
     <mat-icon>refresh</mat-icon>Refresh
   </button>
-  @if (loading()) {
-    <p class="py-4">Loading reports...</p>
-  } @else if (error()) {
+  @if (error()) {
     <div class="py-4">
       <p class="report-error mb-2">{{ error() }}</p>
       <button mat-stroked-button (click)="loadReports()">Try again</button>
     </div>
-  } @else if (survey(); as current) {
+  }
+  @if (hasResults() && survey(); as current) {
     @if (!canViewReports(current)) {
       <p class="py-4">Reports will be available after activation.</p>
     } @else if (!total()) {
@@ -18,7 +17,7 @@
         <h2>No responses yet</h2>
         <p>Results will appear here when someone responds.</p>
         @if (current.type === 'link' && current.status === 'inProgress') {
-          <a mat-flat-button [routerLink]="['/surveys', current.id, 'publish']">Share survey</a>
+          <a mat-flat-button [info]="current" [routerLink]="['/surveys', current.id, 'publish']">Share survey</a>
         }
       </div>
     } @else {

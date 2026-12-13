@@ -1,1 +1,7 @@
-﻿<router-outlet />
+@if (loading()) {
+  <mat-progress-bar class="global-loader" mode="indeterminate" />
+}
+<router-outlet #outlet="outlet" />
+@if (!outlet.isActivated) {
+  <div class="app-startup">Loading InsightForge...</div>
+}

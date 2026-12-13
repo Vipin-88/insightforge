@@ -1,4 +1,4 @@
-<app-survey-layout [survey]="survey()">
+<app-survey-layout [loading]="loading()" loadingMessage="Loading publishing details..." [survey]="survey()">
   <div surveyActions>
     @if (survey()?.type === 'link' && !loading()) {
       @if (isDraft()) {
@@ -6,16 +6,14 @@
           <mat-icon>publish</mat-icon>{{ publishing() ? 'Activating...' : 'Activate survey' }}
         </button>
       } @else if (isPublished()) {
-        <a mat-flat-button [routerLink]="['/surveys', surveyId, 'reports']">
+        <a mat-flat-button [info]="survey()" [routerLink]="['/surveys', surveyId, 'reports']">
           <mat-icon>bar_chart</mat-icon>View reports
         </a>
       }
     }
   </div>
   <main>
-    @if (loading()) {
-      <p>Loading survey...</p>
-    } @else if (survey(); as current) {
+    @if (!loading() && survey(); as current) {
       @if (current.type === 'link' && (isDraft() || isPublished())) {
         <div class="status" [class.active]="isPublished()">
           <mat-icon>{{ isDraft() ? 'edit_note' : 'check_circle' }}</mat-icon>
@@ -30,7 +28,7 @@
           } @else {
             <p>Add at least one question before activating this survey.</p>
           }
-          <a mat-stroked-button [routerLink]="['/surveys', surveyId, 'edit']">
+          <a mat-stroked-button [info]="survey()" [routerLink]="['/surveys', surveyId, 'edit']">
             <mat-icon>edit_note</mat-icon>Review questions
           </a>
         } @else {

@@ -103,3 +103,20 @@ nav {
   font-weight: 700;
   overflow-wrap: anywhere;
 }
+
+.pending-nav { gap: 20px; padding: 10px; }
+.loading-content { overflow: hidden; padding: 16px 0; }
+.loading-content p {
+  color: var(--midnight-blue);
+  font-size: 14px;
+  font-weight: 700;
+}
+.placeholder-row {
+  display: grid;
+  gap: 10px;
+  padding: 18px 0;
+  border-bottom: 1px solid var(--light-gray);
+}
+.placeholder-row span:first-child { width: 24%; }
+.placeholder-row span:last-child { width: 68%; }
+.placeholder-row:nth-child(odd) span:last-child { width: 50%; }

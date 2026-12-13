@@ -1,8 +1,8 @@
-import { Component, input } from '@angular/core';
-import { RouterLink, RouterLinkActive } from '@angular/router';
+import { Component, computed, inject, input } from '@angular/core';
+import { ActivatedRoute, Router, RouterLink, RouterLinkActive } from '@angular/router';
 import { MatIconModule } from '@angular/material/icon';
 import { MainHeaderComponent } from '../main-header/main-header.component';
-import { canViewReports, SurveyDetails } from '../../home/survey.types';
+import { canViewReports, SurveySummary } from '../../home/survey.types';
 
 @Component({
   selector: 'app-survey-layout',
@@ -12,5 +12,17 @@ import { canViewReports, SurveyDetails } from '../../home/survey.types';
 })
 export class SurveyLayoutComponent {
   readonly canViewReports = canViewReports;
-  readonly survey = input<SurveyDetails | null>(null);
+  readonly survey = input<SurveySummary | null>(null);
+  readonly loading = input(false);
+  readonly loadingMessage = input.required<string>();
+
+  // Keep the title and navigation visible during a tab change without caching answers.
+  private readonly routeId = inject(ActivatedRoute).snapshot.paramMap.get('id');
+  private readonly router = inject(Router);
+  private readonly navigation = this.router.currentNavigation() ?? this.router.lastSuccessfulNavigation();
+  private readonly previousSurvey = this.navigation?.extras.info as SurveySummary | undefined;
+  readonly headerSurvey = computed(() => {
+    if (this.survey()) return this.survey();
+    return this.previousSurvey?.id === this.routeId ? this.previousSurvey : null;
+  });
 }

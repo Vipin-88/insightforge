@@ -4,30 +4,46 @@
     <a class="nav-link back-link" routerLink="/home" title="Home">
       <mat-icon>home</mat-icon><span>Home</span>
     </a>
-    @if (survey(); as currentSurvey) {
+    @if (headerSurvey(); as currentSurvey) {
       <nav>
-        <a class="nav-link" [routerLink]="['/surveys', currentSurvey.id, 'edit']" routerLinkActive="active" title="Survey Designer">
+        <a class="nav-link" [info]="currentSurvey" [routerLink]="['/surveys', currentSurvey.id, 'edit']" routerLinkActive="active" title="Survey Designer">
           <mat-icon>edit_note</mat-icon><span>Survey Designer</span>
         </a>
         @if (currentSurvey.type === 'link' && (currentSurvey.status === 'draft' || currentSurvey.status === 'inProgress')) {
-          <a class="nav-link" [routerLink]="['/surveys', currentSurvey.id, 'publish']" routerLinkActive="active" title="Publish & Share">
+          <a class="nav-link" [info]="currentSurvey" [routerLink]="['/surveys', currentSurvey.id, 'publish']" routerLinkActive="active" title="Publish & Share">
             <mat-icon>publish</mat-icon><span>Publish &amp; Share</span>
           </a>
         }
         @if (canViewReports(currentSurvey)) {
-          <a class="nav-link" [routerLink]="['/surveys', currentSurvey.id, 'reports']" routerLinkActive="active" title="Reports">
+          <a class="nav-link" [info]="currentSurvey" [routerLink]="['/surveys', currentSurvey.id, 'reports']" routerLinkActive="active" title="Reports">
             <mat-icon>bar_chart</mat-icon><span>Reports</span>
           </a>
         }
       </nav>
+    } @else if (loading()) {
+      <nav class="pending-nav">
+        <span class="skeleton"></span>
+        <span class="skeleton"></span>
+      </nav>
     }
   </aside>
   <div class="page-content">
-    @if (survey(); as currentSurvey) {
+    @if (headerSurvey(); as currentSurvey) {
       <div class="sub-header">
         <h1 [title]="currentSurvey.name">{{ currentSurvey.name }}</h1>
         <ng-content select="[surveyActions]" />
       </div>
+    }
+    @if (loading()) {
+      <section class="loading-content" role="status">
+        <p>{{ loadingMessage() }}</p>
+        @for (row of [1, 2, 3]; track row) {
+          <div class="placeholder-row">
+            <span class="skeleton"></span>
+            <span class="skeleton"></span>
+          </div>
+        }
+      </section>
     }
     <ng-content />
   </div>

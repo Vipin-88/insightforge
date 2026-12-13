@@ -275,7 +275,7 @@ export class SurveyDesignerComponent implements OnInit {
 
   goToPublish(): void {
     if (!this.activeEditor() && !this.saving())
-      void this.router.navigate(['/surveys', this.surveyId, 'publish']);
+      void this.router.navigate(['/surveys', this.surveyId, 'publish'], { info: this.survey() });
   }
 
   private async saveQuestionList(questions: SurveyQuestion[]): Promise<boolean> {

@@ -105,7 +105,7 @@ input[type='checkbox'] {
   background: var(--white);
   color: var(--midnight-blue);
   height: var(--action-height);
-  padding: 0 16px;
+  padding: 0 var(--action-padding);
   border-radius: 4px;
 }
 .danger-action:not(:disabled) {

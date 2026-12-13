@@ -1,4 +1,4 @@
-<app-survey-layout [survey]="survey()">
+<app-survey-layout [loading]="loading()" loadingMessage="Loading questions..." [survey]="survey()">
   <div surveyActions>
     @if (survey(); as currentSurvey) {
       @if (currentSurvey.type === "link" && (isEditable() || currentSurvey.status === "inProgress")) {
@@ -9,12 +9,10 @@
       }
     }
   </div>
-  @if (loading()) {
-    <p>Loading survey...</p>
-  } @else if (!survey()) {
+  @if (!loading() && !survey()) {
     <p class="error-message">{{ error() }}</p>
     <button mat-stroked-button type="button" (click)="loadSurvey()">Try again</button>
-  } @else if (survey(); as currentSurvey) {
+  } @else if (!loading() && survey(); as currentSurvey) {
     @if (!isEditable()) {
       <p class="notice">This survey is {{ currentSurvey.status }}. Questions are read-only here.</p>
     }

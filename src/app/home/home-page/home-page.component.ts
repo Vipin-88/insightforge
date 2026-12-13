@@ -47,7 +47,8 @@ export class HomePageComponent implements OnInit {
   ) {}
 
   openSurvey(surveyId: string): void {
-    void this.router.navigate(['/surveys', surveyId, 'edit']);
+    const survey = this.surveys().find(item => item.id === surveyId);
+    void this.router.navigate(['/surveys', surveyId, 'edit'], { info: survey });
   }
 
 
@@ -217,7 +218,9 @@ export class HomePageComponent implements OnInit {
     }
     if (createdSurveyId) {
       this.createNotice.set('Survey created. Opening Survey Designer...');
-      const navigated = await this.router.navigate(['/surveys', createdSurveyId, 'edit']);
+      const navigated = await this.router.navigate(['/surveys', createdSurveyId, 'edit'], {
+        info: this.surveys().find(item => item.id === createdSurveyId),
+      });
       if (!navigated) this.createNotice.set('Survey created. Open it from the survey list to continue.');
     }
   }

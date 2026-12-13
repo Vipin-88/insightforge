@@ -1,0 +1,8 @@
+.global-loader {
+  position: fixed;
+  inset: 0 0 auto;
+  z-index: 1100;
+  pointer-events: none;
+  --mat-progress-bar-active-indicator-color: var(--teal);
+  --mat-progress-bar-track-color: var(--light-cyan);
+}
