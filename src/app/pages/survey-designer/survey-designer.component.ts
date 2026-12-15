@@ -115,7 +115,15 @@ export class SurveyDesignerComponent implements OnInit {
     requestAnimationFrame(() => panel.nativeElement.scrollIntoView({ block: 'nearest' }));
   }
 
+  readonly expandedIds = signal<string[]>([]);
   private surveyId = '';
+
+  setExpanded(id: string, open: boolean): void {
+    this.expandedIds.update(ids => {
+      if (!open) return ids.filter(item => item !== id);
+      return ids.includes(id) ? ids : [...ids, id];
+    });
+  }
 
   ngOnInit(): void {
     this.surveyId = this.route.snapshot.paramMap.get('id') ?? '';
@@ -123,6 +131,7 @@ export class SurveyDesignerComponent implements OnInit {
   }
 
   async loadSurvey(): Promise<void> {
+    this.expandedIds.set([]);
     this.store.dispatch(designerOpened());
     try {
       const survey = await this.surveyService.getSurvey(this.surveyId);
@@ -149,6 +158,7 @@ export class SurveyDesignerComponent implements OnInit {
     )
       return;
     this.clearMessages();
+    this.setExpanded(question.id, true);
     const draft = createQuestionDraft(question.type, question);
     if (!draft.code && question.type !== 'cta') draft.code = nextQuestionCode(this.questions());
     this.activeEditor.set({

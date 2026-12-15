@@ -62,6 +62,9 @@ mat-icon {
 .matrix-scroll {
   overflow-x: auto;
 }
+:host-context(.cdk-drag-preview) .matrix-scroll {
+  overflow: clip;
+}
 table {
   border-collapse: collapse;
   width: 100%;

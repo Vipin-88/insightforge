@@ -38,6 +38,18 @@ describe('Survey designer persistence', () => {
     page = TestBed.runInInjectionContext(() => new SurveyDesignerComponent());
     TestBed.inject(Store).dispatch(surveyLoaded({ survey }));
   });
+  it('starts collapsed, opens independently and expands a question on edit', () => {
+    expect(page.expandedIds()).toEqual([]);
+    page.setExpanded('first', true);
+    page.setExpanded('second', true);
+    expect(page.expandedIds()).toEqual(['first', 'second']);
+    page.setExpanded('first', false);
+    expect(page.expandedIds()).toEqual(['second']);
+    page.startEditingQuestion(survey.questions![0], 0);
+    page.cancelQuestionEdit();
+    expect(page.expandedIds()).toEqual(['second', 'first']);
+  });
+
   it('saves an inserted question at the requested position without changing others', async () => {
     page.startNewQuestion('date', 1);
     page.updateQuestionDraft({ ...page.activeEditor()!.draft, headline: 'When?' });
