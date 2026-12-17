@@ -24,7 +24,7 @@
     "@ngrx/store-devtools": "^21.1.1",
     "@supabase/supabase-js": "^2.120.0",
     "@tailwindcss/postcss": "^4.3.3",
-    "highcharts": "^12.6.0",
+    "highcharts": "^12.6.2",
     "highcharts-angular": "^5.4.1",
     "postcss": "^8.5.28",
     "rxjs": "~7.8.0",
