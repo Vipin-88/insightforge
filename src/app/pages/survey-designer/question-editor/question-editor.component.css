@@ -9,13 +9,6 @@
   padding-bottom: 8px;
   border-bottom: 1px solid var(--light-gray);
 }
-.type-pill {
-  background: var(--lavender);
-  color: var(--midnight-blue);
-  padding: 5px 12px;
-  border-radius: 99px;
-  font-size: 13px;
-}
 .editor-actions {
   display: flex;
   align-items: center;

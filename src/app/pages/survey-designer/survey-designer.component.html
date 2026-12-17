@@ -70,12 +70,13 @@
                 <button type="button" class="question-code"
                   [title]="expanded ? 'Collapse question' : 'Expand question'"
                   (click)="setExpanded(question.id, !expanded)">
-                  {{ question.type === 'cta' ? 'Statement' : question.code || question.id }}
+                  {{ question.code || question.id }}
                 </button>
                 <div class="question-actions">
                   @if (question.required) {
                     <span class="required-label"><mat-icon>check</mat-icon>Required</span>
                   }
+                  <strong class="type-pill">{{ questionTypeLabel(question.type) }}</strong>
                   @if (isEditable()) {
                     <button mat-icon-button type="button" class="edit-action" title="Edit question" [disabled]=" !isSupportedQuestion(question.type) || !!activeEditor() || saving() " (click)="startEditingQuestion(question, index)">
                       <mat-icon>edit</mat-icon>

@@ -28,6 +28,7 @@ import { plainQuestionText } from '../../surveys/question-content';
 import { SurveyQuestion } from '../../surveys/survey.types';
 import { QuestionEditorComponent } from './question-editor/question-editor.component';
 import {
+  getQuestionTypeLabel,
   isSupportedQuestionType,
   questionTypes,
   QuestionType,
@@ -105,6 +106,7 @@ export class SurveyDesignerComponent implements OnInit {
   );
 
   readonly questionText = plainQuestionText;
+  readonly questionTypeLabel = getQuestionTypeLabel;
   readonly isSupportedQuestion = isSupportedQuestionType;
   readonly preventPaletteDrop = () => false;
   readonly questionToDelete = signal<SurveyQuestion | null>(null);
