@@ -3,6 +3,7 @@ import { TestBed } from '@angular/core/testing';
 import { provideRouter } from '@angular/router';
 import { RouterTestingHarness } from '@angular/router/testing';
 import { vi } from 'vitest';
+import { provideHighcharts } from 'highcharts-angular';
 import { AuthService } from '../../auth/auth.service';
 import { ToastService } from '../../services/toast.service';
 import { SurveyPublishComponent } from '../survey-publish/survey-publish.component';
@@ -29,6 +30,7 @@ describe('Survey publishing and reports', () => {
     listResponses.mockResolvedValue([]);
     TestBed.configureTestingModule({
       providers: [
+        provideHighcharts(),
         provideRouter([
           { path: 'surveys/:id/reports', component: SurveyReportsComponent },
           { path: 'surveys/:id/publish', component: SurveyPublishComponent },
@@ -165,8 +167,9 @@ describe('Survey publishing and reports', () => {
     expect(page.completed()).toBe(10);
     expect(page.completionRate()).toBe(91);
     expect(page.summaries()[0].title).toBe('Score');
-    expect(page.summaries()[0].bars[1]).toEqual({ label: '0', count: 1, percent: 9 });
+    expect(page.summaries()[0].bars[0]).toEqual({ label: '0', count: 1, percent: 9 });
     const root = harness.routeNativeElement!;
+    expect(root.querySelector('app-answer-chart')).toBeTruthy();
     root.querySelector<HTMLButtonElement>('.sub-header .report-views button:last-child')!.click();
     await harness.fixture.whenStable();
     expect(root.querySelectorAll('details').length).toBe(10);

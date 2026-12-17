@@ -15,6 +15,14 @@ const choices = [
 ];
 
 describe('Question reports', () => {
+  it('keeps the full scale in order even when the highest score is most common', () => {
+    const rating = summarize('rating', [5, 5, 1], { range: 5 });
+    expect(rating.bars.map(bar => bar.label)).toEqual(['1', '2', '3', '4', '5']);
+    expect(rating.bars.map(bar => bar.percent)).toEqual([33, 0, 0, 0, 67]);
+    expect(summarize('ces', [3]).bars).toHaveLength(7);
+    expect(summarize('nps', [10]).bars).toHaveLength(11);
+  });
+
   it('shows a short text preview and skips empty responses', () => {
     const result = summarize('openText', [null, ' ', [], 'One', 'Two', 'Three', 'Four']);
     expect(result.answered).toBe(4);

@@ -147,6 +147,17 @@ function countAnswers(labels: string[], total: number, available: string[] = [])
   })).sort((a, b) => b.count - a.count);
 }
 
+function scoreDistribution(question: SurveyQuestion, answers: unknown[]) {
+  const first = question.type === 'nps' ? 0 : 1;
+  const last = question.type === 'nps' ? 10 : Number(question['range'] ?? (question.type === 'ces' ? 7 : 5));
+  const scale: string[] = [];
+  for (let score = first; score <= last && score <= 10; score++) {
+    scale.push(String(score));
+  }
+  return countAnswers(answers.map(String), answers.length, scale)
+    .sort((a, b) => Number(a.label) - Number(b.label));
+}
+
 function scoreSummary(question: SurveyQuestion, answers: unknown[]) {
   const scores = answers.map(Number).filter(Number.isFinite);
   if (!scores.length) return '';
@@ -155,16 +166,7 @@ function scoreSummary(question: SurveyQuestion, answers: unknown[]) {
     const detractors = scores.filter((score) => score <= 6).length;
     const passives = scores.length - promoters - detractors;
     const nps = Math.round((100 * (promoters - detractors)) / scores.length);
-    return (
-      'NPS ' +
-      nps +
-      ' ? Promoters ' +
-      promoters +
-      ' ? Passives ' +
-      passives +
-      ' ? Detractors ' +
-      detractors
-    );
+    return `NPS ${nps} · Promoters ${promoters} · Passives ${passives} · Detractors ${detractors}`;
   }
   if (question.type === 'csat') {
     const satisfied = scores.filter((score) => score >= 4).length;
@@ -279,7 +281,7 @@ export function summarizeQuestion(question: SurveyQuestion, responses: SurveyRes
     case 'ces':
     case 'rating':
       result.note = scoreSummary(question, answers);
-      result.bars = countAnswers(answers.map(String), answers.length);
+      result.bars = scoreDistribution(question, answers);
       break;
     default:
       result.bars = countAnswers(

@@ -15,10 +15,12 @@ import { ApiError } from '../../services/api-response.types';
 import { SurveyService } from '../../surveys/survey.service';
 import { canViewReports, SurveyDetails, SurveyResponse } from '../../surveys/survey.types';
 import { responseAnswers, summarizeQuestion } from './report.model';
+import { AnswerChartComponent } from './answer-chart.component';
 
 @Component({
   selector: 'app-survey-reports',
   imports: [
+    AnswerChartComponent,
     SurveyLayoutComponent,
     DatePipe,
     NgTemplateOutlet,
@@ -31,6 +33,11 @@ import { responseAnswers, summarizeQuestion } from './report.model';
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class SurveyReportsComponent implements OnInit {
+  canChart(question: ReturnType<typeof summarizeQuestion>): boolean {
+    return question.bars.length > 1 && question.pictures.size === 0 &&
+      question.bars.every(bar => bar.label.length <= 24);
+  }
+
   private readonly service = inject(SurveyService);
   private readonly surveyId = inject(ActivatedRoute).snapshot.paramMap.get('id') ?? '';
   readonly survey = signal<SurveyDetails | null>(null);

@@ -42,7 +42,7 @@
             <section class="result">
               <div class="question-heading">
                 <mat-icon>{{ question.icon }}</mat-icon>
-                <span>Q{{ index + 1 }} ? {{ question.type }}</span>
+                <span>Q{{ index + 1 }} · {{ question.type }}</span>
                 <span class="answered">{{ question.answered }} of {{ total() }} {{ question.isStatement ? 'interactions recorded' : 'answered' }}</span>
               </div>
               <h2>{{ question.title }}</h2>
@@ -55,8 +55,12 @@
               @for (preview of question.previews; track $index) {
                 <div class="preview">{{ preview }}</div>
               }
-              @for (bar of question.bars; track bar.label) {
-                <ng-container *ngTemplateOutlet="answerBar; context: { $implicit: bar, picture: question.pictures.get(bar.label) }" />
+              @if (canChart(question)) {
+                <app-answer-chart [bars]="question.bars" />
+              } @else {
+                @for (bar of question.bars; track bar.label) {
+                  <ng-container *ngTemplateOutlet="answerBar; context: { $implicit: bar, picture: question.pictures.get(bar.label) }" />
+                }
               }
               @for (row of question.rows; track row.label) {
                 <h3>{{ row.label }}</h3>
