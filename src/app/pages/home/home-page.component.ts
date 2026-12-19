@@ -1,7 +1,7 @@
 import { MatMenuModule } from '@angular/material/menu';
 import { MatIconModule } from '@angular/material/icon';
 import { MainHeaderComponent } from '../../shared/main-header/main-header.component';
-import { DatePipe } from '@angular/common';
+import { DatePipe, NgTemplateOutlet } from '@angular/common';
 import { Component, OnInit, TemplateRef, signal } from '@angular/core';
 import { FormControl, ReactiveFormsModule, Validators } from '@angular/forms';
 import { Router, RouterLink } from '@angular/router';
@@ -10,7 +10,12 @@ import { MatDialog, MatDialogModule, MatDialogRef } from '@angular/material/dial
 import { ApiError } from '../../services/api-response.types';
 import { buildSurveyDraft } from '../../surveys/survey-draft';
 import { SurveyService } from '../../surveys/survey.service';
-import { canViewReports, surveyStatusLabel, SurveySummary } from '../../surveys/survey.types';
+import {
+  canViewReports,
+  surveyStatusLabel,
+  SurveySummary,
+  SurveyChanges,
+} from '../../surveys/survey.types';
 import { SurveyFilterPipe } from './survey-filter.pipe';
 
 @Component({
@@ -20,6 +25,7 @@ import { SurveyFilterPipe } from './survey-filter.pipe';
     MatIconModule,
     MainHeaderComponent,
     DatePipe,
+    NgTemplateOutlet,
     ReactiveFormsModule,
     RouterLink,
     MatButtonModule,
@@ -99,7 +105,48 @@ export class HomePageComponent implements OnInit {
     await this.updateSurvey(survey, { status: 'completed' });
   }
 
-  private async updateSurvey(survey: SurveySummary, changes: { name: string } | { status: 'completed' }): Promise<void> {
+  async togglePause(): Promise<void> {
+    const survey = this.selectedSurvey();
+    if (!survey || !this.canCloseStudy(survey) || this.savingAction()) return;
+    const status = survey.status === 'paused' ? 'inProgress' : 'paused';
+    await this.updateSurvey(survey, { status });
+  }
+
+  async duplicateSurvey(): Promise<void> {
+    const survey = this.selectedSurvey();
+    if (!survey || this.savingAction()) return;
+    this.savingAction.set(true);
+    this.actionError.set('');
+    if (this.actionDialogRef) this.actionDialogRef.disableClose = true;
+    try {
+      const source = await this.surveyService.getSurvey(survey.id);
+      if (!source.questions?.length || (source.type !== 'link' && source.type !== 'app')) {
+        throw new ApiError(400, 'This survey has no supported questionnaire to copy.');
+      }
+      const copy = await this.surveyService.createSurvey({
+        environmentId:
+          source.environmentId ||
+          this.environmentId() ||
+          (await this.surveyService.getEnvironmentId()),
+        name: ('Copy of ' + source.name).slice(0, 120),
+        type: source.type,
+        status: 'draft',
+        questions: source.questions,
+      });
+      this.surveys.update((items) => [copy, ...items]);
+      this.actionDialogRef?.close();
+      this.openSurvey(copy.id);
+    } catch (error) {
+      this.actionError.set(
+        error instanceof ApiError ? error.message : 'Could not duplicate this survey.',
+      );
+    } finally {
+      this.savingAction.set(false);
+      if (this.actionDialogRef) this.actionDialogRef.disableClose = false;
+    }
+  }
+
+  private async updateSurvey(survey: SurveySummary, changes: SurveyChanges): Promise<void> {
     this.savingAction.set(true);
     this.actionError.set('');
     if (this.actionDialogRef) this.actionDialogRef.disableClose = true;

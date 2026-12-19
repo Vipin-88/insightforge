@@ -27,6 +27,9 @@
           </div>
         }
       }
+      <button mat-icon-button type="button" [title]="'Download ' + tab() + ' CSV'" (click)="exportReport()" [disabled]="loading()">
+        <mat-icon>download</mat-icon>
+      </button>
       <div class="report-views">
         <button type="button" [class.active]="tab() === 'summary'" (click)="tab.set('summary')">Summary</button>
         <button type="button" [class.active]="tab() === 'responses'" (click)="tab.set('responses')">Responses ({{ total() }})</button>

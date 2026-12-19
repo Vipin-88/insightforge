@@ -29,6 +29,7 @@ export interface SurveyQuestion {
 }
 
 export interface SurveyDetails extends SurveySummary {
+  triggers?: { actionClass?: { id: string; name: string } }[];
   createdAt?: string;
   questions?: SurveyQuestion[];
 }
@@ -40,6 +41,8 @@ export interface FormbricksSurveyDetailsResponse {
 export interface FormbricksSurveyPublishResponse extends FormbricksSurveyDetailsResponse {
   publicUrl: string;
 }
+
+export type SurveyChanges = UpdateSurveyRequest | { name: string } | { status: 'completed' | 'paused' | 'inProgress' };
 
 export interface UpdateSurveyRequest {
   name: string;

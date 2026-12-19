@@ -1,6 +1,6 @@
 import { signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
-import { Router } from '@angular/router';
+import { provideRouter, Router } from '@angular/router';
 import { Subject, throwError } from 'rxjs';
 import { vi } from 'vitest';
 import { AuthService } from '../../auth/auth.service';
@@ -18,9 +18,10 @@ describe('Login page', () => {
       imports: [LoginPageComponent],
       providers: [
         { provide: AuthService, useValue: { signIn, notice: signal('') } },
-        { provide: Router, useValue: { navigateByUrl } },
+        provideRouter([]),
       ],
     });
+    vi.spyOn(TestBed.inject(Router), 'navigateByUrl').mockImplementation(navigateByUrl);
   });
 
   async function renderPage() {

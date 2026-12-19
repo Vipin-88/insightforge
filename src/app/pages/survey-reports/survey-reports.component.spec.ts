@@ -9,6 +9,7 @@ import { ToastService } from '../../services/toast.service';
 import { SurveyPublishComponent } from '../survey-publish/survey-publish.component';
 import { SurveyService } from '../../surveys/survey.service';
 import { SurveyReportsComponent } from './survey-reports.component';
+import { SurveyPreviewComponent } from '../survey-preview/survey-preview.component';
 
 const survey = {
   id: 'test',
@@ -21,6 +22,7 @@ const survey = {
 describe('Survey publishing and reports', () => {
   const getSurvey = vi.fn();
   const publishSurvey = vi.fn();
+  const updateSurvey = vi.fn();
   const listResponses = vi.fn();
   let harness: RouterTestingHarness;
 
@@ -33,11 +35,12 @@ describe('Survey publishing and reports', () => {
         provideHighcharts(),
         provideRouter([
           { path: 'surveys/:id/reports', component: SurveyReportsComponent },
+          { path: 'surveys/:id/preview', component: SurveyPreviewComponent },
           { path: 'surveys/:id/publish', component: SurveyPublishComponent },
         ]),
         { provide: AuthService, useValue: { user: () => null } },
         { provide: ToastService, useValue: { show: vi.fn() } },
-        { provide: SurveyService, useValue: { getSurvey, publishSurvey, listResponses } },
+        { provide: SurveyService, useValue: { getSurvey, publishSurvey, updateSurvey, listResponses } },
       ],
     });
     harness = await RouterTestingHarness.create();
@@ -94,6 +97,39 @@ describe('Survey publishing and reports', () => {
     expect(page.loading()).toBe(true);
     expect(harness.routeNativeElement?.textContent).toContain('Total responses');
     expect(harness.routeNativeElement?.querySelector('.loading-content')).toBeNull();
+  });
+
+  it('previews saved questions without sending responses or activating the survey', async () => {
+    getSurvey.mockResolvedValue({ ...survey, status: 'draft' });
+    await harness.navigateByUrl('/surveys/test/preview');
+    await harness.fixture.whenStable();
+    const root = harness.routeNativeElement!;
+    expect(root.querySelector('main')?.textContent).toContain('Score');
+    expect(root.querySelector('app-question-preview')).toBeTruthy();
+    expect(root.querySelector('.sub-header a[href$="/publish"]')).toBeTruthy();
+    expect(publishSurvey).not.toHaveBeenCalled();
+    expect(updateSurvey).not.toHaveBeenCalled();
+  });
+
+  it('requires a trigger and activates an app survey without generating a public link', async () => {
+    const draft = { ...survey, type: 'app', status: 'draft' };
+    getSurvey.mockResolvedValue(draft);
+    const page = await harness.navigateByUrl('/surveys/test/publish', SurveyPublishComponent);
+    await harness.fixture.whenStable();
+    const activate = harness.routeNativeElement!.querySelector<HTMLButtonElement>('.sub-header button')!;
+    expect(activate.disabled).toBe(true);
+    const configured = { ...draft, triggers: [{ actionClass: { name: 'Visit', id: 'visit' } }] };
+    getSurvey.mockResolvedValue(configured);
+    await page.loadSurvey();
+    await harness.fixture.whenStable();
+    expect(activate.disabled).toBe(false);
+    updateSurvey.mockResolvedValue({ ...configured, status: 'inProgress' });
+    activate.click();
+    await harness.fixture.whenStable();
+    document.querySelector<HTMLButtonElement>('mat-dialog-actions button:last-child')!.click();
+    await vi.waitFor(() => expect(updateSurvey).toHaveBeenCalledWith('test', { status: 'inProgress' }));
+    expect(publishSurvey).not.toHaveBeenCalled();
+    expect(page.publicUrl()).toBe('');
   });
 
   it('keeps drafts private until activation is confirmed', async () => {

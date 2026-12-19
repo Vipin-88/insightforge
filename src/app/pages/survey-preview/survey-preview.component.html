@@ -1,0 +1,31 @@
+<app-survey-layout [survey]="survey()" [loading]="loading()" loadingMessage="Loading preview...">
+  <div surveyActions class="flex gap-2">
+    @if (survey(); as current) {
+      <a mat-stroked-button [info]="current" [routerLink]="['/surveys', current.id, 'edit']">Designer</a>
+      @if (current.status === 'draft' || current.status === 'inProgress') {
+        <a mat-flat-button [info]="current" [routerLink]="['/surveys', current.id, 'publish']">Publish &amp; Share</a>
+      }
+    }
+  </div>
+  @if (survey(); as current) {
+    <main class="min-h-0 overflow-auto">
+      <p class="py-3 text-sm text-app-muted">Read-only preview of all saved questions. No responses are recorded.</p>
+      @for (question of current.questions; track question.id) {
+        <section class="mb-3 rounded border border-app-border p-4">
+          <h2 class="mb-2 font-bold">{{ question.code || 'Q' + ($index + 1) }} · {{ text(question.headline) }}
+            @if (question.required) { <span class="text-xs text-app-accent">Required</span> }
+          </h2>
+          <app-question-preview [question]="question" />
+          @for (rule of describeSkips(question, current.questions ?? []); track rule.id) {
+            <p class="mt-2 text-sm font-bold text-app-accent">{{ rule.label }}</p>
+          }
+        </section>
+      } @empty {
+        <p>Add a question in Survey Designer to preview it.</p>
+      }
+    </main>
+  } @else if (!loading()) {
+    <p class="py-3">Could not load the survey preview.</p>
+    <button mat-stroked-button (click)="loadSurvey()">Try again</button>
+  }
+</app-survey-layout>

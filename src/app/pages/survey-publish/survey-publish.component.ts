@@ -38,6 +38,7 @@ export class SurveyPublishComponent implements OnInit {
   }
 
   async loadSurvey(): Promise<void> {
+    if (this.publishing()) return;
     this.loading.set(true);
     this.error.set('');
     try {
@@ -55,7 +56,7 @@ export class SurveyPublishComponent implements OnInit {
   }
 
   async confirmActivation(template: TemplateRef<unknown>): Promise<void> {
-    if (this.publishing() || !this.isDraft()) return;
+    if (this.publishing() || this.loading() || !this.isDraft()) return;
     const dialog = this.dialog.open(template, { panelClass: 'compact-dialog', width: '440px' });
     const confirmed = await firstValueFrom(dialog.afterClosed());
     if (confirmed === true) await this.publish();
@@ -64,8 +65,12 @@ export class SurveyPublishComponent implements OnInit {
   private async publish(): Promise<void> {
     const survey = this.survey();
     if (!survey || !this.isDraft() || this.publishing()) return;
-    if (survey.type !== 'link') {
-      this.error.set('Only link surveys can be published from this page.');
+    if (survey.type !== 'link' && survey.type !== 'app') {
+      this.error.set('This survey type cannot be activated here.');
+      return;
+    }
+    if (survey.type === 'app' && !survey.triggers?.length) {
+      this.error.set('Choose a trigger in Formbricks and refresh this survey before activation.');
       return;
     }
     if (!survey.questions?.length) {
@@ -76,6 +81,14 @@ export class SurveyPublishComponent implements OnInit {
     this.publishing.set(true);
     this.error.set('');
     try {
+      if (survey.type === 'app') {
+        const published = await this.surveyService.updateSurvey(this.surveyId, {
+          status: 'inProgress',
+        });
+        this.survey.set(published);
+        this.toast.show('In-app survey activated.', 'success');
+        return;
+      }
       const published = await this.surveyService.publishSurvey(this.surveyId);
       this.survey.set(published.data);
       this.publicUrl.set(published.publicUrl);

@@ -9,7 +9,10 @@
         <a class="nav-link" [info]="currentSurvey" [routerLink]="['/surveys', currentSurvey.id, 'edit']" routerLinkActive="active" title="Survey Designer">
           <mat-icon class="design-icon">edit_note</mat-icon><span>Survey Designer</span>
         </a>
-        @if (currentSurvey.type === 'link' && (currentSurvey.status === 'draft' || currentSurvey.status === 'inProgress')) {
+        <a class="nav-link" [info]="currentSurvey" [routerLink]="['/surveys', currentSurvey.id, 'preview']" routerLinkActive="active" title="Survey Preview">
+          <mat-icon class="publish-icon">visibility</mat-icon><span>Survey Preview</span>
+        </a>
+        @if (currentSurvey.status === 'draft' || currentSurvey.status === 'inProgress') {
           <a class="nav-link" [info]="currentSurvey" [routerLink]="['/surveys', currentSurvey.id, 'publish']" routerLinkActive="active" title="Publish & Share">
             <mat-icon class="publish-icon">send</mat-icon><span>Publish &amp; Share</span>
           </a>

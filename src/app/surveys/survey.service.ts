@@ -12,7 +12,7 @@ import {
   SurveySummary,
   SurveyResponse,
   SurveyResponsePage,
-  UpdateSurveyRequest,
+  SurveyChanges,
 } from './survey.types';
 
 @Injectable({ providedIn: 'root' })
@@ -77,24 +77,27 @@ export class SurveyService {
       action: 'get-survey',
       surveyId,
     });
-    if (!data?.data?.id) {
+    if (data?.data?.id !== surveyId) {
       throw new ApiError(502, 'Formbricks did not return the requested survey.');
     }
 
     return data.data;
   }
 
-  async updateSurvey(
-    surveyId: string,
-    payload: UpdateSurveyRequest | Pick<UpdateSurveyRequest, 'name'> | { status: 'completed' },
-  ): Promise<SurveyDetails> {
+  async updateSurvey(surveyId: string, payload: SurveyChanges): Promise<SurveyDetails> {
     const data = await this.callFormbricks<FormbricksSurveyDetailsResponse>({
       action: 'update-survey',
       surveyId,
       payload,
     });
-    if (!data?.data?.id) {
+    if (data?.data?.id !== surveyId) {
       throw new ApiError(502, 'Formbricks did not return the updated survey.');
+    }
+    if ('status' in payload && data.data.status !== payload.status) {
+      throw new ApiError(
+        502,
+        'Formbricks did not confirm the status change. Refresh to check the study.',
+      );
     }
 
     return data.data;
@@ -109,7 +112,7 @@ export class SurveyService {
       action: 'publish-survey',
       surveyId,
     });
-    if (!data?.data?.id || !data.publicUrl) {
+    if (data?.data?.id !== surveyId || data.data.status !== 'inProgress' || !data.publicUrl) {
       throw new ApiError(502, 'Formbricks did not return the published survey link.');
     }
 

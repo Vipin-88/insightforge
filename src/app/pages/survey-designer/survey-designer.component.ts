@@ -26,6 +26,8 @@ import { ApiError } from '../../services/api-response.types';
 import { SurveyService } from '../../surveys/survey.service';
 import { plainQuestionText } from '../../surveys/question-content';
 import { SurveyQuestion, surveyStatusLabel } from '../../surveys/survey.types';
+import { validateSkips } from '../../surveys/skip-logic';
+import { SkipRulesComponent } from './skip-rules/skip-rules.component';
 import { QuestionEditorComponent } from './question-editor/question-editor.component';
 import {
   getQuestionTypeLabel,
@@ -60,6 +62,7 @@ interface ActiveQuestionEditor {
   imports: [
     CdkScrollable,
     QuestionPreviewComponent,
+    SkipRulesComponent,
     DragDropModule,
     NgTemplateOutlet,
     SurveyLayoutComponent,
@@ -288,14 +291,25 @@ export class SurveyDesignerComponent implements OnInit {
     return confirmed === true;
   }
 
-  goToPublish(): void {
+  goToPreview(): void {
     if (!this.activeEditor() && !this.saving())
-      void this.router.navigate(['/surveys', this.surveyId, 'publish'], { info: this.survey() });
+      void this.router.navigate(['/surveys', this.surveyId, 'preview'], { info: this.survey() });
+  }
+
+  async saveSkipRules(question: SurveyQuestion): Promise<void> {
+    if (this.activeEditor()) return;
+    const questions = this.questions().map(item => item.id === question.id ? question : item);
+    await this.saveQuestionList(questions);
   }
 
   private async saveQuestionList(questions: SurveyQuestion[]): Promise<boolean> {
     const survey = this.survey();
     if (!survey || this.saving() || !this.isEditable()) return false;
+    const skipError = validateSkips(questions);
+    if (skipError) {
+      this.showRequestError(null, skipError);
+      return false;
+    }
     this.store.dispatch(surveySaveStarted());
     try {
       const updatedSurvey = await this.surveyService.updateSurvey(this.surveyId, {

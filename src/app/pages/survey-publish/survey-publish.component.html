@@ -1,8 +1,8 @@
 <app-survey-layout [loading]="loading()" loadingMessage="Loading publishing details..." [survey]="survey()">
   <div surveyActions>
-    @if (survey()?.type === 'link' && !loading()) {
+    @if ((survey()?.type === 'app' || survey()?.type === 'link') && !loading()) {
       @if (isDraft()) {
-        <button mat-flat-button type="button" [disabled]="publishing() || !survey()?.questions?.length" (click)="confirmActivation(activationDialog)">
+        <button mat-flat-button type="button" [disabled]="publishing() || !survey()?.questions?.length || (survey()?.type === 'app' && !survey()?.triggers?.length)" (click)="confirmActivation(activationDialog)">
           <mat-icon>publish</mat-icon>{{ publishing() ? 'Activating...' : 'Activate survey' }}
         </button>
       } @else if (isPublished()) {
@@ -14,10 +14,25 @@
   </div>
   <main>
     @if (!loading() && survey(); as current) {
-      @if (current.type === 'link' && (isDraft() || isPublished())) {
+      @if (current.type === 'app' && (isDraft() || isPublished())) {
+        <h2>{{ isDraft() ? 'Set up your in-app survey' : 'In-app survey is active' }}</h2>
+        <p>Install the Formbricks SDK in the website or app where respondents will see this survey.</p>
+        @if (current.environmentId) { <p>Environment ID <code>{{ current.environmentId }}</code></p> }
+        <a class="text-app-primary font-bold" href="https://formbricks.com/docs" target="_blank" rel="noopener">SDK setup guide</a>
+        <h2>Display triggers</h2>
+        @for (trigger of current.triggers; track $index) {
+          <p>{{ trigger.actionClass?.name || 'Configured action' }}</p>
+        } @empty {
+          <p>Open this survey in Formbricks, choose the action that should display it, save the draft and refresh here.</p>
+        }
+        <div class="flex gap-2">
+          <a mat-stroked-button href="https://app.formbricks.com" target="_blank" rel="noopener">Open Formbricks</a>
+          <button mat-stroked-button [disabled]="publishing()" (click)="loadSurvey()">Refresh</button>
+        </div>
+      } @else if (current.type === 'link' && (isDraft() || isPublished())) {
         <div class="status" [class.active]="isPublished()">
           <mat-icon>{{ isDraft() ? 'edit_note' : 'check_circle' }}</mat-icon>
-          {{ isDraft() ? 'Draft' : 'Active' }}
+          {{ isDraft() ? 'Draft' : 'In Field' }}
           <span>Link survey</span>
           <span>{{ current.questions?.length ?? 0 }} {{ current.questions?.length === 1 ? 'question' : 'questions' }}</span>
         </div>
@@ -28,8 +43,8 @@
           } @else {
             <p>Add at least one question before activating this survey.</p>
           }
-          <a mat-stroked-button [info]="survey()" [routerLink]="['/surveys', surveyId, 'edit']">
-            <mat-icon>edit_note</mat-icon>Review questions
+          <a mat-stroked-button [info]="survey()" [routerLink]="['/surveys', surveyId, 'preview']">
+            <mat-icon>visibility</mat-icon>Preview survey
           </a>
         } @else {
           <h2>Share your survey</h2>
@@ -48,12 +63,12 @@
           }
         }
       } @else {
-        <p>Publishing is available for draft and active link surveys.</p>
+        <p>Publishing is available for draft and active surveys.</p>
       }
     }
     @if (error()) {
       <p class="text-app-danger">{{ error() }}</p>
-      @if (!survey() || (isPublished() && !publicUrl())) {
+      @if (!survey() || (survey()?.type === 'link' && isPublished() && !publicUrl())) {
         <button mat-stroked-button type="button" (click)="loadSurvey()">Try again</button>
       }
     }
@@ -66,7 +81,9 @@
   </button>
   <h2 mat-dialog-title>Activate survey?</h2>
   <mat-dialog-content>
-    <strong>{{ survey()?.name }}</strong> will go live. Anyone with the link can respond, and you will no longer be able to edit questions in InsightForge.
+    <strong>{{ survey()?.name }}</strong> will go live.
+    {{ survey()?.type === 'app' ? 'Eligible users can see it when the configured action occurs.' : 'Anyone with the link can respond.' }}
+    Questions will become read-only in InsightForge.
   </mat-dialog-content>
   <mat-dialog-actions align="end" class="gap-2">
     <button type="button" class="sign-out-cancel-button" mat-dialog-close>Cancel</button>

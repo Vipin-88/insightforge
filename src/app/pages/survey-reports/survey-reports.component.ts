@@ -16,6 +16,7 @@ import { SurveyService } from '../../surveys/survey.service';
 import { canViewReports, SurveyDetails, SurveyResponse } from '../../surveys/survey.types';
 import { responseAnswers, summarizeQuestion } from './report.model';
 import { AnswerChartComponent } from './answer-chart.component';
+import { downloadCsv, responseCsv, summaryCsv } from './report-export';
 
 @Component({
   selector: 'app-survey-reports',
@@ -75,6 +76,15 @@ export class SurveyReportsComponent implements OnInit {
   canChart(question: ReturnType<typeof summarizeQuestion>): boolean {
     return question.bars.length > 1 && question.pictures.size === 0 &&
       question.bars.every(bar => bar.label.length <= 24);
+  }
+
+  exportReport(): void {
+    const survey = this.survey();
+    if (!survey || !this.total()) return;
+    const csv = this.tab() === 'summary'
+      ? summaryCsv(this.summaries(), this.total(), this.completed())
+      : responseCsv(this.responses(), survey.questions ?? []);
+    downloadCsv(survey.name + '-' + this.tab(), csv);
   }
 
   jumpToQuestion(select: HTMLSelectElement): void {

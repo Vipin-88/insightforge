@@ -124,6 +124,13 @@
                     <button mat-menu-item [disabled]="survey.status !== 'draft'" (click)="openSurveyAction(survey, editSurveyDialog)">
                       <mat-icon>edit</mat-icon>Edit survey
                     </button>
+                    <button mat-menu-item (click)="openSurveyAction(survey, copyDialog)">
+                      <mat-icon>content_copy</mat-icon>Duplicate survey
+                    </button>
+                    <button mat-menu-item [disabled]="!canCloseStudy(survey)" (click)="openSurveyAction(survey, pauseDialog)">
+                      <mat-icon>{{ survey.status === 'paused' ? 'play_arrow' : 'pause' }}</mat-icon>
+                      {{ survey.status === 'paused' ? 'Resume' : 'Pause' }} study
+                    </button>
                     <button mat-menu-item [disabled]="!canCloseStudy(survey)" (click)="openSurveyAction(survey, closeStudyDialog)">
                       <mat-icon>lock_outline</mat-icon>Close study
                     </button>
@@ -181,6 +188,36 @@
       <button mat-flat-button type="submit" [disabled]="savingAction()">{{ savingAction() ? 'Saving...' : 'Save changes' }}</button>
     </mat-dialog-actions>
   </form>
+</ng-template>
+
+<ng-template #pauseDialog>
+  @let paused = selectedSurvey()?.status === 'paused';
+  <ng-container *ngTemplateOutlet="confirmAction; context: {
+    action: paused ? 'Resume study' : 'Pause study',
+    message: paused ? 'will start accepting responses again.' : 'will stop accepting responses until you resume it.',
+    copy: false
+  }" />
+</ng-template>
+
+<ng-template #copyDialog>
+  <ng-container *ngTemplateOutlet="confirmAction; context: {
+    action: 'Duplicate survey',
+    message: 'will be copied into a new draft with the same questions and logic. Responses and delivery settings stay with the original.',
+    copy: true
+  }" />
+</ng-template>
+
+<ng-template #confirmAction let-action="action" let-message="message" let-copy="copy">
+  <button mat-icon-button type="button" class="modal-close" [disabled]="savingAction()" mat-dialog-close title="Close"><mat-icon>close</mat-icon></button>
+  <h2 mat-dialog-title>{{ action }}?</h2>
+  <mat-dialog-content>
+    <p><strong>{{ selectedSurvey()?.name }}</strong> {{ message }}</p>
+    @if (actionError()) { <p class="text-app-danger">{{ actionError() }}</p> }
+  </mat-dialog-content>
+  <mat-dialog-actions align="end" class="gap-2">
+    <button type="button" class="sign-out-cancel-button" [disabled]="savingAction()" mat-dialog-close>Cancel</button>
+    <button mat-flat-button type="button" [disabled]="savingAction()" (click)="copy ? duplicateSurvey() : togglePause()">{{ savingAction() ? 'Saving...' : action }}</button>
+  </mat-dialog-actions>
 </ng-template>
 
 <ng-template #closeStudyDialog>

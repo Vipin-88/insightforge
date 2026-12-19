@@ -14,6 +14,31 @@ export const routes: Routes = [
       import('./pages/login/login-page.component').then((page) => page.LoginPageComponent),
   },
   {
+    path: 'forgot-password',
+    title: 'Forgot password | InsightForge',
+    loadComponent: () =>
+      import('./pages/password-recovery/password-recovery.component').then(
+        (page) => page.PasswordRecoveryComponent,
+      ),
+  },
+  {
+    path: 'reset-password',
+    title: 'Reset password | InsightForge',
+    loadComponent: () =>
+      import('./pages/password-recovery/password-recovery.component').then(
+        (page) => page.PasswordRecoveryComponent,
+      ),
+  },
+  {
+    path: 'surveys/:id/preview',
+    title: 'Survey preview | InsightForge',
+    canActivate: [authGuard],
+    loadComponent: () =>
+      import('./pages/survey-preview/survey-preview.component').then(
+        (page) => page.SurveyPreviewComponent,
+      ),
+  },
+  {
     path: 'profile',
     title: 'My profile | InsightForge',
     canActivate: [authGuard],

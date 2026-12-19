@@ -1,0 +1,30 @@
+@if (answers().length && destinations().length) {
+  <details class="mt-3 text-sm">
+    <summary class="cursor-pointer font-bold text-app-primary">Skip logic ({{ rules().length }})</summary>
+    @for (rule of rules(); track rule.id) {
+      <div class="mt-2 flex items-center gap-3">
+        <span>{{ rule.label }}</span>
+        <button type="button" class="text-app-danger" [disabled]="disabled()" (click)="remove(rule.id)">Remove rule</button>
+      </div>
+    }
+    @if (availableAnswers().length) {
+      <div class="mt-2 flex flex-wrap items-center gap-2">
+        <label>If answer is
+          <select class="max-w-48 border-b p-1" [formControl]="answer">
+            <option value="">Select answer</option>
+            @for (item of availableAnswers(); track item.value) { <option [value]="item.value">{{ item.label }}</option> }
+          </select>
+        </label>
+        <label>Go to
+          <select class="max-w-56 border-b p-1" [formControl]="target">
+            <option value="">Select question</option>
+            @for (item of destinations(); track item.id) {
+              <option [value]="item.id">{{ item.code }} {{ text(item.headline) }}</option>
+            }
+          </select>
+        </label>
+        <button type="button" mat-stroked-button [disabled]="disabled() || !answer.value || !target.value" (click)="add()">Save rule</button>
+      </div>
+    }
+  </details>
+}
