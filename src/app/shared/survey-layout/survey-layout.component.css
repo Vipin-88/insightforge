@@ -126,7 +126,15 @@ nav {
 .placeholder-row span:last-child { width: 68%; }
 .placeholder-row:nth-child(odd) span:last-child { width: 50%; }
 
-@media (max-width: 640px) {
+:host(.reports-layout) .sub-header h1 {
+  flex-shrink: 0;
+  max-width: 25%;
+}
+
+@media (max-width: 1100px) {
+  :host(.reports-layout) .sub-header h1 {
+    max-width: 100%;
+  }
   :host(.reports-layout) .sub-header {
     flex-wrap: wrap;
     gap: 8px;

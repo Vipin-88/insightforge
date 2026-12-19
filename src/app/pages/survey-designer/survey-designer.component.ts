@@ -25,7 +25,7 @@ import { SurveyLayoutComponent } from '../../shared/survey-layout/survey-layout.
 import { ApiError } from '../../services/api-response.types';
 import { SurveyService } from '../../surveys/survey.service';
 import { plainQuestionText } from '../../surveys/question-content';
-import { SurveyQuestion } from '../../surveys/survey.types';
+import { SurveyQuestion, surveyStatusLabel } from '../../surveys/survey.types';
 import { QuestionEditorComponent } from './question-editor/question-editor.component';
 import {
   getQuestionTypeLabel,
@@ -85,6 +85,7 @@ export class SurveyDesignerComponent implements OnInit {
   readonly error = this.store.selectSignal(surveyDesignerFeature.selectError);
   readonly notice = this.store.selectSignal(surveyDesignerFeature.selectNotice);
   readonly questions = computed(() => this.survey()?.questions ?? []);
+  readonly surveyStatus = surveyStatusLabel;
   readonly isEditable = computed(() => this.survey()?.status === 'draft');
   readonly activeEditor = signal<ActiveQuestionEditor | null>(null);
   readonly questionLimit = 10;

@@ -10,7 +10,7 @@ import { MatDialog, MatDialogModule, MatDialogRef } from '@angular/material/dial
 import { ApiError } from '../../services/api-response.types';
 import { buildSurveyDraft } from '../../surveys/survey-draft';
 import { SurveyService } from '../../surveys/survey.service';
-import { SurveySummary } from '../../surveys/survey.types';
+import { canViewReports, surveyStatusLabel, SurveySummary } from '../../surveys/survey.types';
 import { SurveyFilterPipe } from './survey-filter.pipe';
 
 @Component({
@@ -30,6 +30,8 @@ import { SurveyFilterPipe } from './survey-filter.pipe';
   styleUrl: './home-page.component.css',
 })
 export class HomePageComponent implements OnInit {
+  readonly canViewReports = canViewReports;
+  readonly surveyStatus = surveyStatusLabel;
   readonly error = signal('');
   readonly selectedSurvey = signal<SurveySummary | null>(null);
   readonly actionError = signal('');
@@ -84,13 +86,25 @@ export class HomePageComponent implements OnInit {
       this.editName.markAsTouched();
       return;
     }
+    await this.updateSurvey(survey, { name: this.editName.value });
+  }
+
+  canCloseStudy(survey: SurveySummary): boolean {
+    return survey.status === 'inProgress' || survey.status === 'paused';
+  }
+
+  async closeStudy(): Promise<void> {
+    const survey = this.selectedSurvey();
+    if (!survey || !this.canCloseStudy(survey) || this.savingAction()) return;
+    await this.updateSurvey(survey, { status: 'completed' });
+  }
+
+  private async updateSurvey(survey: SurveySummary, changes: { name: string } | { status: 'completed' }): Promise<void> {
     this.savingAction.set(true);
     this.actionError.set('');
     if (this.actionDialogRef) this.actionDialogRef.disableClose = true;
     try {
-      const updated = await this.surveyService.updateSurvey(survey.id, {
-        name: this.editName.value,
-      });
+      const updated = await this.surveyService.updateSurvey(survey.id, changes);
       this.surveys.update((items) =>
         items.map((item) => (item.id === updated.id ? updated : item)),
       );
@@ -135,21 +149,6 @@ export class HomePageComponent implements OnInit {
       const status = survey.status?.toLowerCase();
       return filter === 'draft' ? status === 'draft' : status === 'inprogress';
     }).length;
-  }
-
-  surveyStatus(status?: string): string {
-    switch (status?.toLowerCase()) {
-      case 'draft':
-        return 'Draft';
-      case 'inprogress':
-        return 'In progress';
-      case 'paused':
-        return 'Paused';
-      case 'completed':
-        return 'Completed';
-      default:
-        return status || 'Unknown';
-    }
   }
 
   ngOnInit(): void {

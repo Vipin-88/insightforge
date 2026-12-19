@@ -44,6 +44,7 @@ export class AnswerChartComponent {
         }],
       },
       title: { text: '' },
+      credits: { enabled: false },
       legend: { enabled: false },
       exporting: { enabled: false },
       xAxis: {

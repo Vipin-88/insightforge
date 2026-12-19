@@ -60,7 +60,7 @@
             Drafts <span class="text-xs">({{ surveyCount('draft') }})</span>
           </button>
           <button type="button" class="inline-flex min-h-8.5 items-center gap-1.5 rounded-t-md border border-transparent border-b-0 bg-transparent px-2.5 text-sm font-bold text-app-muted" [class.selected]="surveyFilter() === 'active'" (click)="surveyFilter.set('active')">
-            In progress <span class="text-xs">({{ surveyCount('active') }})</span>
+            In Field <span class="text-xs">({{ surveyCount('active') }})</span>
           </button>
         </div>
         <div class="mb-2 flex w-full items-center gap-1 sm:w-auto">
@@ -114,9 +114,19 @@
                     <mat-icon>more_horiz</mat-icon>
                   </button>
                   <mat-menu #surveyActions="matMenu">
-                    @if (survey.status?.toLowerCase() === 'draft') {
-                      <button mat-menu-item (click)="openSurveyAction(survey, editSurveyDialog)"><mat-icon>edit</mat-icon><span>Edit survey</span></button>
-                    }
+                    <button mat-menu-item (click)="openSurvey(survey.id)">
+                      <mat-icon>edit_note</mat-icon>Survey Designer
+                    </button>
+                    <button mat-menu-item [disabled]="!canViewReports(survey)" [info]="survey"
+                      [routerLink]="canViewReports(survey) ? ['/surveys', survey.id, 'reports'] : null">
+                      <mat-icon>bar_chart</mat-icon>Reports
+                    </button>
+                    <button mat-menu-item [disabled]="survey.status !== 'draft'" (click)="openSurveyAction(survey, editSurveyDialog)">
+                      <mat-icon>edit</mat-icon>Edit survey
+                    </button>
+                    <button mat-menu-item [disabled]="!canCloseStudy(survey)" (click)="openSurveyAction(survey, closeStudyDialog)">
+                      <mat-icon>lock_outline</mat-icon>Close study
+                    </button>
                     <button mat-menu-item (click)="openSurveyAction(survey, deleteSurveyDialog)"><mat-icon>delete_outline</mat-icon><span>Delete survey</span></button>
                   </mat-menu>
                 </td>
@@ -171,6 +181,23 @@
       <button mat-flat-button type="submit" [disabled]="savingAction()">{{ savingAction() ? 'Saving...' : 'Save changes' }}</button>
     </mat-dialog-actions>
   </form>
+</ng-template>
+
+<ng-template #closeStudyDialog>
+  <button mat-icon-button type="button" class="modal-close" [disabled]="savingAction()" mat-dialog-close title="Close">
+    <mat-icon>close</mat-icon>
+  </button>
+  <h2 mat-dialog-title>Close study?</h2>
+  <mat-dialog-content>
+    <p><strong>{{ selectedSurvey()?.name }}</strong> will stop accepting responses. Existing answers and reports will remain available.</p>
+    @if (actionError()) { <p class="text-sm text-app-danger">{{ actionError() }}</p> }
+  </mat-dialog-content>
+  <mat-dialog-actions align="end" class="gap-2">
+    <button type="button" class="sign-out-cancel-button" [disabled]="savingAction()" mat-dialog-close>Cancel</button>
+    <button mat-flat-button type="button" [disabled]="savingAction()" (click)="closeStudy()">
+      {{ savingAction() ? 'Closing...' : 'Close study' }}
+    </button>
+  </mat-dialog-actions>
 </ng-template>
 
 <ng-template #deleteSurveyDialog>

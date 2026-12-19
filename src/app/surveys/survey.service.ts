@@ -86,7 +86,7 @@ export class SurveyService {
 
   async updateSurvey(
     surveyId: string,
-    payload: UpdateSurveyRequest | Pick<UpdateSurveyRequest, 'name'>,
+    payload: UpdateSurveyRequest | Pick<UpdateSurveyRequest, 'name'> | { status: 'completed' },
   ): Promise<SurveyDetails> {
     const data = await this.callFormbricks<FormbricksSurveyDetailsResponse>({
       action: 'update-survey',

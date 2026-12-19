@@ -54,6 +54,16 @@ export interface CreateSurveyRequest {
   questions: SurveyQuestion[];
 }
 
+export function surveyStatusLabel(status?: string): string {
+  switch (status?.toLowerCase()) {
+    case 'draft': return 'Draft';
+    case 'inprogress': return 'In Field';
+    case 'paused': return 'Paused';
+    case 'completed': return 'Closed';
+    default: return status || 'Unknown';
+  }
+}
+
 export function canViewReports(survey: SurveySummary): boolean {
   return ['inProgress', 'paused', 'completed'].includes(survey.status ?? '');
 }

@@ -14,7 +14,7 @@
     <button mat-stroked-button type="button" (click)="loadSurvey()">Try again</button>
   } @else if (!loading() && survey(); as currentSurvey) {
     @if (!isEditable()) {
-      <p class="notice">This survey is {{ currentSurvey.status }}. Questions are read-only here.</p>
+      <p class="notice">Status: {{ surveyStatus(currentSurvey.status) }}. Questions are read-only here.</p>
     }
     @if (error()) {
       <p class="error-message">{{ error() }}</p>

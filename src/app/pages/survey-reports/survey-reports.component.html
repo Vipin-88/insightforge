@@ -1,6 +1,32 @@
 <app-survey-layout class="reports-layout" [loading]="loading() && !hasResults()" loadingMessage="Loading survey results..." [survey]="survey()">
   <div surveyActions class="report-actions">
     @if (total()) {
+      @if (tab() === 'summary') {
+        <section class="totals">
+          <div>Total responses<strong>{{ total() }}</strong></div>
+          <div>Completed<strong class="complete">{{ completed() }}</strong></div>
+          <div>Partial<strong class="partial">{{ total() - completed() }}</strong></div>
+          <div>Completion rate<strong>{{ completionRate() }}%</strong></div>
+        </section>
+        @if (summaries().length > 1 || hasTables()) {
+          <div class="summary-tools">
+            @if (summaries().length > 1) {
+              <select #questionList (change)="jumpToQuestion(questionList)">
+                <option value="" disabled selected>Jump to question</option>
+                @for (question of summaries(); track question.id) {
+                  <option [value]="'result-' + question.number">Q{{ question.number }} · {{ question.title }}</option>
+                }
+              </select>
+            }
+            @if (hasTables()) {
+              <button mat-stroked-button type="button" (click)="showTables.set(!showTables())">
+                <mat-icon>{{ showTables() ? 'bar_chart' : 'table_chart' }}</mat-icon>
+                {{ showTables() ? 'Show charts' : 'Show tables' }}
+              </button>
+            }
+          </div>
+        }
+      }
       <div class="report-views">
         <button type="button" [class.active]="tab() === 'summary'" (click)="tab.set('summary')">Summary</button>
         <button type="button" [class.active]="tab() === 'responses'" (click)="tab.set('responses')">Responses ({{ total() }})</button>
@@ -31,31 +57,23 @@
     } @else {
       <main>
         @if (tab() === 'summary') {
-          <section class="totals">
-            <div>Total responses<strong>{{ total() }}</strong></div>
-            <div>Completed<strong class="complete">{{ completed() }}</strong></div>
-            <div>Partial<strong class="partial">{{ total() - completed() }}</strong></div>
-            <div>Completion rate<strong>{{ completionRate() }}%</strong></div>
-          </section>
-          <div class="track"><div class="completion" [style.width.%]="completionRate()"></div></div>
-          @for (question of summaries(); track question.id; let index = $index) {
-            <section class="result">
+          @for (question of summaries(); track question.id) {
+            <section class="result" [id]="'result-' + question.number">
               <div class="question-heading">
                 <mat-icon>{{ question.icon }}</mat-icon>
-                <span>Q{{ index + 1 }} · {{ question.type }}</span>
+                <span>Q{{ question.number }}</span>
                 <span class="answered">{{ question.answered }} of {{ total() }} {{ question.isStatement ? 'interactions recorded' : 'answered' }}</span>
+                <strong class="type-pill">{{ question.type }}</strong>
               </div>
-              <h2>{{ question.title }}</h2>
               @if (!question.answered) {
                 <p>{{ question.isStatement ? 'No interactions recorded.' : 'No answers yet.' }}</p>
-              }
-              @if (question.note) {
-                <p class="insight">{{ question.note }}</p>
               }
               @for (preview of question.previews; track $index) {
                 <div class="preview">{{ preview }}</div>
               }
-              @if (canChart(question)) {
+              @if (showTables() && question.bars.length) {
+                <ng-container *ngTemplateOutlet="answerTable; context: { $implicit: question.bars, pictures: question.pictures }" />
+              } @else if (canChart(question)) {
                 <app-answer-chart [bars]="question.bars" />
               } @else {
                 @for (bar of question.bars; track bar.label) {
@@ -64,9 +82,17 @@
               }
               @for (row of question.rows; track row.label) {
                 <h3>{{ row.label }}</h3>
-                @for (bar of row.bars; track bar.label) {
-                  <ng-container *ngTemplateOutlet="answerBar; context: { $implicit: bar }" />
+                @if (showTables()) {
+                  <ng-container *ngTemplateOutlet="answerTable; context: { $implicit: row.bars }" />
+                } @else {
+                  @for (bar of row.bars; track bar.label) {
+                    <ng-container *ngTemplateOutlet="answerBar; context: { $implicit: bar }" />
+                  }
                 }
+              }
+              <h2>Question text: {{ question.title }}</h2>
+              @if (question.note) {
+                <p class="insight">Report insight: {{ question.note }}</p>
               }
             </section>
           } @empty {
@@ -101,6 +127,30 @@
     }
   }
 </app-survey-layout>
+
+<ng-template #answerTable let-bars let-pictures="pictures">
+  <table>
+    <thead>
+      <tr><th>Answer</th><th>Count</th><th>Percentage</th></tr>
+    </thead>
+    <tbody>
+      @for (bar of bars; track bar.label) {
+        <tr>
+          <td>
+            <span class="bar-label">
+              @if (pictures?.get(bar.label); as picture) {
+                <img [src]="picture" alt="" loading="lazy" referrerpolicy="no-referrer" />
+              }
+              {{ bar.label }}
+            </span>
+          </td>
+          <td>{{ bar.count }}</td>
+          <td>{{ bar.percent }}%</td>
+        </tr>
+      }
+    </tbody>
+  </table>
+</ng-template>
 
 <ng-template #answerBar let-bar let-picture="picture">
   <div class="bar-row">

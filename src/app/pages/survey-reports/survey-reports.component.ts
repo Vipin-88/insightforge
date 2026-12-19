@@ -33,11 +33,6 @@ import { AnswerChartComponent } from './answer-chart.component';
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class SurveyReportsComponent implements OnInit {
-  canChart(question: ReturnType<typeof summarizeQuestion>): boolean {
-    return question.bars.length > 1 && question.pictures.size === 0 &&
-      question.bars.every(bar => bar.label.length <= 24);
-  }
-
   private readonly service = inject(SurveyService);
   private readonly surveyId = inject(ActivatedRoute).snapshot.paramMap.get('id') ?? '';
   readonly survey = signal<SurveyDetails | null>(null);
@@ -46,6 +41,7 @@ export class SurveyReportsComponent implements OnInit {
   readonly loading = signal(false);
   readonly error = signal('');
   readonly tab = signal<'summary' | 'responses'>('summary');
+  readonly showTables = signal(false);
   readonly page = signal(0);
   readonly pageSize = 10;
   readonly canViewReports = canViewReports;
@@ -55,9 +51,16 @@ export class SurveyReportsComponent implements OnInit {
     this.total() ? Math.round((this.completed() * 100) / this.total()) : 0,
   );
   readonly summaries = computed(() =>
-    (this.survey()?.questions ?? []).map((question) =>
-      summarizeQuestion(question, this.responses()),
-    ),
+    (this.survey()?.questions ?? [])
+      .map((question, index) => ({ question, number: index + 1 }))
+      .filter(({ question }) => question.type !== 'openText')
+      .map(({ question, number }) => ({
+        number,
+        ...summarizeQuestion(question, this.responses()),
+      })),
+  );
+  readonly hasTables = computed(() =>
+    this.summaries().some(question => question.bars.length > 0 || question.rows.length > 0),
   );
   readonly visibleResponses = computed(() => {
     const start = this.page() * this.pageSize;
@@ -68,6 +71,16 @@ export class SurveyReportsComponent implements OnInit {
         answers: responseAnswers(item, this.survey()?.questions ?? []),
       }));
   });
+
+  canChart(question: ReturnType<typeof summarizeQuestion>): boolean {
+    return question.bars.length > 1 && question.pictures.size === 0 &&
+      question.bars.every(bar => bar.label.length <= 24);
+  }
+
+  jumpToQuestion(select: HTMLSelectElement): void {
+    document.getElementById(select.value)?.scrollIntoView({ block: 'start' });
+    select.selectedIndex = 0;
+  }
 
   ngOnInit(): void {
     void this.loadReports();

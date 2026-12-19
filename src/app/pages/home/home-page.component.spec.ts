@@ -28,6 +28,25 @@ describe('Home survey actions', () => {
     expect(navigate).toHaveBeenCalledWith(['/surveys', survey.id, 'edit'], { info: survey });
   });
 
+  it.each(['inProgress', 'paused'])('closes a %s study and keeps reports available', async status => {
+    const active = { ...survey, status };
+    page.surveys.set([active]);
+    page.selectedSurvey.set(active);
+    updateSurvey.mockResolvedValue({ ...survey, status: 'completed' });
+    await page.closeStudy();
+    expect(updateSurvey).toHaveBeenCalledWith(survey.id, { status: 'completed' });
+    const closed = page.surveys()[0];
+    expect(page.surveyStatus(closed.status)).toBe('Closed');
+    expect(page.canViewReports(closed)).toBe(true);
+    expect(page.canCloseStudy(closed)).toBe(false);
+  });
+
+  it('blocks reports and closing for drafts', async () => {
+    expect(page.canViewReports(survey)).toBe(false);
+    await page.closeStudy();
+    expect(updateSurvey).not.toHaveBeenCalled();
+  });
+
   it('renames without sending or replacing questions', async () => {
     updateSurvey.mockResolvedValue({ ...survey, name: 'New name' });
     page.editName.setValue('  New name  ');
