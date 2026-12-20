@@ -136,15 +136,16 @@ export function responseAnswers(response: SurveyResponse, questions: SurveyQuest
   });
 }
 
-function countAnswers(labels: string[], total: number, available: string[] = []) {
+function countAnswers(labels: string[], total: number, available: string[] = [], order: 'count' | 'survey' = 'count') {
   const counts = new Map<string, number>();
   for (const label of available) counts.set(label, 0);
   for (const label of labels) counts.set(label, (counts.get(label) ?? 0) + 1);
-  return Array.from(counts, ([label, count]) => ({
+  const bars = Array.from(counts, ([label, count]) => ({
     label,
     count,
     percent: total ? Math.round((count * 100) / total) : 0,
-  })).sort((a, b) => b.count - a.count);
+  }));
+  return order === 'survey' ? bars : bars.sort((a, b) => b.count - a.count);
 }
 
 function scoreDistribution(question: SurveyQuestion, answers: unknown[]) {
@@ -190,7 +191,7 @@ function matrixResults(question: SurveyQuestion, answers: unknown[]) {
   }
   return Array.from(rows, ([label, values]) => ({
     label,
-    bars: countAnswers(values, values.length, columns),
+    bars: countAnswers(values, values.length, columns, 'survey'),
   }));
 }
 
@@ -205,6 +206,7 @@ export function summarizeQuestion(question: SurveyQuestion, responses: SurveyRes
     icon: questionTypes.find((item) => item.type === question.type)?.icon ?? 'help_outline',
     answered: answers.length,
     note: '',
+    textAnswers: [] as string[],
     previews: [] as string[],
     bars: [] as ReturnType<typeof countAnswers>,
     rows: [] as ReturnType<typeof matrixResults>,
@@ -273,8 +275,7 @@ export function summarizeQuestion(question: SurveyQuestion, responses: SurveyRes
       break;
     }
     case 'openText':
-      result.note = answers.length > 3 ? 'Showing 3 answers. See Responses for the full list.' : '';
-      result.previews = answers.slice(0, 3).map(String);
+      result.textAnswers = answers.map(String);
       break;
     case 'nps':
     case 'csat':

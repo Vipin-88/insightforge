@@ -49,37 +49,46 @@
   }
 
   <section class="flex min-h-0 flex-1 flex-col gap-2">
-    @let filteredSurveys = surveys() | surveyFilter: surveyFilter() : searchText();
-    <div class="flex min-h-0 flex-1 flex-col overflow-hidden bg-app-surface">
-      <div class="flex shrink-0 flex-col-reverse items-stretch justify-between gap-2 pt-1 sm:flex-row sm:items-end">
-        <div class="survey-tabs flex items-end gap-1">
-          <button type="button" class="inline-flex min-h-8.5 items-center gap-1.5 rounded-t-md border border-transparent border-b-0 bg-transparent px-2.5 text-sm font-bold text-app-muted" [class.selected]="surveyFilter() === 'all'" (click)="surveyFilter.set('all')">
-            All <span class="text-xs">({{ surveyCount('all') }})</span>
-          </button>
-          <button type="button" class="inline-flex min-h-8.5 items-center gap-1.5 rounded-t-md border border-transparent border-b-0 bg-transparent px-2.5 text-sm font-bold text-app-muted" [class.selected]="surveyFilter() === 'draft'" (click)="surveyFilter.set('draft')">
-            Drafts <span class="text-xs">({{ surveyCount('draft') }})</span>
-          </button>
-          <button type="button" class="inline-flex min-h-8.5 items-center gap-1.5 rounded-t-md border border-transparent border-b-0 bg-transparent px-2.5 text-sm font-bold text-app-muted" [class.selected]="surveyFilter() === 'active'" (click)="surveyFilter.set('active')">
-            In Field <span class="text-xs">({{ surveyCount('active') }})</span>
-          </button>
+    @let filteredSurveys = sortedSurveys() | surveyFilter: surveyFilter() : searchText();
+    <div class="flex min-h-0 flex-1 flex-col gap-3">
+      <div class="toolbar">
+        <div class="survey-tabs">
+          @for (tab of tabs; track tab.value) {
+            <button type="button" [class.selected]="surveyFilter() === tab.value"
+              (click)="surveyFilter.set(tab.value)">
+              {{ tab.label }} ({{ surveyCount(tab.value) }})
+            </button>
+          }
         </div>
-        <div class="mb-2 flex w-full items-center gap-1 sm:w-auto">
-          <input id="survey-search" type="search" class="min-h-9 w-full rounded-md border border-app-border bg-app-surface px-3 text-sm text-app-text outline-none focus:border-app-accent sm:w-56" placeholder="Search surveys" [value]="searchText()" (input)="searchText.set($any($event.target).value)">
-          <button mat-flat-button type="button" class="shrink-0 rounded-md bg-app-accent text-app-surface" (click)="openCreateForm(createSurveyDialog)">Create survey</button>
+        <div class="flex items-center gap-2">
+          <label class="search" for="survey-search">
+            <mat-icon>search</mat-icon>
+            <input id="survey-search" type="search" placeholder="Search surveys"
+              [value]="searchText()" (input)="searchText.set($any($event.target).value)">
+          </label>
+          <button mat-flat-button type="button" class="create-button" (click)="openCreateForm(createSurveyDialog)">
+            <mat-icon>add</mat-icon>Create survey
+          </button>
         </div>
       </div>
 
     @let firstLoad = loadingSurveys() && !surveys().length;
     @if (firstLoad || filteredSurveys.length > 0) {
-      <div class="min-h-0 flex-1 overflow-auto rounded-b-md border border-app-primary bg-app-surface">
+      <div class="min-h-0 flex-1 overflow-auto">
         <table class="survey-table w-full text-left text-sm">
-          <thead class="sticky top-0 z-10 bg-app-primary text-sm font-bold uppercase leading-5 tracking-wide text-app-surface">
+          <thead class="sticky top-0 z-10">
             <tr>
-              <th class="px-2 py-1">Survey name</th>
-              <th class="px-2 py-1">Type</th>
-              <th class="px-2 py-1">Status</th>
-              <th class="px-2 py-1">Last updated</th>
-              <th class="px-2 py-1 text-right">Actions</th>
+              <th class="w-2/5">Survey name</th>
+              <th>Type</th>
+              <th>Status</th>
+              <th>
+                <button type="button" class="sort-button" (click)="toggleDateSort()"
+                  [title]="newestFirst() ? 'Show oldest first' : 'Show newest first'">
+                  Last updated
+                  <mat-icon>{{ newestFirst() ? 'arrow_downward' : 'arrow_upward' }}</mat-icon>
+                </button>
+              </th>
+              <th class="text-center">Actions</th>
             </tr>
           </thead>
           <tbody class="text-app-text">
@@ -94,26 +103,29 @@
               }
             }
             @for (survey of filteredSurveys; track survey.id) {
-              <tr class="cursor-pointer bg-app-surface shadow-sm hover:bg-app-background-soft" (click)="openSurvey(survey.id)">
-                <td class="px-2 py-1 font-medium leading-5">
-                  <a class="font-bold text-app-primary no-underline hover:underline" [info]="survey" [routerLink]="['/surveys', survey.id, 'edit']" (click)="$event.stopPropagation()">{{ survey.name }}</a>
+              <tr class="survey-row" [class.menu-open]="actions.menuOpen" (click)="openSurvey(survey.id)">
+                <td>
+                  <a class="survey-name" [info]="survey" [routerLink]="['/surveys', survey.id, 'edit']"
+                    (click)="$event.stopPropagation()">
+                    <mat-icon>assignment</mat-icon>
+                    <span class="w-0" [title]="survey.name">{{ survey.name }}</span>
+                  </a>
                 </td>
-                <td class="px-2 py-1 leading-5 text-app-muted">{{ survey.type || '-' }}</td>
-                <td class="px-2 py-1 leading-5">
-                  <span class="text-xs font-semibold leading-4"
-                    [class.text-app-status-draft]="survey.status?.toLowerCase() === 'draft'"
-                    [class.text-app-status-active]="survey.status?.toLowerCase() === 'inprogress'"
-                    [class.text-app-status-paused]="survey.status?.toLowerCase() === 'paused'"
-                    [class.text-app-status-completed]="survey.status?.toLowerCase() === 'completed'">
-                    {{ surveyStatus(survey.status) }}
+                <td>
+                  <span class="survey-type">
+                    <mat-icon>{{ survey.type === 'app' ? 'smartphone' : 'link' }}</mat-icon>
+                    {{ survey.type === 'app' ? 'In-app' : survey.type === 'link' ? 'Link' : survey.type || '-' }}
                   </span>
                 </td>
-                <td class="px-2 py-1 leading-5 text-app-muted">{{ survey.updatedAt ? (survey.updatedAt | date:'mediumDate') : '-' }}</td>
-                <td class="px-2 py-1 text-right leading-5">
-                  <button type="button" class="survey-actions-button" title="Survey actions" [matMenuTriggerFor]="surveyActions" (click)="$event.stopPropagation()">
+                <td>
+                  <span class="survey-status" [attr.data-status]="survey.status">{{ surveyStatus(survey.status) }}</span>
+                </td>
+                <td>{{ survey.updatedAt ? (survey.updatedAt | date:'mediumDate') : '-' }}</td>
+                <td class="text-center">
+                  <button type="button" class="survey-actions-button" #actions="matMenuTrigger" title="Survey actions" [matMenuTriggerFor]="surveyActions" (click)="$event.stopPropagation()">
                     <mat-icon>more_horiz</mat-icon>
                   </button>
-                  <mat-menu #surveyActions="matMenu">
+                  <mat-menu #surveyActions="matMenu" xPosition="before">
                     <button mat-menu-item (click)="openSurvey(survey.id)">
                       <mat-icon>edit_note</mat-icon>Survey Designer
                     </button>
@@ -134,7 +146,7 @@
                     <button mat-menu-item [disabled]="!canCloseStudy(survey)" (click)="openSurveyAction(survey, closeStudyDialog)">
                       <mat-icon>lock_outline</mat-icon>Close study
                     </button>
-                    <button mat-menu-item (click)="openSurveyAction(survey, deleteSurveyDialog)"><mat-icon>delete_outline</mat-icon><span>Delete survey</span></button>
+                    <button mat-menu-item class="delete-action" (click)="openSurveyAction(survey, deleteSurveyDialog)"><mat-icon>delete_outline</mat-icon><span>Delete survey</span></button>
                   </mat-menu>
                 </td>
               </tr>
@@ -143,14 +155,14 @@
         </table>
       </div>
     } @else if (surveys().length > 0) {
-      <div class="min-h-0 flex-1 overflow-auto rounded-b-md border border-app-primary bg-app-surface p-4 text-center grid place-items-center">
+      <div class="min-h-0 flex-1 overflow-auto rounded-sm border border-app-border-soft bg-app-surface p-4 text-center grid place-items-center">
         <div>
           <h2 class="m-0 text-base font-semibold">No matching surveys</h2>
           <p class="mb-0 mt-1 text-sm text-app-muted">Change the status filter or search for another name.</p>
         </div>
       </div>
-    } @else {
-      <div class="min-h-0 flex-1 overflow-auto rounded-b-md border border-app-primary bg-app-surface p-4 text-center grid place-items-center">
+    } @else if (!error()) {
+      <div class="min-h-0 flex-1 overflow-auto rounded-sm border border-app-border-soft bg-app-surface p-4 text-center grid place-items-center">
         <div>
           <h2 class="m-0 text-base font-semibold">No surveys yet</h2>
           <p class="mb-0 mt-1 text-sm text-app-muted">Create your first survey. It will be saved in your Formbricks workspace.</p>

@@ -53,6 +53,16 @@ mat-icon {
 .scale mat-icon {
   color: var(--saddle-brown);
 }
+.stars > span {
+  border: 0;
+  padding: 2px 0;
+}
+.stars mat-icon {
+  color: var(--dark-slate-gray);
+  font-size: 30px;
+  width: 30px;
+  height: 30px;
+}
 .scale-labels {
   display: flex;
   justify-content: space-between;

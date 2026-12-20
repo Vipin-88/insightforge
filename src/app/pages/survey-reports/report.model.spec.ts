@@ -23,10 +23,10 @@ describe('Question reports', () => {
     expect(summarize('nps', [10]).bars).toHaveLength(11);
   });
 
-  it('shows a short text preview and skips empty responses', () => {
+  it('includes all text answers and skips empty responses', () => {
     const result = summarize('openText', [null, ' ', [], 'One', 'Two', 'Three', 'Four']);
     expect(result.answered).toBe(4);
-    expect(result.previews).toEqual(['One', 'Two', 'Three']);
+    expect(result.textAnswers).toEqual(['One', 'Two', 'Three', 'Four']);
   });
 
   it('shows unselected choices and resolves choice IDs', () => {
@@ -60,7 +60,7 @@ describe('Question reports', () => {
       columns: choices,
     });
     expect(result.rows[0].bars[0].percent).toBe(50);
-    expect(result.rows[1].bars[0]).toEqual({ label: 'Berry', count: 1, percent: 100 });
+    expect(result.rows[1].bars[1]).toEqual({ label: 'Berry', count: 1, percent: 100 });
   });
 
   it('calculates NPS including zero scores', () => {

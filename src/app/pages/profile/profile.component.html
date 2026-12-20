@@ -14,13 +14,19 @@
             {{ initials() }}
           }
         </div>
-        <h2>{{ account.name }}</h2>
-        <p>{{ account.email }}</p>
+        <div>
+          <h2>{{ account.name }}</h2>
+          <p>{{ account.email }}</p>
+        </div>
         <dl>
-          <dt>Account created</dt>
-          <dd>{{ account.createdAt | date:'mediumDate' }}</dd>
-          <dt>Last sign-in</dt>
-          <dd>{{ (account.lastSignIn | date:'medium') || 'Unavailable' }}</dd>
+          <div>
+            <dt><mat-icon>calendar_today</mat-icon>Account created</dt>
+            <dd>{{ (account.createdAt | date:'mediumDate') || 'Unavailable' }}</dd>
+          </div>
+          <div>
+            <dt><mat-icon>schedule</mat-icon>Last sign-in</dt>
+            <dd>{{ (account.lastSignIn | date:'medium') || 'Unavailable' }}</dd>
+          </div>
         </dl>
       </aside>
 
@@ -50,8 +56,8 @@
           }
           @if (profileError()) { <p class="error">{{ profileError() }}</p> }
           <div class="actions">
-            <button type="button" mat-stroked-button (click)="resetProfile()" [disabled]="profile.pristine">Reset</button>
-            <button mat-flat-button type="submit" [disabled]="profile.pristine">{{ saving() === 'profile' ? 'Saving...' : 'Save changes' }}</button>
+            <button type="button" mat-stroked-button (click)="resetProfile()" [disabled]="profile.pristine"><mat-icon>restart_alt</mat-icon>Reset</button>
+            <button mat-flat-button type="submit" [disabled]="profile.pristine"><mat-icon>save</mat-icon>{{ saving() === 'profile' ? 'Saving...' : 'Save changes' }}</button>
           </div>
         </fieldset>
       </form>
@@ -76,7 +82,7 @@
           }
           @if (passwordError()) { <p class="error">{{ passwordError() }}</p> }
           <div class="actions">
-            <button mat-flat-button type="submit" [disabled]="password.pristine">{{ saving() === 'password' ? 'Updating...' : 'Update password' }}</button>
+            <button mat-flat-button type="submit" [disabled]="password.pristine"><mat-icon>key</mat-icon>{{ saving() === 'password' ? 'Updating...' : 'Update password' }}</button>
           </div>
         </fieldset>
       </form>

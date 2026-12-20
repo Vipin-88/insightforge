@@ -220,22 +220,6 @@ button {
   }
 }
 
-/* Login form sizing follows the shared theme. */
-app-login-page {
-  --mdc-outlined-text-field-container-shape: 6px;
-  --mat-form-field-container-text-size: 0.875rem;
-  --mat-form-field-container-height: 3rem;
-  --mat-form-field-container-vertical-padding: 0.75rem;
-}
-
-app-login-page .mat-mdc-form-field-subscript-wrapper {
-  font-size: 0.75rem;
-}
-
-app-login-page .mat-mdc-progress-spinner {
-  --mdc-circular-progress-active-indicator-color: var(--midnight-blue);
-}
-
 .compact-dialog .mat-mdc-dialog-surface { position: relative; }
 .compact-dialog .modal-close {
   position: absolute;

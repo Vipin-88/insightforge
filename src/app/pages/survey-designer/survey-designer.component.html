@@ -25,21 +25,26 @@
     @if (!activeEditor() && validationErrors().length) {
       <p class="error-message">{{ validationErrors().join(" ") }}</p>
     }
-    <div class="designer-workspace" cdkDropListGroup>
+    <div class="designer-workspace flex min-h-0 flex-1 gap-4 overflow-clip pt-3" cdkDropListGroup>
       @if (isEditable()) {
-        <aside class="question-palette">
-          <h2>Question types</h2>
-          <input type="search" placeholder="Find a question type" [value]="paletteSearch()" (input)="paletteSearch.set($any($event.target).value)" />
+        <aside class="question-palette mb-1 flex flex-col rounded-sm border border-app-border-soft p-2.5">
+          <label class="palette-search flex items-center gap-2 rounded-sm border border-app-border-soft px-2 py-1.5 text-app-muted">
+            <mat-icon>search</mat-icon>
+            <input #search type="search" placeholder="Search question types" [value]="paletteSearch()" (input)="paletteSearch.set(search.value)" />
+          </label>
           @if (limitReached()) {
             <p class="limit-warning" role="status">Limit of {{ questionLimit }} questions reached. Delete a question to add another.</p>
           } @else {
             <p>Drag into position or click to append.</p>
           }
-          <div class="type-list" cdkScrollable cdkDropList cdkDropListHasAnchor [cdkDropListSortingDisabled]="true" [cdkDropListEnterPredicate]="preventPaletteDrop">
+          <div class="type-list min-h-0 min-w-0 flex-1 overflow-x-hidden overflow-y-auto overscroll-contain" cdkScrollable cdkDropList cdkDropListHasAnchor [cdkDropListSortingDisabled]="true" [cdkDropListEnterPredicate]="preventPaletteDrop">
             @for (type of filteredQuestionTypes(); track type.type) {
-              <button type="button" class="palette-item" [attr.data-group]="type.group" cdkDrag [cdkDragData]="type.type" [cdkDragDisabled]="addingDisabled()" [disabled]="addingDisabled()" (click)="startNewQuestion(type.type)">
+              <button type="button" class="palette-item" [attr.data-type]="type.type" [attr.data-group]="type.group"
+                cdkDrag [cdkDragData]="type.type" [cdkDragDisabled]="addingDisabled()"
+                [disabled]="addingDisabled()" (click)="startNewQuestion(type.type)">
                 <mat-icon>{{ type.icon }}</mat-icon>
                 <span>{{ type.label }}</span>
+                <mat-icon class="palette-grip">drag_indicator</mat-icon>
               </button>
             } @empty {
               <p>No matching question types.</p>
@@ -47,13 +52,14 @@
           </div>
         </aside>
       }
-      <div class="question-list" cdkScrollable cdkDropList (cdkDropListDropped)="dropQuestion($event)">
+      <div class="question-list min-h-0 min-w-0 flex-1 overflow-x-hidden overflow-y-auto overscroll-contain pr-1 pb-3" cdkScrollable cdkDropList (cdkDropListDropped)="dropQuestion($event)">
         @for (question of questions(); track question.id; let index = $index) {
           @if (activeEditor()?.isNew && activeEditor()?.insertionIndex === index) {
             <ng-container *ngTemplateOutlet="editorCard" />
           }
-          <article class="question-card" cdkDrag [cdkDragDisabled]="!isEditable() || !!activeEditor() || saving()">
-            @if (activeEditor()?.draft?.id === question.id && !activeEditor()?.isNew) {
+          @let editing = activeEditor()?.draft?.id === question.id && !activeEditor()?.isNew;
+          <article class="question-card" [class.editing]="editing" cdkDrag [cdkDragDisabled]="!isEditable() || !!activeEditor() || saving()">
+            @if (editing) {
               <ng-container *ngTemplateOutlet="editorCard" />
             } @else {
               @let expanded = expandedIds().includes(question.id);
@@ -70,15 +76,15 @@
                 <button type="button" class="question-code"
                   [title]="expanded ? 'Collapse question' : 'Expand question'"
                   (click)="setExpanded(question.id, !expanded)">
-                  {{ question.code || question.id }}
+                  {{ question.code || 'Q' + (index + 1) }}
                 </button>
                 <div class="question-actions">
                   @if (question.required) {
-                    <span class="required-label"><mat-icon>check</mat-icon>Required</span>
+                    <span class="required-label"><mat-icon>check_circle</mat-icon>Required</span>
                   }
-                  <strong class="type-pill">{{ questionTypeLabel(question.type) }}</strong>
+                  <app-question-type-badge [type]="question.type" />
                   @if (isEditable()) {
-                    <button mat-icon-button type="button" class="edit-action" title="Edit question" [disabled]=" !isSupportedQuestion(question.type) || !!activeEditor() || saving() " (click)="startEditingQuestion(question, index)">
+                    <button mat-icon-button type="button" class="edit-action" title="Edit question" [disabled]="!isSupportedQuestion(question.type) || !!activeEditor() || saving()" (click)="startEditingQuestion(question, index)">
                       <mat-icon>edit</mat-icon>
                     </button>
                     <button mat-icon-button type="button" class="delete-action" title="Delete question" [disabled]="!!activeEditor() || saving()" (click)="confirmQuestionDeletion(question, deleteDialog)">

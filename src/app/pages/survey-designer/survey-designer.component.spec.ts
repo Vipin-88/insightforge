@@ -1,5 +1,7 @@
 import { TestBed } from '@angular/core/testing';
-import { ActivatedRoute, Router } from '@angular/router';
+import { ActivatedRoute, provideRouter, Router } from '@angular/router';
+import { RouterTestingHarness } from '@angular/router/testing';
+import { AuthService } from '../../auth/auth.service';
 import { MatDialog } from '@angular/material/dialog';
 import { provideState, provideStore, Store } from '@ngrx/store';
 import { of } from 'rxjs';
@@ -18,6 +20,39 @@ const survey: SurveyDetails = {
     { id: 'second', type: 'openText', headline: { default: 'Second' }, required: true },
   ],
 };
+
+it('filters the palette and shows the type badge in collapsed and editing states', async () => {
+  TestBed.configureTestingModule({
+    providers: [
+      provideRouter([{ path: 'surveys/:id/edit', component: SurveyDesignerComponent }]),
+      provideStore(),
+      provideState(surveyDesignerFeature),
+      { provide: AuthService, useValue: { user: () => null } },
+      { provide: SurveyService, useValue: { getSurvey: async () => survey } },
+    ],
+  });
+  const harness = await RouterTestingHarness.create();
+  await harness.navigateByUrl('/surveys/survey/edit');
+  await harness.fixture.whenStable();
+  const root = harness.routeNativeElement!;
+  const search = root.querySelector<HTMLInputElement>('.palette-search input')!;
+  search.value = 'single choice';
+  search.dispatchEvent(new Event('input'));
+  await harness.fixture.whenStable();
+  expect(root.querySelectorAll('.palette-item')).toHaveLength(1);
+  expect(root.querySelector('.palette-item .palette-grip')).toBeTruthy();
+  expect(root.querySelector('.required-label + app-question-type-badge')?.textContent).toContain('Text');
+  expect(root.querySelector('app-question-preview')).toBeNull();
+  root.querySelector<HTMLButtonElement>('.edit-action')!.click();
+  harness.detectChanges();
+  // jsdom has no layout engine, so provide the browser's scroll method on this panel.
+  const panel = root.querySelector<HTMLElement>('.active-editor')!;
+  panel.scrollIntoView = vi.fn();
+  await vi.waitFor(() => expect(panel.scrollIntoView).toHaveBeenCalled());
+  expect(root.querySelector('.active-editor .type-pill')?.textContent).toContain('Text');
+  expect(root.querySelector('.editor-actions')?.textContent).toContain('Update');
+  expect(root.querySelector<HTMLButtonElement>('.edit-action')?.disabled).toBe(true);
+});
 
 describe('Survey designer persistence', () => {
   const updateSurvey = vi.fn();

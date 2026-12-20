@@ -1,5 +1,6 @@
 :host,
 highcharts-chart {
   display: block;
-  max-width: 760px;
+  width: 100%;
+  max-width: 960px;
 }

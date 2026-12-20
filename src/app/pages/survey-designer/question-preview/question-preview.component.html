@@ -107,7 +107,7 @@
     }
   }
   @if (["rating", "nps", "csat", "ces"].includes(question.type)) {
-    <div class="scale">
+    <div class="scale" [class.stars]="question.scale === 'star'">
       @for (value of scaleValues(); track value) {
         <span>
           @if (question.type === "nps" || question.scale === "number") {

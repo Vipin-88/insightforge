@@ -1,0 +1,13 @@
+.type-pill {
+  padding: 4px 9px;
+  border-radius: 5px;
+  font-size: 12px;
+  line-height: 16px;
+}
+
+mat-icon {
+  flex-shrink: 0;
+  width: 16px;
+  height: 16px;
+  font-size: 16px;
+}

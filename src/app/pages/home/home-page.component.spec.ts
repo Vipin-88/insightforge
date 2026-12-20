@@ -1,4 +1,6 @@
-import { Router } from '@angular/router';
+import { provideRouter, Router } from '@angular/router';
+import { TestBed } from '@angular/core/testing';
+import { AuthService } from '../../auth/auth.service';
 import { MatDialog } from '@angular/material/dialog';
 import { vi } from 'vitest';
 import { HomePageComponent } from './home-page.component';
@@ -59,6 +61,47 @@ describe('Home survey actions', () => {
       status: 'draft',
     });
     expect(navigate).toHaveBeenCalledWith(['/surveys', copy.id, 'edit'], { info: copy });
+  });
+
+  it('sorts by update date in both directions without moving undated surveys to the top', () => {
+    const older = { ...survey, id: 'older', updatedAt: '2026-12-01' };
+    const newer = { ...survey, id: 'newer', updatedAt: '2026-12-20' };
+    page.surveys.set([survey, older, newer]);
+    expect(page.sortedSurveys()).toEqual([newer, older, survey]);
+    page.toggleDateSort();
+    expect(page.sortedSurveys()).toEqual([older, newer, survey]);
+    expect(page.surveys()).toEqual([survey, older, newer]);
+  });
+
+  it('keeps sorting, search and the actions menu working together', async () => {
+    const surveys = [
+      { ...survey, name: 'Draft survey', type: 'link', updatedAt: '2026-12-01' },
+      { id: 'live', name: 'Active survey', type: 'app', status: 'inProgress', updatedAt: '2026-12-10' },
+    ];
+    TestBed.configureTestingModule({
+      providers: [
+        provideRouter([]),
+        { provide: AuthService, useValue: { user: () => null } },
+        { provide: SurveyService, useValue: { listSurveys: async () => surveys, getEnvironmentId: async () => 'env' } },
+      ],
+    });
+    const fixture = TestBed.createComponent(HomePageComponent);
+    await fixture.whenStable();
+    const root: HTMLElement = fixture.nativeElement;
+    expect(root.querySelector('.survey-name')?.textContent).toContain('Active survey');
+    root.querySelector<HTMLButtonElement>('.sort-button')!.click();
+    await fixture.whenStable();
+    expect(root.querySelector('.survey-name')?.textContent).toContain('Draft survey');
+    const search = root.querySelector<HTMLInputElement>('#survey-search')!;
+    search.value = 'Draft';
+    search.dispatchEvent(new Event('input'));
+    await fixture.whenStable();
+    expect(root.querySelectorAll('.survey-row')).toHaveLength(1);
+    root.querySelector<HTMLButtonElement>('.survey-actions-button')!.click();
+    await fixture.whenStable();
+    const menu = document.querySelector('[role="menu"]');
+    expect(menu?.textContent).toContain('Survey Designer');
+    expect(menu?.textContent).toContain('Delete survey');
   });
 
   it('opens the questionnaire directly', () => {

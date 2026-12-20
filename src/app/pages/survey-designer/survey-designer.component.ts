@@ -28,9 +28,9 @@ import { plainQuestionText } from '../../surveys/question-content';
 import { SurveyQuestion, surveyStatusLabel } from '../../surveys/survey.types';
 import { validateSkips } from '../../surveys/skip-logic';
 import { SkipRulesComponent } from './skip-rules/skip-rules.component';
+import { QuestionTypeBadgeComponent } from './question-type-badge.component';
 import { QuestionEditorComponent } from './question-editor/question-editor.component';
 import {
-  getQuestionTypeLabel,
   isSupportedQuestionType,
   questionTypes,
   QuestionType,
@@ -63,6 +63,7 @@ interface ActiveQuestionEditor {
     CdkScrollable,
     QuestionPreviewComponent,
     SkipRulesComponent,
+    QuestionTypeBadgeComponent,
     DragDropModule,
     NgTemplateOutlet,
     SurveyLayoutComponent,
@@ -110,7 +111,6 @@ export class SurveyDesignerComponent implements OnInit {
   );
 
   readonly questionText = plainQuestionText;
-  readonly questionTypeLabel = getQuestionTypeLabel;
   readonly isSupportedQuestion = isSupportedQuestionType;
   readonly preventPaletteDrop = () => false;
   readonly questionToDelete = signal<SurveyQuestion | null>(null);

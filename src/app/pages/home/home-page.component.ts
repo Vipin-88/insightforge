@@ -2,7 +2,7 @@ import { MatMenuModule } from '@angular/material/menu';
 import { MatIconModule } from '@angular/material/icon';
 import { MainHeaderComponent } from '../../shared/main-header/main-header.component';
 import { DatePipe, NgTemplateOutlet } from '@angular/common';
-import { Component, OnInit, TemplateRef, signal } from '@angular/core';
+import { Component, computed, OnInit, TemplateRef, signal } from '@angular/core';
 import { FormControl, ReactiveFormsModule, Validators } from '@angular/forms';
 import { Router, RouterLink } from '@angular/router';
 import { MatButtonModule } from '@angular/material/button';
@@ -50,9 +50,25 @@ export class HomePageComponent implements OnInit {
   readonly createError = signal('');
   readonly createNotice = signal('');
   readonly creatingSurvey = signal(false);
+  readonly tabs = [
+    { value: 'all', label: 'All' },
+    { value: 'draft', label: 'Drafts' },
+    { value: 'active', label: 'In Field' },
+  ] as const;
   readonly surveyFilter = signal<'all' | 'draft' | 'active'>('all');
   readonly searchText = signal('');
   readonly surveys = signal<SurveySummary[]>([]);
+  readonly newestFirst = signal(true);
+  readonly sortedSurveys = computed(() => {
+    const direction = this.newestFirst() ? -1 : 1;
+    return [...this.surveys()].sort((a, b) => {
+      const first = Date.parse(a.updatedAt ?? '');
+      const second = Date.parse(b.updatedAt ?? '');
+      if (Number.isNaN(first)) return Number.isNaN(second) ? 0 : 1;
+      if (Number.isNaN(second)) return -1;
+      return direction * (first - second);
+    });
+  });
   readonly environmentId = signal('');
   readonly loadingSurveys = signal(true);
   readonly surveyName = new FormControl('', {
@@ -67,6 +83,10 @@ export class HomePageComponent implements OnInit {
     private readonly router: Router,
     private readonly dialog: MatDialog,
   ) {}
+
+  toggleDateSort(): void {
+    this.newestFirst.update(value => !value);
+  }
 
   openSurvey(surveyId: string): void {
     const survey = this.surveys().find((item) => item.id === surveyId);

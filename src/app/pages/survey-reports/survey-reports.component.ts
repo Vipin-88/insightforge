@@ -15,6 +15,7 @@ import { ApiError } from '../../services/api-response.types';
 import { SurveyService } from '../../surveys/survey.service';
 import { canViewReports, SurveyDetails, SurveyResponse } from '../../surveys/survey.types';
 import { responseAnswers, summarizeQuestion } from './report.model';
+import { MatrixChartComponent } from './matrix-chart.component';
 import { AnswerChartComponent } from './answer-chart.component';
 import { downloadCsv, responseCsv, summaryCsv } from './report-export';
 
@@ -22,6 +23,7 @@ import { downloadCsv, responseCsv, summaryCsv } from './report-export';
   selector: 'app-survey-reports',
   imports: [
     AnswerChartComponent,
+    MatrixChartComponent,
     SurveyLayoutComponent,
     DatePipe,
     NgTemplateOutlet,
@@ -51,17 +53,19 @@ export class SurveyReportsComponent implements OnInit {
   readonly completionRate = computed(() =>
     this.total() ? Math.round((this.completed() * 100) / this.total()) : 0,
   );
-  readonly summaries = computed(() =>
+  private readonly allSummaries = computed(() =>
     (this.survey()?.questions ?? [])
-      .map((question, index) => ({ question, number: index + 1 }))
-      .filter(({ question }) => question.type !== 'openText')
-      .map(({ question, number }) => ({
-        number,
+      .map((question, index) => ({
+        number: index + 1,
+        isText: question.type === 'openText',
         ...summarizeQuestion(question, this.responses()),
       })),
   );
+  readonly summaries = computed(() =>
+    this.allSummaries().filter(question => !question.isText || this.showTables()),
+  );
   readonly hasTables = computed(() =>
-    this.summaries().some(question => question.bars.length > 0 || question.rows.length > 0),
+    this.allSummaries().some(question => question.isText || question.bars.length > 0 || question.rows.length > 0),
   );
   readonly visibleResponses = computed(() => {
     const start = this.page() * this.pageSize;
@@ -72,11 +76,6 @@ export class SurveyReportsComponent implements OnInit {
         answers: responseAnswers(item, this.survey()?.questions ?? []),
       }));
   });
-
-  canChart(question: ReturnType<typeof summarizeQuestion>): boolean {
-    return question.bars.length > 1 && question.pictures.size === 0 &&
-      question.bars.every(bar => bar.label.length <= 24);
-  }
 
   exportReport(): void {
     const survey = this.survey();

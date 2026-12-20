@@ -14,12 +14,12 @@ import { ReactiveFormsModule } from '@angular/forms';
 import { MatButtonModule } from '@angular/material/button';
 import { MatIconModule } from '@angular/material/icon';
 import { QuestionDraft, QuestionErrors } from '../question-editor.model';
-import { getQuestionTypeLabel } from '../../../surveys/question-catalog';
+import { QuestionTypeBadgeComponent } from '../question-type-badge.component';
 import { QuestionOptionsComponent } from '../question-options/question-options.component';
 
 @Component({
   selector: 'app-question-editor',
-  imports: [ReactiveFormsModule, MatButtonModule, MatIconModule, QuestionOptionsComponent],
+  imports: [ReactiveFormsModule, MatButtonModule, MatIconModule, QuestionOptionsComponent, QuestionTypeBadgeComponent],
   templateUrl: './question-editor.component.html',
   styleUrl: './question-editor.component.css',
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -34,7 +34,6 @@ export class QuestionEditorComponent implements OnInit {
   readonly saveRequested = output<void>();
   readonly cancelRequested = output<void>();
   readonly deleteRequested = output<void>();
-  readonly typeLabel = computed(() => getQuestionTypeLabel(this.draft().type));
   readonly ratingRanges = computed(() =>
     this.draft().type === 'csat' ? [5] : this.draft().type === 'ces' ? [5, 7] : [3, 4, 5, 6, 7, 10],
   );

@@ -9,6 +9,10 @@
   padding-bottom: 8px;
   border-bottom: 1px solid var(--light-gray);
 }
+.editor-label {
+  flex: 1;
+  overflow-wrap: anywhere;
+}
 .editor-actions {
   display: flex;
   align-items: center;
@@ -48,11 +52,6 @@ select {
 textarea {
   resize: vertical;
   field-sizing: content;
-}
-input:focus,
-textarea:focus,
-select:focus {
-  outline-color: var(--midnight-blue);
 }
 input[type='checkbox'] {
   accent-color: var(--midnight-blue);
@@ -112,10 +111,7 @@ app-question-options {
     grid-template-columns: 1fr;
   }
   .editor-actions { margin-left: auto; gap: 4px; flex-wrap: wrap; justify-content: flex-end; }
-  .editor-heading {
-    align-items: flex-start;
-    flex-direction: column;
-  }
+  .editor-heading { flex-wrap: wrap; gap: 8px; }
   .contact-field {
     grid-template-columns: 1fr;
   }

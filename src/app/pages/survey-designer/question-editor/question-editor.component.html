@@ -1,5 +1,6 @@
 <div class="editor-heading">
-  <strong class="type-pill">{{ typeLabel() }}</strong>
+  <strong class="editor-label">{{ draft().code || (isNew() ? 'New question' : 'Question') }}</strong>
+  <app-question-type-badge [type]="draft().type" />
   <div class="editor-actions">
     <button mat-flat-button type="button" [disabled]="saving()" (click)="save()">
       {{ saving() ? "Saving..." : isNew() ? "Save" : "Update" }}

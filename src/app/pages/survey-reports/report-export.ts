@@ -44,6 +44,10 @@ export function summaryCsv(
   ];
   for (const question of questions) {
     const details = [question.title, question.type, question.answered];
+    if (question.textAnswers.length) {
+      for (const answer of question.textAnswers) rows.push([...details, '', answer, '', '', '']);
+      continue;
+    }
     const groups = question.rows.length ? question.rows : [{ label: '', bars: question.bars }];
     for (const group of groups) {
       if (!group.bars.length) rows.push([...details, group.label, '', '', '', question.note]);

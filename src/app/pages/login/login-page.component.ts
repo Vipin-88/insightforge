@@ -27,6 +27,7 @@ import { ApiError } from '../../services/api-response.types';
     MatIconModule,
   ],
   templateUrl: './login-page.component.html',
+  styleUrl: './login-page.component.css',
 })
 export class LoginPageComponent {
   private readonly emailInput = viewChild<ElementRef<HTMLInputElement>>('emailInput');

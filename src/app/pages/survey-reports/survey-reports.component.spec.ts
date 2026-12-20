@@ -206,10 +206,14 @@ describe('Survey publishing and reports', () => {
     expect(root.querySelector('.question-heading')?.textContent).toContain('Q2');
     expect(root.querySelector('.answered + .type-pill')?.textContent).toBe('Rating');
     expect(root.textContent).not.toContain('Choose a score');
-    expect(root.querySelector('app-answer-chart + h2')?.textContent).toBe('Question text: Score');
+    expect(root.querySelector('app-answer-chart + .question-caption h2')?.textContent).toBe('Question text: Score');
     expect(root.querySelector('h2 + .insight')?.textContent).toContain('Report insight: Average');
     expect(root.querySelector('.sub-header .totals')?.textContent).toContain('Completion rate');
     expect(root.querySelector('.completion')).toBeNull();
+    root.querySelector<HTMLInputElement>('.table-toggle input')!.click();
+    await harness.fixture.whenStable();
+    expect(root.querySelector('table td')?.textContent).toBe('Easy to use');
+    expect(root.querySelector('app-answer-chart')).toBeNull();
     root.querySelector<HTMLButtonElement>('.report-views button:last-child')!.click();
     await harness.fixture.whenStable();
     expect(root.textContent).toContain('Any feedback?');
@@ -232,7 +236,7 @@ describe('Survey publishing and reports', () => {
     expect(page.summaries()[0].bars[0]).toEqual({ label: '0', count: 1, percent: 9 });
     const root = harness.routeNativeElement!;
     expect(root.querySelector('app-answer-chart')).toBeTruthy();
-    const toggle = root.querySelector<HTMLButtonElement>('.summary-tools button')!;
+    const toggle = root.querySelector<HTMLInputElement>('.table-toggle input')!;
     toggle.click();
     await harness.fixture.whenStable();
     expect(root.querySelector('app-answer-chart')).toBeNull();
@@ -242,7 +246,7 @@ describe('Survey publishing and reports', () => {
     toggle.click();
     await harness.fixture.whenStable();
     expect(root.querySelector('app-answer-chart')).toBeTruthy();
-    root.querySelector<HTMLButtonElement>('.sub-header .report-views button:last-child')!.click();
+    root.querySelector<HTMLButtonElement>('.report-views button:last-child')!.click();
     await harness.fixture.whenStable();
     expect(root.querySelectorAll('details').length).toBe(10);
     root.querySelector<HTMLButtonElement>('footer button:last-child')!.click();
