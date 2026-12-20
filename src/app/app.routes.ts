@@ -31,12 +31,8 @@ export const routes: Routes = [
   },
   {
     path: 'surveys/:id/preview',
-    title: 'Survey preview | InsightForge',
-    canActivate: [authGuard],
-    loadComponent: () =>
-      import('./pages/survey-preview/survey-preview.component').then(
-        (page) => page.SurveyPreviewComponent,
-      ),
+    pathMatch: 'full',
+    redirectTo: 'surveys/:id/edit',
   },
   {
     path: 'profile',

@@ -9,7 +9,6 @@ import { ToastService } from '../../services/toast.service';
 import { SurveyPublishComponent } from '../survey-publish/survey-publish.component';
 import { SurveyService } from '../../surveys/survey.service';
 import { SurveyReportsComponent } from './survey-reports.component';
-import { SurveyPreviewComponent } from '../survey-preview/survey-preview.component';
 
 const survey = {
   id: 'test',
@@ -35,7 +34,6 @@ describe('Survey publishing and reports', () => {
         provideHighcharts(),
         provideRouter([
           { path: 'surveys/:id/reports', component: SurveyReportsComponent },
-          { path: 'surveys/:id/preview', component: SurveyPreviewComponent },
           { path: 'surveys/:id/publish', component: SurveyPublishComponent },
         ]),
         { provide: AuthService, useValue: { user: () => null } },
@@ -99,14 +97,13 @@ describe('Survey publishing and reports', () => {
     expect(harness.routeNativeElement?.querySelector('.loading-content')).toBeNull();
   });
 
-  it('previews saved questions without sending responses or activating the survey', async () => {
+  it('links directly back to the designer for draft review', async () => {
     getSurvey.mockResolvedValue({ ...survey, status: 'draft' });
-    await harness.navigateByUrl('/surveys/test/preview');
+    await harness.navigateByUrl('/surveys/test/publish');
     await harness.fixture.whenStable();
     const root = harness.routeNativeElement!;
-    expect(root.querySelector('main')?.textContent).toContain('Score');
-    expect(root.querySelector('app-question-preview')).toBeTruthy();
-    expect(root.querySelector('.sub-header a[href$="/publish"]')).toBeTruthy();
+    expect(root.querySelector('main a[href="/surveys/test/edit"]')).toBeTruthy();
+    expect(root.querySelector('a[href$="/preview"]')).toBeNull();
     expect(publishSurvey).not.toHaveBeenCalled();
     expect(updateSurvey).not.toHaveBeenCalled();
   });

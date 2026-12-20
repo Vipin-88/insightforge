@@ -43,8 +43,8 @@
           } @else {
             <p>Add at least one question before activating this survey.</p>
           }
-          <a mat-stroked-button [info]="survey()" [routerLink]="['/surveys', surveyId, 'preview']">
-            <mat-icon>visibility</mat-icon>Preview survey
+          <a mat-stroked-button [info]="survey()" [routerLink]="['/surveys', surveyId, 'edit']">
+            <mat-icon>edit_note</mat-icon>Review questions
           </a>
         } @else {
           <h2>Share your survey</h2>

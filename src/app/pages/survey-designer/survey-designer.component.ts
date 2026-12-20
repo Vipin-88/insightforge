@@ -291,9 +291,9 @@ export class SurveyDesignerComponent implements OnInit {
     return confirmed === true;
   }
 
-  goToPreview(): void {
+  goToPublish(): void {
     if (!this.activeEditor() && !this.saving())
-      void this.router.navigate(['/surveys', this.surveyId, 'preview'], { info: this.survey() });
+      void this.router.navigate(['/surveys', this.surveyId, 'publish'], { info: this.survey() });
   }
 
   async saveSkipRules(question: SurveyQuestion): Promise<void> {
