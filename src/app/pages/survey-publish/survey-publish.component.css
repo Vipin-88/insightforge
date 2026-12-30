@@ -1,0 +1,155 @@
+main {
+  min-height: 0;
+  overflow: auto;
+  padding-bottom: 16px;
+  font-size: 14px;
+}
+
+.survey-meta,
+.actions,
+.survey-meta span,
+.trigger {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.survey-meta {
+  flex-wrap: wrap;
+  gap: 12px 0;
+  padding: 12px 0;
+  border-bottom: 1px solid var(--light-gray);
+  font-weight: 600;
+}
+
+.survey-meta span {
+  padding-right: 16px;
+}
+
+.survey-meta span + span {
+  border-left: 1px solid var(--light-gray);
+  padding-left: 16px;
+}
+
+.survey-meta a {
+  margin-left: auto;
+}
+
+.survey-meta span mat-icon,
+.trigger mat-icon {
+  width: 20px;
+  height: 20px;
+  font-size: 20px;
+}
+
+.status mat-icon {
+  color: var(--saddle-brown);
+}
+
+.status.active mat-icon {
+  color: var(--dark-green);
+}
+
+h2 {
+  margin: 24px 0 6px;
+  font-size: 21px;
+  font-weight: 700;
+}
+
+p {
+  color: var(--dim-gray);
+  line-height: 22px;
+}
+
+h3,
+label {
+  display: block;
+  margin: 20px 0 8px;
+  font-weight: 700;
+}
+
+.guide {
+  color: var(--midnight-blue);
+  font-weight: 700;
+  text-decoration: underline;
+}
+
+code,
+strong {
+  overflow-wrap: anywhere;
+}
+
+.trigger {
+  margin: 6px 0;
+}
+
+.trigger mat-icon {
+  color: var(--teal);
+}
+
+.actions {
+  flex-wrap: wrap;
+  margin-top: 16px;
+}
+
+.link-actions {
+  max-width: 960px;
+  margin-top: 0;
+}
+
+input {
+  flex: 1 1 320px;
+  min-width: 0;
+  height: var(--action-height);
+  padding: 0 10px;
+  border: 1px solid var(--light-gray);
+  border-radius: 4px;
+  background: var(--white);
+  cursor: text;
+  transition: border-color 160ms, box-shadow 160ms;
+}
+
+input:focus {
+  outline: none;
+  border-color: var(--midnight-blue);
+  box-shadow: 0 0 0 2px var(--lavender);
+}
+
+.review {
+  margin-top: 16px;
+}
+
+main :is(a, button).mat-mdc-button-base {
+  transition: box-shadow 160ms, transform 160ms;
+}
+
+main :is(a, button).mat-mdc-button-base:hover:not(:disabled) {
+  box-shadow: 0 2px 6px #19197020;
+}
+
+main :is(a, button).mat-mdc-button-base:active:not(:disabled) {
+  transform: translateY(1px);
+}
+
+.error {
+  margin: 12px 0;
+  color: var(--firebrick);
+}
+
+@media (max-width: 760px) {
+  .survey-meta span {
+    padding-right: 8px;
+  }
+
+  .survey-meta span + span {
+    padding-left: 8px;
+  }
+
+  .survey-meta a {
+    margin-left: 0;
+  }
+
+  .link-actions input {
+    flex-basis: 100%;
+  }
+}

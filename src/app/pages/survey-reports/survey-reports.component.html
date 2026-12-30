@@ -1,0 +1,185 @@
+<app-survey-layout class="reports-layout" [loading]="loading() && !hasResults()" loadingMessage="Loading survey results..." [survey]="survey()">
+  <div surveyActions>
+    @if (total()) {
+      <section class="totals">
+        <span>Total responses: <strong>{{ total() }}</strong></span>
+        <span>Completed: <strong>{{ completed() }}</strong></span>
+        <span>Partial: <strong>{{ total() - completed() }}</strong></span>
+        <span>Completion rate: <strong>{{ completionRate() }}%</strong></span>
+      </section>
+    }
+  </div>
+
+  @let loadedSurvey = survey();
+  @if (hasResults() && loadedSurvey && canViewReports(loadedSurvey)) {
+    <div class="report-actions">
+      @if (total()) {
+        @if (tab() === 'summary' && (summaries().length > 1 || hasTables())) {
+          <div class="summary-tools">
+            @if (summaries().length > 1) {
+              <label for="jump-question">Jump to question:</label>
+              <select id="jump-question" #questionList (change)="jumpToQuestion(questionList)">
+                <option value="" disabled selected>Select a question</option>
+                @for (question of summaries(); track question.id) {
+                  <option [value]="'result-' + question.number">Q{{ question.number }} &middot; {{ question.title }}</option>
+                }
+              </select>
+            }
+            @if (hasTables()) {
+              <label class="table-toggle">
+                <input type="checkbox" #tables [checked]="showTables()" (change)="showTables.set(tables.checked)">
+                Show tables
+              </label>
+            }
+          </div>
+        }
+        <button mat-icon-button type="button" [title]="'Download ' + tab() + ' CSV'" (click)="exportReport()" [disabled]="loading()">
+          <mat-icon>download</mat-icon>
+        </button>
+        <div class="report-views">
+          <button type="button" [class.active]="tab() === 'summary'" (click)="tab.set('summary')">Summary</button>
+          <button type="button" [class.active]="tab() === 'responses'" (click)="tab.set('responses')">Responses ({{ total() }})</button>
+        </div>
+      }
+      <button mat-button type="button" (click)="loadReports()" [disabled]="loading()">
+        <mat-icon>refresh</mat-icon>Refresh
+      </button>
+    </div>
+  }
+  @if (error()) {
+    <div class="py-4">
+      <p class="report-error mb-2">{{ error() }}</p>
+      <button mat-stroked-button (click)="loadReports()">Try again</button>
+    </div>
+  }
+  @if (hasResults() && survey(); as current) {
+    @if (!canViewReports(current)) {
+      <p class="py-4">Reports will be available after activation.</p>
+    } @else if (!total()) {
+      <div class="empty">
+        <mat-icon>bar_chart</mat-icon>
+        <h2>No responses yet</h2>
+        <p>Results will appear here when someone responds.</p>
+        @if (current.type === 'link' && current.status === 'inProgress') {
+          <a mat-flat-button [info]="current" [routerLink]="['/surveys', current.id, 'publish']">Share survey</a>
+        }
+      </div>
+    } @else {
+      <main>
+        @if (tab() === 'summary') {
+          @for (question of summaries(); track question.id) {
+            <section class="result" [id]="'result-' + question.number">
+              <div class="question-heading">
+                <mat-icon>{{ question.icon }}</mat-icon>
+                <span>Q{{ question.number }}</span>
+                <span class="answered">{{ question.answered }} of {{ total() }} {{ question.isStatement ? 'interactions recorded' : 'answered' }}</span>
+                <strong class="type-pill">{{ question.type }}</strong>
+              </div>
+              @if (!question.answered) {
+                <p>{{ question.isStatement ? 'No interactions recorded.' : 'No answers yet.' }}</p>
+              }
+              @for (preview of question.previews; track $index) {
+                <div class="preview">{{ preview }}</div>
+              }
+              @if (question.textAnswers.length) {
+                <table>
+                  <thead><tr><th>Answer</th></tr></thead>
+                  <tbody>
+                    @for (answer of question.textAnswers; track $index) {
+                      <tr><td class="whitespace-pre-wrap [overflow-wrap:anywhere]">{{ answer }}</td></tr>
+                    }
+                  </tbody>
+                </table>
+              } @else if (showTables() && question.bars.length) {
+                <ng-container *ngTemplateOutlet="answerTable; context: { $implicit: question.bars, pictures: question.pictures }" />
+              } @else if (question.bars.length && !question.pictures.size) {
+                <app-answer-chart [bars]="question.bars" />
+              } @else {
+                @for (bar of question.bars; track bar.label) {
+                  <ng-container *ngTemplateOutlet="answerBar; context: { $implicit: bar, picture: question.pictures.get(bar.label) }" />
+                }
+              }
+              @if (showTables()) {
+                @for (row of question.rows; track row.label) {
+                  <h3>{{ row.label }}</h3>
+                  <ng-container *ngTemplateOutlet="answerTable; context: { $implicit: row.bars }" />
+                }
+              } @else if (question.rows.length) {
+                <app-matrix-chart [rows]="question.rows" />
+              }
+              <div class="question-caption mt-2.5 flex flex-wrap items-center gap-x-4 gap-y-2 border-t border-app-border-soft pt-2.5">
+                <h2><strong>Question text:</strong> {{ question.title }}</h2>
+                @if (question.note) {
+                  <p class="insight"><strong>Report insight:</strong> {{ question.note }}</p>
+                }
+              </div>
+            </section>
+          } @empty {
+            <p class="py-4">{{ hasTables() ? 'Select Show tables to read text answers.' : 'No questions to summarize.' }}</p>
+          }
+        } @else {
+          @for (item of visibleResponses(); track item.id; let index = $index) {
+            <details>
+              <summary>
+                Response {{ page() * pageSize + index + 1 }}
+                <span [class]="item.finished ? 'complete' : 'partial'">{{ item.finished ? 'Completed' : 'Partial' }}</span>
+                <time>{{ item.createdAt | date:'medium' }}</time>
+              </summary>
+              <p>Last updated {{ item.updatedAt | date:'medium' }}</p>
+              @for (field of item.answers; track field.id) {
+                <h3>{{ field.label }}</h3>
+                <div class="answer">{{ field.answer }}</div>
+              } @empty {
+                <p>No answers recorded.</p>
+              }
+            </details>
+          }
+        }
+      </main>
+      @if (tab() === 'responses' && total() > pageSize) {
+        <footer class="mt-3">
+          <button mat-stroked-button [disabled]="page() === 0" (click)="page.set(page() - 1)">Previous</button>
+          Page {{ page() + 1 }}
+          <button mat-stroked-button [disabled]="(page() + 1) * pageSize >= total()" (click)="page.set(page() + 1)">Next</button>
+        </footer>
+      }
+    }
+  }
+</app-survey-layout>
+
+<ng-template #answerTable let-bars let-pictures="pictures">
+  <table>
+    <thead>
+      <tr><th>Answer</th><th>Count</th><th>Percentage</th></tr>
+    </thead>
+    <tbody>
+      @for (bar of bars; track bar.label) {
+        <tr>
+          <td>
+            <span class="bar-label">
+              @if (pictures?.get(bar.label); as picture) {
+                <img [src]="picture" alt="" loading="lazy" referrerpolicy="no-referrer" />
+              }
+              {{ bar.label }}
+            </span>
+          </td>
+          <td>{{ bar.count }}</td>
+          <td>{{ bar.percent }}%</td>
+        </tr>
+      }
+    </tbody>
+  </table>
+</ng-template>
+
+<ng-template #answerBar let-bar let-picture="picture">
+  <div class="bar-row">
+    <span class="bar-label">
+      @if (picture) {
+        <img [src]="picture" alt="" loading="lazy" referrerpolicy="no-referrer" />
+      }
+      {{ bar.label }}
+    </span>
+    <div class="track"><div [style.width.%]="bar.percent"></div></div>
+    <strong>{{ bar.count }} ({{ bar.percent }}%)</strong>
+  </div>
+</ng-template>

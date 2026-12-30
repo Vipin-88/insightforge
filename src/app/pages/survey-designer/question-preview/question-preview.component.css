@@ -1,0 +1,118 @@
+:host {
+  display: block;
+  font-size: 13px;
+  color: var(--dim-gray);
+}
+p {
+  overflow-wrap: anywhere;
+}
+mat-icon {
+  color: var(--teal);
+  flex-shrink: 0;
+}
+.answer-placeholder,
+.choice {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 4px 0;
+  overflow-wrap: anywhere;
+}
+.answer-placeholder {
+  border-bottom: 1px solid var(--light-gray);
+}
+.long-answer {
+  min-height: 44px;
+  align-items: flex-start;
+}
+.pictures {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+.pictures img {
+  width: 140px;
+  height: 100px;
+  object-fit: contain;
+  border: 1px solid var(--light-gray);
+  border-radius: 4px;
+}
+.scale {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.scale > span {
+  display: grid;
+  place-items: center;
+  border: 1px solid var(--light-gray);
+  border-radius: 4px;
+  padding: 8px;
+  min-width: 36px;
+}
+.scale mat-icon {
+  color: var(--saddle-brown);
+}
+.stars > span {
+  border: 0;
+  padding: 2px 0;
+}
+.stars mat-icon {
+  color: var(--dark-slate-gray);
+  font-size: 30px;
+  width: 30px;
+  height: 30px;
+}
+.scale-labels {
+  display: flex;
+  justify-content: space-between;
+  margin-top: 8px;
+  gap: 16px;
+}
+.matrix-scroll {
+  overflow-x: auto;
+}
+:host-context(.cdk-drag-preview) .matrix-scroll {
+  overflow: clip;
+}
+table {
+  border-collapse: collapse;
+  width: 100%;
+}
+th,
+td {
+  padding: 10px;
+  border: 1px solid var(--light-gray);
+  text-align: center;
+}
+th {
+  color: var(--black);
+  font-weight: 700;
+}
+.upload-preview {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  padding: 20px;
+  border: 1px dashed var(--teal);
+  border-radius: 4px;
+}
+.contact-preview {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+}
+.statement-button {
+  display: inline-block;
+  padding: 8px 16px;
+  background: var(--midnight-blue);
+  color: var(--white);
+  border-radius: 4px;
+  font-weight: 700;
+}
+@media (max-width: 760px) {
+  .contact-preview {
+    grid-template-columns: 1fr;
+  }
+}

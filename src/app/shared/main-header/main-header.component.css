@@ -1,0 +1,58 @@
+:host {
+  display: block;
+  position: sticky;
+  top: 0;
+  z-index: 10;
+  flex-shrink: 0;
+}
+
+header [mat-icon-button] {
+  --mat-icon-button-icon-color: var(--white);
+  --mat-icon-button-state-layer-size: var(--action-height);
+  --mat-icon-button-icon-size: 18px;
+}
+
+header [mat-icon-button] mat-icon {
+  width: 18px;
+  height: 18px;
+  font-size: 18px;
+}
+
+.header-layout {
+  display: flex;
+  justify-content: space-between;
+  gap: 16px;
+}
+.header-account {
+  justify-self: end;
+  min-width: 0;
+}
+.profile-link {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+  min-height: 32px;
+  color: var(--white);
+  font-size: 14px;
+  font-weight: 700;
+  text-decoration: none;
+}
+.profile-link:hover span { text-decoration: underline; }
+.profile-link mat-icon { flex-shrink: 0; }
+.profile-link span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+@media (max-width: 760px) {
+  .brand-name {
+    display: none;
+  }
+  .profile-link span {
+    display: none;
+  }
+  .header-layout {
+    gap: 8px;
+  }
+}

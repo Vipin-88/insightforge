@@ -1,0 +1,159 @@
+<app-survey-layout [loading]="loading()" loadingMessage="Loading questions..." [survey]="survey()">
+  <div surveyActions>
+    @if (survey(); as currentSurvey) {
+      @if (isEditable() || currentSurvey.status === "inProgress") {
+        <button mat-flat-button type="button" [disabled]="saving() || !!activeEditor()" (click)="goToPublish()">
+          Next
+          <mat-icon>arrow_forward</mat-icon>
+        </button>
+      }
+    }
+  </div>
+  @if (!loading() && !survey()) {
+    <p class="error-message">{{ error() }}</p>
+    <button mat-stroked-button type="button" (click)="loadSurvey()">Try again</button>
+  } @else if (!loading() && survey(); as currentSurvey) {
+    @if (!isEditable()) {
+      <p class="notice">Status: {{ surveyStatus(currentSurvey.status) }}. Questions are read-only here.</p>
+    }
+    @if (error()) {
+      <p class="error-message">{{ error() }}</p>
+    }
+    @if (notice()) {
+      <p class="notice">{{ notice() }}</p>
+    }
+    @if (!activeEditor() && validationErrors().length) {
+      <p class="error-message">{{ validationErrors().join(" ") }}</p>
+    }
+    <div class="designer-workspace flex min-h-0 flex-1 gap-4 overflow-clip pt-3" cdkDropListGroup>
+      @if (isEditable()) {
+        <aside class="question-palette mb-1 flex flex-col rounded-sm border border-app-border-soft p-2.5">
+          <label class="palette-search flex items-center gap-2 rounded-sm border border-app-border-soft px-2 py-1.5 text-app-muted">
+            <mat-icon>search</mat-icon>
+            <input #search type="search" placeholder="Search question types" [value]="paletteSearch()" (input)="paletteSearch.set(search.value)" />
+          </label>
+          @if (limitReached()) {
+            <p class="limit-warning" role="status">Limit of {{ questionLimit }} questions reached. Delete a question to add another.</p>
+          } @else {
+            <p>Drag into position or click to append.</p>
+          }
+          <div class="type-list min-h-0 min-w-0 flex-1 overflow-x-hidden overflow-y-auto overscroll-contain" cdkScrollable cdkDropList cdkDropListHasAnchor [cdkDropListSortingDisabled]="true" [cdkDropListEnterPredicate]="preventPaletteDrop">
+            @for (type of filteredQuestionTypes(); track type.type) {
+              <button type="button" class="palette-item" [attr.data-type]="type.type" [attr.data-group]="type.group"
+                cdkDrag [cdkDragData]="type.type" [cdkDragDisabled]="addingDisabled()"
+                [disabled]="addingDisabled()" (click)="startNewQuestion(type.type)">
+                <mat-icon>{{ type.icon }}</mat-icon>
+                <span>{{ type.label }}</span>
+                <mat-icon class="palette-grip">drag_indicator</mat-icon>
+              </button>
+            } @empty {
+              <p>No matching question types.</p>
+            }
+          </div>
+        </aside>
+      }
+      <div class="question-list min-h-0 min-w-0 flex-1 overflow-x-hidden overflow-y-auto overscroll-contain pr-1 pb-3" cdkScrollable cdkDropList (cdkDropListDropped)="dropQuestion($event)">
+        @for (question of questions(); track question.id; let index = $index) {
+          @if (activeEditor()?.isNew && activeEditor()?.insertionIndex === index) {
+            <ng-container *ngTemplateOutlet="editorCard" />
+          }
+          @let editing = activeEditor()?.draft?.id === question.id && !activeEditor()?.isNew;
+          <article class="question-card" [class.editing]="editing" cdkDrag [cdkDragDisabled]="!isEditable() || !!activeEditor() || saving()">
+            @if (editing) {
+              <ng-container *ngTemplateOutlet="editorCard" />
+            } @else {
+              @let expanded = expandedIds().includes(question.id);
+              <div class="card-header">
+                @if (isEditable()) {
+                  <button type="button" class="drag-handle" cdkDragHandle
+                    title="Drag to reorder or use the up and down arrow keys"
+                    [disabled]="questions().length < 2 || !!activeEditor() || saving()"
+                    (keydown.arrowup)="$event.preventDefault(); reorderQuestion(index, index - 1)"
+                    (keydown.arrowdown)="$event.preventDefault(); reorderQuestion(index, index + 1)">
+                    <mat-icon>drag_indicator</mat-icon>
+                  </button>
+                }
+                <button type="button" class="question-code"
+                  [title]="expanded ? 'Collapse question' : 'Expand question'"
+                  (click)="setExpanded(question.id, !expanded)">
+                  {{ question.code || 'Q' + (index + 1) }}
+                </button>
+                <div class="question-actions">
+                  @if (question.required) {
+                    <span class="required-label"><mat-icon>check_circle</mat-icon>Required</span>
+                  }
+                  <app-question-type-badge [type]="question.type" />
+                  @if (isEditable()) {
+                    <button mat-icon-button type="button" class="edit-action" title="Edit question" [disabled]="!isSupportedQuestion(question.type) || !!activeEditor() || saving()" (click)="startEditingQuestion(question, index)">
+                      <mat-icon>edit</mat-icon>
+                    </button>
+                    <button mat-icon-button type="button" class="delete-action" title="Delete question" [disabled]="!!activeEditor() || saving()" (click)="confirmQuestionDeletion(question, deleteDialog)">
+                      <mat-icon>delete_outline</mat-icon>
+                    </button>
+                  }
+                </div>
+              </div>
+              @if (expanded) {
+                <div class="question-headline">
+                  {{ questionText(question.headline) || "Untitled question" }}
+                </div>
+                <app-question-preview [question]="question" />
+                @if (isEditable()) {
+                  <app-skip-rules [question]="question" [destinations]="questions().slice(index + 1)"
+                    [disabled]="saving() || !!activeEditor()" (changed)="saveSkipRules($event)" />
+                }
+              }
+            }
+          </article>
+        }
+        @if (activeEditor()?.isNew && activeEditor()?.insertionIndex === questions().length) {
+          <ng-container *ngTemplateOutlet="editorCard" />
+        }
+        @if (!questions().length && !activeEditor()) {
+          <div class="empty-questionnaire">
+            Drag a question type here to start your questionnaire.
+          </div>
+        }
+      </div>
+    </div>
+  }
+</app-survey-layout>
+
+<ng-template #editorCard>
+  @if (activeEditor(); as editor) {
+    <div #editorPanel class="active-editor">
+      <app-question-editor [draft]="editor.draft" [isNew]="editor.isNew" [saving]="saving()" [errors]="validationErrors()" [codeError]="codeError()" (draftChanged)="updateQuestionDraft($event)" (saveRequested)="saveQuestion()" (cancelRequested)="cancelQuestionEdit()" (deleteRequested)="deleteEditedQuestion(deleteDialog)" />
+    </div>
+  }
+</ng-template>
+
+<ng-template #deleteDialog>
+  <button mat-icon-button type="button" class="modal-close" title="Close" mat-dialog-close>
+    <mat-icon>close</mat-icon>
+  </button>
+  <h2 mat-dialog-title>Delete question?</h2>
+  <mat-dialog-content>
+    <p>{{ questionText(questionToDelete()?.headline) || "This unsaved question" }}</p>
+    <p>This removes the question from your questionnaire.</p>
+  </mat-dialog-content>
+  <mat-dialog-actions align="end" class="gap-2">
+    <button type="button" class="sign-out-cancel-button" mat-dialog-close>Cancel</button>
+    <button mat-flat-button type="button" class="danger-action" [mat-dialog-close]="true">
+      Delete question
+    </button>
+  </mat-dialog-actions>
+</ng-template>
+
+<ng-template #leaveDialog>
+  <button mat-icon-button type="button" class="modal-close" title="Close" mat-dialog-close>
+    <mat-icon>close</mat-icon>
+  </button>
+  <h2 mat-dialog-title>Discard this edit?</h2>
+  <mat-dialog-content>Your current question has not been saved.</mat-dialog-content>
+  <mat-dialog-actions align="end" class="gap-2">
+    <button type="button" class="sign-out-cancel-button" mat-dialog-close>Keep editing</button>
+    <button mat-flat-button type="button" class="danger-action" [mat-dialog-close]="true">
+      Discard and leave
+    </button>
+  </mat-dialog-actions>
+</ng-template>

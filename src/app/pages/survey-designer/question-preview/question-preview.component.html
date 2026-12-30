@@ -1,0 +1,142 @@
+@if (draft(); as question) {
+  @if (question.description) {
+    <p>{{ plainText(question.description) }}</p>
+  }
+  @switch (question.type) {
+    @case ("openText") {
+      <div class="answer-placeholder" [class.long-answer]="question.longAnswer">
+        {{ question.placeholder || "Respondent enters a " + question.inputType + " answer" }}
+      </div>
+    }
+    @case ("multipleChoiceSingle") {
+      @for (choice of question.choices; track choice.id) {
+        <div class="choice">
+          <mat-icon>radio_button_unchecked</mat-icon>
+          {{ plainText(choice.label) }}
+        </div>
+      }
+    }
+    @case ("multipleChoiceMulti") {
+      @for (choice of question.choices; track choice.id) {
+        <div class="choice">
+          <mat-icon>check_box_outline_blank</mat-icon>
+          {{ plainText(choice.label) }}
+        </div>
+      }
+    }
+    @case ("ranking") {
+      @for (choice of question.choices; track choice.id; let index = $index) {
+        <div class="choice">
+          <mat-icon>drag_indicator</mat-icon>
+          {{ index + 1 }}. {{ plainText(choice.label) }}
+        </div>
+      }
+    }
+    @case ("pictureSelection") {
+      <div class="pictures">
+        @for (choice of question.choices; track choice.id) {
+          @if (isImageUrl(choice.imageUrl)) {
+            <img [src]="choice.imageUrl" alt="Picture option" referrerpolicy="no-referrer" />
+          }
+        }
+      </div>
+    }
+    @case ("matrix") {
+      <div class="matrix-scroll">
+        <table>
+          <thead>
+            <tr>
+              <th></th>
+              @for (column of question.columns; track column.id) {
+                <th>{{ plainText(column.label) }}</th>
+              }
+            </tr>
+          </thead>
+          <tbody>
+            @for (row of question.rows; track row.id) {
+              <tr>
+                <th>{{ plainText(row.label) }}</th>
+                @for (column of question.columns; track column.id) {
+                  <td><mat-icon>radio_button_unchecked</mat-icon></td>
+                }
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+    }
+    @case ("date") {
+      <div class="answer-placeholder">
+        <mat-icon>calendar_today</mat-icon>
+        {{
+          question.dateFormat === "d-M-y"
+            ? "DD / MM / YYYY"
+            : question.dateFormat === "M-d-y"
+              ? "MM / DD / YYYY"
+              : "YYYY / MM / DD"
+        }}
+      </div>
+    }
+    @case ("fileUpload") {
+      <div class="upload-preview">
+        <mat-icon>upload_file</mat-icon>
+        <span>
+          {{ question.allowMultiple ? "Upload files" : "Upload a file" }} ?
+          {{ question.maxFileSize }} MB maximum
+        </span>
+        <small>{{ question.fileExtensions || "Formbricks supported file types" }}</small>
+      </div>
+    }
+    @case ("consent") {
+      <div class="choice">
+        <mat-icon>check_box_outline_blank</mat-icon>
+        {{ plainText(question.consentLabel) }}
+      </div>
+    }
+    @case ("cal") {
+      <div class="answer-placeholder">
+        <mat-icon>event_available</mat-icon>
+        {{ question.bookingHost }}/{{ question.bookingPath }}
+      </div>
+    }
+    @case ("cta") {
+      <span class="statement-button">{{ plainText(question.buttonLabel) }}</span>
+      @if (question.externalButton) {
+        <p>{{ question.buttonUrl }}</p>
+      }
+    }
+  }
+  @if (["rating", "nps", "csat", "ces"].includes(question.type)) {
+    <div class="scale" [class.stars]="question.scale === 'star'">
+      @for (value of scaleValues(); track value) {
+        <span>
+          @if (question.type === "nps" || question.scale === "number") {
+            {{ value }}
+          } @else {
+            <mat-icon>
+              {{ question.scale === "star" ? "star_outline" : "sentiment_satisfied" }}
+            </mat-icon>
+          }
+        </span>
+      }
+    </div>
+    <div class="scale-labels">
+      <span>{{ plainText(question.lowerLabel) }}</span>
+      <span>{{ plainText(question.upperLabel) }}</span>
+    </div>
+  }
+  @if (question.type === "address" || question.type === "contactInfo") {
+    <div class="contact-preview">
+      @for (field of question.fields; track field.key) {
+        @if (field.show) {
+          <div>
+            <label>{{ field.label }}{{ field.required ? " *" : "" }}</label>
+            <div class="answer-placeholder">{{ plainText(field.placeholder) }}</div>
+          </div>
+        }
+      }
+    </div>
+  }
+} @else {
+  <p>This question type is preserved but cannot be edited in this version.</p>
+}

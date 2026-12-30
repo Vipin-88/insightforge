@@ -1,0 +1,55 @@
+<app-main-header />
+<div class="workspace">
+  <aside class="sidebar" [class.collapsed]="collapsed()">
+    <a class="nav-link back-link" routerLink="/home" title="Home">
+      <mat-icon>home</mat-icon><span>Home</span>
+    </a>
+    @if (headerSurvey(); as currentSurvey) {
+      <nav>
+        <a class="nav-link" [info]="currentSurvey" [routerLink]="['/surveys', currentSurvey.id, 'edit']" routerLinkActive="active" title="Survey Designer">
+          <mat-icon class="design-icon">edit_note</mat-icon><span>Survey Designer</span>
+        </a>
+        @if (currentSurvey.status === 'draft' || currentSurvey.status === 'inProgress') {
+          <a class="nav-link" [info]="currentSurvey" [routerLink]="['/surveys', currentSurvey.id, 'publish']" routerLinkActive="active" title="Publish & Share">
+            <mat-icon class="publish-icon">send</mat-icon><span>Publish &amp; Share</span>
+          </a>
+        }
+        @if (canViewReports(currentSurvey)) {
+          <a class="nav-link" [info]="currentSurvey" [routerLink]="['/surveys', currentSurvey.id, 'reports']" routerLinkActive="active" title="Reports">
+            <mat-icon class="reports-icon">insert_chart_outlined</mat-icon><span>Reports</span>
+          </a>
+        }
+      </nav>
+    } @else if (loading()) {
+      <nav class="pending-nav">
+        <span class="skeleton"></span>
+        <span class="skeleton"></span>
+      </nav>
+    }
+    <button type="button" class="nav-link sidebar-toggle" (click)="collapsed.set(!collapsed())"
+      [title]="collapsed() ? 'Expand sidebar' : 'Collapse sidebar'">
+      <mat-icon>{{ collapsed() ? 'keyboard_double_arrow_right' : 'keyboard_double_arrow_left' }}</mat-icon>
+      <span>Collapse sidebar</span>
+    </button>
+  </aside>
+  <div class="page-content">
+    @if (headerSurvey(); as currentSurvey) {
+      <div class="sub-header">
+        <h1 [title]="currentSurvey.name">{{ currentSurvey.name }}</h1>
+        <ng-content select="[surveyActions]" />
+      </div>
+    }
+    @if (loading()) {
+      <section class="loading-content" role="status">
+        <p>{{ loadingMessage() }}</p>
+        @for (row of [1, 2, 3]; track row) {
+          <div class="placeholder-row">
+            <span class="skeleton"></span>
+            <span class="skeleton"></span>
+          </div>
+        }
+      </section>
+    }
+    <ng-content />
+  </div>
+</div>

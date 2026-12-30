@@ -1,0 +1,285 @@
+@layer theme, base, material, components, utilities;
+@import 'tailwindcss';
+@import '@angular/material/prebuilt-themes/azure-blue.css' layer(material);
+
+.compact-dialog {
+  --mat-dialog-container-shape: 4px;
+  --mat-dialog-subhead-weight: 700;
+}
+
+.compact-dialog .mat-mdc-dialog-title {
+  color: var(--black);
+  font-weight: 700;
+}
+
+body .cdk-overlay-container .cdk-overlay-pane.compact-dialog .mat-mdc-dialog-surface,
+body .cdk-overlay-container .cdk-overlay-pane.compact-dialog .mdc-dialog__surface {
+  border-radius: 4px;
+}
+
+body .cdk-overlay-container button.sign-out-cancel-button,
+body .cdk-overlay-container button.sign-out-cancel-button:hover,
+body .cdk-overlay-container button.sign-out-cancel-button:focus,
+body .cdk-overlay-container button.sign-out-cancel-button:active {
+  border: 1px solid var(--midnight-blue);
+  border-radius: 4px;
+  appearance: none;
+  background-color: var(--white);
+  box-shadow: none;
+  color: var(--midnight-blue);
+  font: inherit;
+  font-weight: 700;
+  height: var(--action-height);
+  padding: 0 var(--action-padding);
+}
+
+h1,
+h2,
+h3,
+h4,
+h5,
+h6,
+label {
+  font-weight: 700;
+}
+
+button {
+  font-weight: 700;
+}
+
+:root {
+  color-scheme: light;
+
+  /* Named palette: change these hex values to adjust the interface colors. */
+  --white: #ffffff;
+  --white-smoke: #f5f5f5;
+  --dark-slate-gray: #2f4f4f;
+  --dim-gray: #696969;
+  --midnight-blue: #191970;
+  --navy: #000080;
+  --teal: #008080;
+  --light-cyan: #e0ffff;
+  --light-steel-blue: #b0c4de;
+  --light-gray: #d3d3d3;
+  --firebrick: #b22222;
+  --misty-rose: #ffe4e1;
+  --light-coral: #f08080;
+  --saddle-brown: #8b4513;
+  --lemon-chiffon: #fffacd;
+  --dark-green: #006400;
+  --honeydew: #f0fff0;
+  --dark-slate-blue: #483d8b;
+  --lavender: #e6e6fa;
+  --cadet-blue: #5f9ea0;
+  --black: #000000;
+  --font-interface: 'Manrope', 'Segoe UI', Arial, sans-serif;
+
+  --mat-sys-body-large-font: var(--font-interface);
+  --mat-sys-body-medium-font: var(--font-interface);
+  --mat-sys-body-small-font: var(--font-interface);
+  --mat-sys-display-large-font: var(--font-interface);
+  --mat-sys-display-medium-font: var(--font-interface);
+  --mat-sys-display-small-font: var(--font-interface);
+  --mat-sys-headline-large-font: var(--font-interface);
+  --mat-sys-headline-medium-font: var(--font-interface);
+  --mat-sys-headline-small-font: var(--font-interface);
+  --mat-sys-label-large-font: var(--font-interface);
+  --mat-sys-label-medium-font: var(--font-interface);
+  --mat-sys-label-small-font: var(--font-interface);
+  --mat-sys-title-large-font: var(--font-interface);
+  --mat-sys-title-medium-font: var(--font-interface);
+  --mat-sys-title-small-font: var(--font-interface);
+
+  --mat-sys-primary: var(--midnight-blue);
+  --mat-sys-on-primary: var(--white);
+  --mat-sys-on-surface: var(--black);
+  --mat-sys-on-background: var(--black);
+  --mat-sys-on-surface-variant: var(--black);
+  --mat-sys-outline: var(--midnight-blue);
+  --mat-sys-error: var(--firebrick);
+  --action-height: 32px;
+  --action-padding: 12px;
+  --mat-button-filled-container-color: var(--midnight-blue);
+  --mat-button-filled-label-text-color: var(--white);
+  --mat-button-filled-container-shape: 6px;
+  --mat-button-outlined-container-shape: 6px;
+  --mat-button-text-container-shape: 6px;
+  --mat-button-filled-label-text-weight: 700;
+  --mat-button-outlined-label-text-weight: 700;
+  --mat-button-text-label-text-weight: 700;
+}
+
+/* Keep icon-only controls clear, including when a dialog moves focus to its X. */
+:is(button, a)[mat-icon-button] {
+  --mat-icon-button-state-layer-color: transparent;
+  --mat-icon-button-disabled-state-layer-color: transparent;
+  --mat-icon-button-ripple-color: transparent;
+  background: transparent;
+  -webkit-tap-highlight-color: transparent;
+}
+
+:is(button, a)[mat-icon-button].cdk-keyboard-focused {
+  outline: 2px solid currentColor;
+  outline-offset: -2px;
+  border-radius: 4px;
+}
+
+/* These mappings create Tailwind utilities such as bg-app-surface and text-app-primary. */
+@theme inline {
+  --font-sans: var(--font-interface);
+  --color-app-background: var(--white);
+  --color-app-background-soft: var(--white-smoke);
+  --color-app-surface: var(--white);
+  --color-app-text: var(--black);
+  --color-app-muted: var(--dim-gray);
+  --color-app-primary: var(--midnight-blue);
+  --color-app-primary-strong: var(--navy);
+  --color-app-primary-soft: var(--white);
+  --color-app-accent: var(--teal);
+  --color-app-accent-soft: var(--light-cyan);
+  --color-app-border: var(--midnight-blue);
+  --color-app-border-soft: var(--light-gray);
+  --color-app-danger: var(--firebrick);
+  --color-app-danger-soft: var(--misty-rose);
+  --color-app-danger-border: var(--light-coral);
+  --color-app-notice: var(--dark-slate-gray);
+  --color-app-notice-soft: var(--white);
+  --color-app-notice-border: var(--light-steel-blue);
+  --color-app-status-draft: var(--saddle-brown);
+  --color-app-status-draft-soft: var(--lemon-chiffon);
+  --color-app-status-active: var(--dark-green);
+  --color-app-status-active-soft: var(--honeydew);
+  --color-app-status-paused: var(--dim-gray);
+  --color-app-status-paused-soft: var(--white);
+  --color-app-status-completed: var(--dark-slate-blue);
+  --color-app-status-completed-soft: var(--lavender);
+  --radius-xs: 3px;
+  --radius-sm: 4px;
+  --radius-md: 6px;
+  --radius-lg: 6px;
+  --radius-xl: 8px;
+  --radius-2xl: 8px;
+  --radius-3xl: 8px;
+}
+
+@layer base {
+  html {
+    font-family: var(--font-interface);
+  }
+
+  body,
+  button,
+  input,
+  textarea,
+  select,
+  .mat-mdc-button-base,
+  .mat-mdc-dialog-container,
+  .mat-mdc-dialog-title,
+  .mat-mdc-dialog-content {
+    font-family: var(--font-interface);
+  }
+
+  * {
+    scrollbar-color: var(--midnight-blue) var(--white);
+    scrollbar-width: thin;
+  }
+
+  *::-webkit-scrollbar {
+    width: 6px;
+    height: 6px;
+  }
+
+  *::-webkit-scrollbar-track {
+    background: var(--white);
+  }
+
+  *::-webkit-scrollbar-thumb {
+    border: 1px solid var(--white);
+    border-radius: 999px;
+    background: var(--midnight-blue);
+  }
+
+  *::-webkit-scrollbar-thumb:hover {
+    background: var(--navy);
+  }
+
+  body {
+    margin: 0;
+    background: var(--white);
+    color: var(--black);
+  }
+
+  a[href],
+  button:not(:disabled),
+  [role='button'] {
+    cursor: pointer;
+  }
+
+  button:disabled {
+    cursor: not-allowed;
+  }
+}
+
+.compact-dialog .mat-mdc-dialog-surface { position: relative; }
+.compact-dialog .modal-close {
+  position: absolute;
+  right: 8px;
+  top: 8px;
+  /* Keep the positioned Material title from intercepting clicks on the close icon. */
+  z-index: 1;
+  color: var(--midnight-blue);
+}
+.compact-dialog .mat-mdc-dialog-title { padding-right: 56px; }
+.compact-dialog .danger-action { --mat-button-filled-container-color: var(--firebrick); --mat-button-filled-label-text-color: var(--white); }
+
+:is(button, a):is([mat-flat-button], [mat-stroked-button], [mat-button]) {
+  height: var(--action-height);
+  font-weight: 700;
+}
+
+:is(button, a):is([mat-flat-button], [mat-stroked-button]) {
+  --mat-button-filled-icon-offset: 0px;
+  --mat-button-outlined-icon-offset: 0px;
+  padding: 0 var(--action-padding);
+}
+
+.mat-mdc-snack-bar-container.app-toast {
+  --mat-snack-bar-container-color: var(--midnight-blue);
+  --mat-snack-bar-supporting-text-color: var(--white);
+  --mat-snack-bar-button-color: var(--white);
+  --mat-snack-bar-container-shape: 4px;
+}
+.app-toast.toast-success { --mat-snack-bar-container-color: var(--dark-green); }
+.app-toast.toast-warning { --mat-snack-bar-container-color: var(--saddle-brown); }
+.app-toast.toast-error { --mat-snack-bar-container-color: var(--firebrick); }
+
+.skeleton {
+  display: block;
+  height: 12px;
+  border-radius: 4px;
+  background: var(--lavender);
+}
+@media (prefers-reduced-motion: no-preference) {
+  .skeleton { animation: loading-pulse 1s ease-in-out infinite alternate; }
+  @keyframes loading-pulse {
+    to { opacity: 0.45; }
+  }
+}
+
+.app-startup {
+  position: fixed;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  color: var(--midnight-blue);
+  font-weight: 700;
+  pointer-events: none;
+}
+.type-pill {
+  background: var(--lavender);
+  color: var(--midnight-blue);
+  padding: 5px 12px;
+  border-radius: 99px;
+  font-size: 13px;
+}
+

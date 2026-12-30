@@ -1,0 +1,43 @@
+@let atLimit = choices().length >= maximum;
+<div class="bulk-options">
+  <label>
+    Add {{ group() }}
+    <input type="number" min="1" [max]="maximum - choices().length" placeholder="Qty"
+      [formControl]="rowsToAdd" [attr.disabled]="atLimit ? '' : null"
+      (keydown.enter)="$event.preventDefault(); addRows()" />
+  </label>
+  <button mat-icon-button type="button" class="add-option" [disabled]="atLimit"
+    title="Add the entered number of rows" (click)="addRows()">
+    <mat-icon>add</mat-icon>
+  </button>
+  <span>{{ choices().length }} / {{ maximum }} {{ atLimit ? '? Limit reached' : '' }}</span>
+</div>
+@for (choice of choices().controls; track choice; let index = $index) {
+  @let error = errors()[group() + '.' + index];
+  <div class="option-row" [formGroup]="choice">
+    <label [for]="choice.controls.id.value">{{ label() }} {{ index + 1 }}</label>
+    <div class="option-input">
+      @if (pictures()) {
+        <input [class.invalid]="error" [id]="choice.controls.id.value" type="url" placeholder="https://example.com/image.jpg" formControlName="imageUrl" />
+      } @else {
+        <input [class.invalid]="error" [id]="choice.controls.id.value" formControlName="label" />
+      }
+      <button mat-icon-button type="button" class="add-option" [disabled]="atLimit"
+        title="Insert below" (click)="insertAfter(index)">
+        <mat-icon>add</mat-icon>
+      </button>
+      <button mat-icon-button type="button" class="delete-option" title="Remove option" [disabled]="choices().length <= minimum()" (click)="removeChoice(index)">
+        <mat-icon>delete_outline</mat-icon>
+      </button>
+    </div>
+    @if (error) {
+      <p class="field-error">{{ error }}</p>
+    }
+    @if (pictures() && isImageUrl(choice.controls.imageUrl.value)) {
+      <img class="picture-preview" [src]="choice.controls.imageUrl.value" alt="Picture option preview" referrerpolicy="no-referrer" />
+    }
+  </div>
+}
+@if (errors()[group()]; as message) {
+  <p class="field-error">{{ message }}</p>
+}

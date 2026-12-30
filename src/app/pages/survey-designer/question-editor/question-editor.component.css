@@ -1,0 +1,134 @@
+:host {
+  display: block;
+}
+.editor-heading {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  padding-bottom: 8px;
+  border-bottom: 1px solid var(--light-gray);
+}
+.editor-label {
+  flex: 1;
+  overflow-wrap: anywhere;
+}
+.editor-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+fieldset {
+  border: 0;
+  padding: 0;
+  margin: 0;
+  min-width: 0;
+}
+label,
+h3 {
+  display: block;
+  font-size: 13px;
+  font-weight: 700;
+  margin: 8px 0 2px;
+}
+label span,
+.hint {
+  color: var(--dim-gray);
+  font-weight: 400;
+  font-size: 12px;
+}
+input:not([type='checkbox']),
+textarea,
+select {
+  width: 100%;
+  min-width: 0;
+  padding: 3px 2px;
+  border: 0;
+  border-bottom: 1px solid var(--light-gray);
+  border-radius: 0;
+  background: var(--white);
+  color: var(--black);
+}
+textarea {
+  resize: vertical;
+  field-sizing: content;
+}
+input[type='checkbox'] {
+  accent-color: var(--midnight-blue);
+}
+.field-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px;
+}
+.checkbox-label {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.contact-field {
+  display: grid;
+  grid-template-columns: 150px minmax(0, 1fr) 100px;
+  gap: 12px;
+  align-items: center;
+  margin-top: 12px;
+}
+.contact-field label {
+  margin: 0;
+}
+.question-settings {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 16px;
+  margin-top: 8px;
+  padding-top: 8px;
+  border-top: 1px solid var(--light-gray);
+}
+.question-settings label {
+  margin: 0;
+}
+.question-settings select {
+  width: auto;
+  max-width: 100%;
+}
+.cancel-button {
+  border: 1px solid var(--midnight-blue);
+  background: var(--white);
+  color: var(--midnight-blue);
+  height: var(--action-height);
+  padding: 0 var(--action-padding);
+  border-radius: 4px;
+}
+.danger-action:not(:disabled) {
+  color: var(--firebrick);
+}
+app-question-options {
+  margin-top: 8px;
+}
+@media (max-width: 900px) {
+  .field-grid {
+    grid-template-columns: 1fr;
+  }
+  .editor-actions { margin-left: auto; gap: 4px; flex-wrap: wrap; justify-content: flex-end; }
+  .editor-heading { flex-wrap: wrap; gap: 8px; }
+  .contact-field {
+    grid-template-columns: 1fr;
+  }
+}
+
+input:not([type='checkbox']):focus, textarea:focus, select:focus {
+  outline: none;
+  border-bottom-color: var(--midnight-blue);
+  box-shadow: 0 1px var(--midnight-blue);
+}
+
+:host .invalid:not([type='checkbox']) {
+  border-bottom-color: var(--firebrick);
+  box-shadow: 0 1px var(--firebrick);
+}
+.field-error {
+  color: var(--firebrick);
+  font-size: 12px;
+  margin: 3px 0 0;
+}
