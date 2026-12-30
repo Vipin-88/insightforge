@@ -1,0 +1,91 @@
+<app-main-header />
+<main>
+  <div class="page-heading">
+    <h1>My profile</h1>
+    <a mat-stroked-button routerLink="/home"><mat-icon>home</mat-icon>Home</a>
+  </div>
+  @if (user(); as account) {
+    <div class="profile-grid">
+      <aside>
+        <div class="avatar">
+          @if (photo() && !photoFailed()) {
+            <img [src]="photo()" alt="Profile picture" referrerpolicy="no-referrer" (error)="photoFailed.set(true)" />
+          } @else {
+            {{ initials() }}
+          }
+        </div>
+        <div>
+          <h2>{{ account.name }}</h2>
+          <p>{{ account.email }}</p>
+        </div>
+        <dl>
+          <div>
+            <dt><mat-icon>calendar_today</mat-icon>Account created</dt>
+            <dd>{{ (account.createdAt | date:'mediumDate') || 'Unavailable' }}</dd>
+          </div>
+          <div>
+            <dt><mat-icon>schedule</mat-icon>Last sign-in</dt>
+            <dd>{{ (account.lastSignIn | date:'medium') || 'Unavailable' }}</dd>
+          </div>
+        </dl>
+      </aside>
+
+      <form [formGroup]="profile" (ngSubmit)="saveProfile()">
+        <fieldset [disabled]="!!saving()">
+          <h2><mat-icon>person_outline</mat-icon>Personal details</h2>
+          <label for="profile-name">Full name</label>
+          <input id="profile-name" formControlName="name" autocomplete="name" />
+          @if (profile.controls.name.touched && profile.controls.name.invalid) {
+            <p class="error">Enter your full name.</p>
+          }
+          <label for="profile-email">Email address</label>
+          <input id="profile-email" type="email" formControlName="email" autocomplete="email" />
+          @if (profile.controls.email.touched && profile.controls.email.invalid) {
+            <p class="error">Enter a valid email address.</p>
+          } @else if (account.pendingEmail) {
+            <p>Check your inbox to confirm the change to {{ account.pendingEmail }}.</p>
+          } @else if (profile.controls.email.value !== account.email) {
+            <p>Check both inboxes for confirmation links after saving.</p>
+          }
+          <label for="profile-photo">Profile picture URL (optional)</label>
+          <input id="profile-photo" type="url" formControlName="avatarUrl" placeholder="https://example.com/photo.jpg" (blur)="previewPhoto()" />
+          @if (profile.controls.avatarUrl.touched && profile.controls.avatarUrl.invalid) {
+            <p class="error">Enter an HTTPS image link or leave this field empty.</p>
+          } @else if (photoFailed()) {
+            <p class="error">Could not load this image. Check the link or clear it to use initials.</p>
+          }
+          @if (profileError()) { <p class="error">{{ profileError() }}</p> }
+          <div class="actions">
+            <button type="button" mat-stroked-button (click)="resetProfile()" [disabled]="profile.pristine"><mat-icon>restart_alt</mat-icon>Reset</button>
+            <button mat-flat-button type="submit" [disabled]="profile.pristine"><mat-icon>save</mat-icon>{{ saving() === 'profile' ? 'Saving...' : 'Save changes' }}</button>
+          </div>
+        </fieldset>
+      </form>
+
+      <form [formGroup]="password" (ngSubmit)="changePassword()">
+        <fieldset [disabled]="!!saving()">
+          <h2><mat-icon>lock_outline</mat-icon>Change password</h2>
+          <label for="current-password">Current password</label>
+          <input id="current-password" type="password" formControlName="current" autocomplete="current-password" />
+          @if (password.controls.current.touched && password.controls.current.invalid) {
+            <p class="error">Enter your current password.</p>
+          }
+          <label for="new-password">New password</label>
+          <input id="new-password" type="password" formControlName="next" autocomplete="new-password" />
+          @if (password.controls.next.touched && password.controls.next.invalid) {
+            <p class="error">Enter a new password.</p>
+          }
+          <label for="confirm-password">Confirm new password</label>
+          <input id="confirm-password" type="password" formControlName="confirm" autocomplete="new-password" />
+          @if (password.controls.confirm.touched && (password.controls.confirm.invalid || password.hasError('mismatch'))) {
+            <p class="error">Enter the same new password in both fields.</p>
+          }
+          @if (passwordError()) { <p class="error">{{ passwordError() }}</p> }
+          <div class="actions">
+            <button mat-flat-button type="submit" [disabled]="password.pristine"><mat-icon>key</mat-icon>{{ saving() === 'password' ? 'Updating...' : 'Update password' }}</button>
+          </div>
+        </fieldset>
+      </form>
+    </div>
+  }
+</main>

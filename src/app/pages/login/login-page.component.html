@@ -1,0 +1,56 @@
+<main class="grid min-h-dvh place-items-center p-4">
+  <section>
+    <header class="flex items-center gap-3">
+      <img src="insightforge.svg" width="36" height="36" alt="" />
+      InsightForge
+    </header>
+
+    <form class="flex flex-col" [formGroup]="form" (ngSubmit)="signIn()" novalidate>
+      <h1>Welcome back</h1>
+      <p>Sign in to your survey workspace.</p>
+
+      @if (notice() && !error()) {
+        <p role="status">{{ notice() }}</p>
+      }
+
+      <label for="login-email">Email address</label>
+      <mat-form-field class="w-full" appearance="outline" subscriptSizing="dynamic">
+        <mat-icon matPrefix>mail_outline</mat-icon>
+        <input matInput #emailInput id="login-email" type="email" formControlName="email" placeholder="you@example.com" autocomplete="username" inputmode="email" autocapitalize="none" spellcheck="false" [readonly]="submitting()" required>
+        @if (form.controls.email.hasError('required')) {
+          <mat-error>Email is required.</mat-error>
+        } @else if (form.controls.email.hasError('email')) {
+          <mat-error>Enter a valid email address.</mat-error>
+        }
+      </mat-form-field>
+
+      <label for="login-password">Password</label>
+      <mat-form-field class="w-full" appearance="outline" subscriptSizing="dynamic">
+        <mat-icon matPrefix>lock_outline</mat-icon>
+        <input matInput #passwordInput id="login-password" [type]="passwordVisible() ? 'text' : 'password'" formControlName="password" placeholder="Enter your password" autocomplete="current-password" [readonly]="submitting()" required>
+        <button matSuffix type="button" class="password-toggle" (click)="passwordVisible.set(!passwordVisible())">
+          {{ passwordVisible() ? 'Hide' : 'Show' }}
+        </button>
+        @if (form.controls.password.hasError('required')) {
+          <mat-error>Password is required.</mat-error>
+        }
+      </mat-form-field>
+
+      @if (error()) {
+        <p role="alert">{{ error() }}</p>
+      }
+
+      <a class="self-end" routerLink="/forgot-password">Forgot password?</a>
+      <button mat-flat-button type="submit" [disabled]="submitting()">
+        <span class="flex items-center justify-center gap-2">
+          @if (submitting()) {
+            Signing in...
+          } @else {
+            Sign in
+            <mat-icon>arrow_forward</mat-icon>
+          }
+        </span>
+      </button>
+    </form>
+  </section>
+</main>

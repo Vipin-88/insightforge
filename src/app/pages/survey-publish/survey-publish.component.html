@@ -1,0 +1,116 @@
+<app-survey-layout [loading]="loading()" loadingMessage="Loading publishing details..." [survey]="survey()">
+  <div surveyActions>
+    @if (!loading() && isDraft() && (survey()?.type === 'link' || survey()?.type === 'app')) {
+      <button mat-flat-button type="button" [disabled]="publishing() || !survey()?.questions?.length || (survey()?.type === 'app' && !survey()?.triggers?.length)"
+        (click)="confirmActivation(activationDialog)">
+        <mat-icon>publish</mat-icon>{{ publishing() ? 'Activating...' : 'Activate survey' }}
+      </button>
+    }
+  </div>
+
+  <main>
+    @if (!loading() && survey(); as current) {
+      @if ((current.type === 'link' || current.type === 'app') && (isDraft() || isPublished())) {
+        @let inApp = current.type === 'app';
+        @let questionCount = current.questions?.length ?? 0;
+        <div class="survey-meta">
+          <span class="status" [class.active]="isPublished()">
+            <mat-icon>{{ isDraft() ? 'edit_note' : 'check_circle' }}</mat-icon>
+            {{ isDraft() ? 'Draft' : 'In Field' }}
+          </span>
+          <span>
+            <mat-icon>{{ inApp ? 'smartphone' : 'link' }}</mat-icon>
+            {{ inApp ? 'In-app survey' : 'Link survey' }}
+          </span>
+          <span>
+            <mat-icon>format_list_bulleted</mat-icon>
+            {{ questionCount }} {{ questionCount === 1 ? 'question' : 'questions' }}
+          </span>
+          @if (isPublished()) {
+            <a mat-stroked-button [info]="current" [routerLink]="['/surveys', surveyId, 'reports']">
+              <mat-icon>bar_chart</mat-icon>View reports
+            </a>
+          }
+        </div>
+
+        @if (isDraft() && !questionCount) {
+          <h2>Add your first question</h2>
+          <p>A survey needs at least one question before activation.</p>
+        } @else if (inApp) {
+          <h2>{{ isDraft() ? 'Set up your in-app survey' : 'Your in-app survey is active' }}</h2>
+          <p>
+            Install the Formbricks SDK in the website or app where this survey should appear.
+            <a class="guide" href="https://formbricks.com/docs" target="_blank" rel="noopener">SDK setup guide</a>
+          </p>
+          @if (current.environmentId) {
+            <h3>Environment ID</h3>
+            <code>{{ current.environmentId }}</code>
+          }
+          <h3>Display triggers</h3>
+          @for (trigger of current.triggers; track $index) {
+            <div class="trigger">
+              <mat-icon>bolt</mat-icon>{{ trigger.actionClass?.name || 'Configured action' }}
+            </div>
+          } @empty {
+            <p>Choose a display action for this survey in Formbricks. Save your changes there, then refresh here.</p>
+          }
+          <div class="actions">
+            <a mat-stroked-button href="https://app.formbricks.com" target="_blank" rel="noopener">
+              <mat-icon>open_in_new</mat-icon>Open Formbricks
+            </a>
+            <button mat-stroked-button type="button" [disabled]="publishing()" (click)="loadSurvey()">
+              <mat-icon>refresh</mat-icon>Refresh
+            </button>
+          </div>
+        } @else if (isDraft()) {
+          <h2>Review before activation</h2>
+          <p>After activation, anyone with the link can respond. Questions become read-only in InsightForge.</p>
+        } @else {
+          <h2>Share your survey</h2>
+          @if (publicUrl()) {
+            <p>Anyone with this link can respond.</p>
+            <label for="survey-link">Survey link</label>
+            <div class="actions link-actions">
+              <input id="survey-link" readonly [value]="publicUrl()" #link (click)="link.select()" />
+              <button mat-flat-button type="button" (click)="copyLink()" [disabled]="copying()">
+                <mat-icon>content_copy</mat-icon>{{ copying() ? 'Copying...' : 'Copy link' }}
+              </button>
+              <a mat-stroked-button [href]="publicUrl()" target="_blank" rel="noopener">
+                <mat-icon>open_in_new</mat-icon>Open survey
+              </a>
+            </div>
+          }
+        }
+        @if (isDraft()) {
+          <a class="review" mat-stroked-button [info]="current" [routerLink]="['/surveys', surveyId, 'edit']">
+            <mat-icon>edit_note</mat-icon>Review questions
+          </a>
+        }
+      } @else {
+        <p>Publishing is available for draft and active surveys.</p>
+      }
+    }
+    @if (error()) {
+      <p class="error">{{ error() }}</p>
+      @if (!survey() || (survey()?.type === 'link' && isPublished() && !publicUrl())) {
+        <button mat-stroked-button type="button" (click)="loadSurvey()">Try again</button>
+      }
+    }
+  </main>
+</app-survey-layout>
+
+<ng-template #activationDialog>
+  <button mat-icon-button type="button" class="modal-close" title="Close" mat-dialog-close>
+    <mat-icon>close</mat-icon>
+  </button>
+  <h2 mat-dialog-title>Activate survey?</h2>
+  <mat-dialog-content>
+    <strong>{{ survey()?.name }}</strong> will go live.
+    {{ survey()?.type === 'app' ? 'Eligible users can see it when the configured action occurs.' : 'Anyone with the link can respond.' }}
+    Questions will become read-only in InsightForge.
+  </mat-dialog-content>
+  <mat-dialog-actions align="end" class="gap-2">
+    <button type="button" class="sign-out-cancel-button" mat-dialog-close>Cancel</button>
+    <button mat-flat-button type="button" [mat-dialog-close]="true">Activate survey</button>
+  </mat-dialog-actions>
+</ng-template>
